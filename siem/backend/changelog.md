@@ -3,6 +3,13 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.1 — 2026-11-27
+
+Vulnerabilidades: las referencias de una CVE solo enlazan URLs `http`/`https` con host (refuerzo del `/security-review`).
+
+1. `OsvVulnerabilityParser.getReferences` descarta al guardar las de otro esquema (`javascript:`, `ftp:`…).
+2. `CveDetailView` solo pone en el `href` las `http(s)`; lo que ya estuviera en BD se muestra como texto.
+
 ## 0.20.0 — 2026-11-27
 
 Descargas, paso 1, pestaña "Ya existe": botón **Renovar token y usarlo** para el agente elegido (servidor nuevo, sin

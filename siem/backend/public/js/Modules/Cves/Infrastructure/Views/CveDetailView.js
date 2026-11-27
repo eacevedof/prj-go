@@ -176,9 +176,26 @@ export class CveDetailView {
         const h = this.#htmler;
         const references = Array.isArray(cve[CvesKeyEnum.REFERENCES]) ? cve[CvesKeyEnum.REFERENCES] : [];
         if (references.length === 0) return `<p class="muted">—</p>`;
-        return `<ol class="cve-references">${references.map((reference) => `<li>
+        return `<ol class="cve-references">${references.map((reference) => {
+            const referenceUrl = String(reference[CvesKeyEnum.URL] ?? "");
+            // solo http(s) va al href (lo que ya estuviera en BD antes del filtro del backend): el resto, como texto
+            const urlHtml = this.#isWebUrl(referenceUrl)
+                ? `<a href="${h.getEscaped(referenceUrl)}" target="_blank" rel="noopener noreferrer">${h.getEscaped(referenceUrl)}</a>`
+                : `<span class="mono">${h.getEscaped(referenceUrl)}</span>`;
+            return `<li>
             <span class="muted mono">${h.getEscaped(reference[CvesKeyEnum.TYPE] ?? "")}</span>
-            <a href="${h.getEscaped(reference[CvesKeyEnum.URL] ?? "")}" target="_blank" rel="noopener noreferrer">${h.getEscaped(reference[CvesKeyEnum.URL] ?? "")}</a>
-        </li>`).join("")}</ol>`;
+            ${urlHtml}
+        </li>`;
+        }).join("")}</ol>`;
+    }
+
+    /**
+     * @param {string} rawUrl
+     * @returns {boolean} http o https con host
+     */
+    #isWebUrl(rawUrl) {
+        if (!URL.canParse(rawUrl)) return false;
+        const parsedUrl = new URL(rawUrl);
+        return (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") && parsedUrl.host !== "";
     }
 }
