@@ -3,6 +3,18 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.0 — 2026-11-27
+
+Descargas, paso 1, pestaña "Ya existe": botón **Renovar token y usarlo** para el agente elegido (servidor nuevo, sin
+`.env`).
+
+1. Confirmación en línea, como en la tabla de agentes: el token anterior deja de valer y el agente que lo use deja de
+   enviar hasta poner el nuevo en su `.env`.
+2. El token nuevo entra en los comandos del paso 2 y se enseña esa única vez con su Copiar; vale mientras ese agente
+   siga elegido. Un token pegado sigue mandando.
+3. `RenewInstallAgentTokenController` (Downloads) reutiliza `RenewAgentTokenService`; si falla, se quita la
+   confirmación y sale el error.
+
 ## 0.19.0 — 2026-11-27
 
 Descargas, paso 1: la pestaña "Ya tengo su token" pasa a "Ya existe" y admite las dos opciones.

@@ -63,6 +63,7 @@ import { ProjectDetailView } from "/js/Modules/Dashboard/Infrastructure/Views/Pr
 import { CreateInstallAgentController } from "/js/Modules/Downloads/Infrastructure/Controllers/CreateInstallAgentController.js";
 import { GetDownloadsController } from "/js/Modules/Downloads/Infrastructure/Controllers/GetDownloadsController.js";
 import { ListInstallAgentsController } from "/js/Modules/Downloads/Infrastructure/Controllers/ListInstallAgentsController.js";
+import { RenewInstallAgentTokenController } from "/js/Modules/Downloads/Infrastructure/Controllers/RenewInstallAgentTokenController.js";
 import { DownloadsView } from "/js/Modules/Downloads/Infrastructure/Views/DownloadsView.js";
 
 import { ChangeCurrentProjectController } from "/js/Modules/Menu/Infrastructure/Controllers/ChangeCurrentProjectController.js";
@@ -95,7 +96,7 @@ const start = async function () {
         ListMonitorsController, ListAllMonitorsController, FilterAllMonitorsController, FilterMonitorsController, CreateMonitorController, UpdateMonitorController, DeleteMonitorController,
         ListCvesController, FilterCvesController, GetCveController,
         SearchEventsController,
-        GetDownloadsController, ListInstallAgentsController, CreateInstallAgentController,
+        GetDownloadsController, ListInstallAgentsController, RenewInstallAgentTokenController, CreateInstallAgentController,
         LoadMenuController, ChangeCurrentProjectController,
         ShowDocsController,
     ].forEach((controller) => controller.getInstance().init());

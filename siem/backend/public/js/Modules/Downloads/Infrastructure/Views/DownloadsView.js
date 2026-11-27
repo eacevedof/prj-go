@@ -1,3 +1,4 @@
+import { IconEnum } from "/js/Modules/Shared/Domain/Enums/IconEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { Htmler } from "/js/Modules/Shared/Infrastructure/Components/Htmler.js";
 import { NumberFormatter } from "/js/Modules/Shared/Infrastructure/Components/NumberFormatter.js";
@@ -15,6 +16,9 @@ const CSS_HIDDEN = "hidden";
 const AGENT_MODE_NEW = "new";
 const AGENT_MODE_EXISTING = "existing";
 const MACOS_SHELL = "zsh";
+const ACTION_ASK_RENEW_TOKEN = "ask-renew-token";
+const ACTION_CONFIRM_RENEW_TOKEN = "confirm-renew-token";
+const ACTION_CANCEL_RENEW_TOKEN = "cancel-renew-token";
 
 /**
  * Descargas: asistente para instalar un agente en 2 pasos. 1 - el agente: crearlo aqui mismo (su token entra directo
@@ -22,8 +26,9 @@ const MACOS_SHELL = "zsh";
  * sistema del servidor (Linux, Windows, macOS, con su icono) y debajo la instalacion asistida en una linea
  * (install.sh / install.ps1) y, plegado, el paso a paso manual con "copiar todo". El token solo vive en esta vista: no
  * se guarda ni se envia. Un agente que ya existe se elige del desplegable (la API no da su token: en BD solo queda el
- * hash; los comandos van sin token y el instalador conserva el del .env de su servidor) o se pega su token, que manda
- * sobre el elegido. Una sola instancia.
+ * hash; los comandos van sin token y el instalador conserva el del .env de su servidor), y si es un servidor nuevo se le
+ * renueva el token aqui mismo (confirmado en linea: el anterior deja de valer); o se pega su token, que manda sobre los
+ * dos. Una sola instancia.
  */
 export class DownloadsView {
 
@@ -44,6 +49,9 @@ export class DownloadsView {
     #createdAgent = null;
     // todos los agentes de todos los proyectos (GET /api/v1/agents, snake_case), para el desplegable de "Ya existe"
     #agents = [];
+    // token renovado desde "Ya existe" ({agentUuid, agentName, apiToken}): vale mientras ese agente siga elegido
+    #renewedAgent = null;
+    #isRenewConfirming = false;
     #isManualOpen = false;
 
     constructor() {
@@ -86,7 +94,11 @@ export class DownloadsView {
             this.#dispatcher.dispatch(DownloadsEventEnum.CREATE_AGENT_REQUESTED);
         });
         this.#elements.inputDownloadsToken.addEventListener("input", () => this.#renderTokenAndInstall());
-        this.#elements.selectDownloadsAgent.addEventListener("change", () => this.#renderTokenAndInstall());
+        this.#elements.selectDownloadsAgent.addEventListener("change", () => {
+            this.#isRenewConfirming = false;
+            this.#renderTokenAndInstall();
+        });
+        this.#elements.divDownloadsTokenStatus.addEventListener("click", (event) => this.#onTokenStatusClick(event));
         // <details> del paso a paso: que un repintado (cambiar de sistema, pegar el token) no lo cierre
         this.#elements.divDownloadsInstall.addEventListener("toggle", (event) => {
             if (event.target instanceof HTMLDetailsElement && event.target.dataset.manual) {
@@ -140,6 +152,25 @@ export class DownloadsView {
     }
 
     /**
+     * Token renovado desde "Ya existe": entra en los comandos mientras ese agente siga elegido y se ensena esta vez.
+     * @param {{agentUuid: string, agentName: string, apiToken: string, endpointUrl: string}} agent
+     */
+    renderRenewedAgent(agent) {
+        this.#renewedAgent = { agentUuid: agent.agentUuid, agentName: agent.agentName, apiToken: agent.apiToken };
+        if (agent.endpointUrl) this.#endpointUrl = agent.endpointUrl;
+        this.#isRenewConfirming = false;
+        this.#renderTokenAndInstall();
+    }
+
+    /**
+     * La renovacion fallo: fuera la confirmacion (y su boton deshabilitado); el error lo pinta renderErrors.
+     */
+    renderRenewTokenFailed() {
+        this.#isRenewConfirming = false;
+        this.#renderTokenStatus();
+    }
+
+    /**
      * Alta hecha en el modal de agente abierto desde aqui: su token entra en los comandos (modo "Crear uno nuevo").
      * @param {{agentName: string, apiToken: string, endpointUrl: string}} agent el recien creado
      */
@@ -162,6 +193,8 @@ export class DownloadsView {
      */
     reset() {
         this.#createdAgent = null;
+        this.#renewedAgent = null;
+        this.#isRenewConfirming = false;
         this.#agents = [];
         this.#elements.selectDownloadsAgent.innerHTML = "";
         this.#elements.inputDownloadsToken.value = "";
@@ -169,6 +202,31 @@ export class DownloadsView {
         this.#elements.divDownloadsTokenStatus.innerHTML = "";
         this.#downloads = [];
         this.#installers = [];
+    }
+
+    #onTokenStatusClick(event) {
+        const actionButton = event.target.closest("[data-action]");
+        if (!actionButton) return;
+        switch (actionButton.dataset.action) {
+            case ACTION_ASK_RENEW_TOKEN:
+                this.#isRenewConfirming = true;
+                this.#renderTokenStatus();
+                return;
+            case ACTION_CANCEL_RENEW_TOKEN:
+                this.#isRenewConfirming = false;
+                this.#renderTokenStatus();
+                return;
+            case ACTION_CONFIRM_RENEW_TOKEN: {
+                const selectedAgent = this.#getSelectedAgent();
+                if (!selectedAgent) return;
+                actionButton.disabled = true;
+                this.renderErrors([]);
+                this.#dispatcher.dispatch(DownloadsEventEnum.RENEW_TOKEN_REQUESTED, {
+                    agentUuid: selectedAgent[AgentsKeyEnum.AGENT_UUID],
+                });
+                return;
+            }
+        }
     }
 
     #onOsClick(event) {
@@ -195,7 +253,24 @@ export class DownloadsView {
      */
     #getApiToken() {
         if (this.#agentMode === AGENT_MODE_NEW) return this.#createdAgent?.apiToken ?? "";
-        return this.#elements.inputDownloadsToken.value.trim();
+        return this.#elements.inputDownloadsToken.value.trim() || this.#getRenewedAgent()?.apiToken || "";
+    }
+
+    /**
+     * @returns {Object|null} el agente elegido en "Ya existe" (null en "Crear uno nuevo" o sin elegir)
+     */
+    #getSelectedAgent() {
+        if (this.#agentMode !== AGENT_MODE_EXISTING) return null;
+        return this.#getAgent(this.#elements.selectDownloadsAgent.value);
+    }
+
+    /**
+     * @returns {{agentUuid: string, agentName: string, apiToken: string}|null} el renovado, si es el agente elegido
+     */
+    #getRenewedAgent() {
+        const selectedAgent = this.#getSelectedAgent();
+        if (!selectedAgent || this.#renewedAgent?.agentUuid !== selectedAgent[AgentsKeyEnum.AGENT_UUID]) return null;
+        return this.#renewedAgent;
     }
 
     /**
@@ -222,21 +297,41 @@ export class DownloadsView {
                 <p>${h.getCopyableValue(this.#createdAgent.apiToken)}</p>`;
             return;
         }
-        if (this.#getApiToken()) {
+        if (this.#elements.inputDownloadsToken.value.trim() && this.#agentMode === AGENT_MODE_EXISTING) {
             status.innerHTML = `<p class="status status-ok">${h.getEscaped(DownloadsTextEnum.TOKEN_READY)}</p>`;
             return;
         }
-        const selectedAgent = this.#agentMode === AGENT_MODE_EXISTING ? this.#getAgent(this.#elements.selectDownloadsAgent.value) : null;
+        const renewedAgent = this.#getRenewedAgent();
+        if (renewedAgent) {
+            const tokenRenewedText = this.#textFormatter.getFormatted(DownloadsTextEnum.TOKEN_RENEWED, renewedAgent.agentName);
+            status.innerHTML = `<p class="notice"><strong>${h.getEscaped(tokenRenewedText)}</strong>
+                ${h.getEscaped(DownloadsTextEnum.TOKEN_RENEWED_NOTE)}</p>
+                <p>${h.getCopyableValue(renewedAgent.apiToken)}</p>`;
+            return;
+        }
+        const selectedAgent = this.#getSelectedAgent();
         if (selectedAgent) {
             const where = [selectedAgent[AgentsKeyEnum.HOST_NAME], selectedAgent[AgentsKeyEnum.CLIENT_PATH]].filter(Boolean).join(" · ");
             const agentSelectedText = this.#textFormatter.getFormatted(
                 DownloadsTextEnum.AGENT_SELECTED, selectedAgent[AgentsKeyEnum.AGENT_NAME], where ? ` (${where})` : ""
             );
             status.innerHTML = `<p class="status status-ok">${h.getEscaped(agentSelectedText)}</p>
-                <p class="muted">${h.getEscaped(DownloadsTextEnum.AGENT_SELECTED_NOTE)}</p>`;
+                <p class="muted">${h.getEscaped(DownloadsTextEnum.AGENT_SELECTED_NOTE)}</p>
+                <p>${this.#getHtmlRenewToken()}</p>`;
             return;
         }
         status.innerHTML = `<p class="status">${h.getEscaped(DownloadsTextEnum.TOKEN_MISSING)}</p>`;
+    }
+
+    // "Renovar token y usarlo" del agente elegido, con la confirmacion en linea (igual que en la tabla de agentes)
+    #getHtmlRenewToken() {
+        const h = this.#htmler;
+        if (!this.#isRenewConfirming) {
+            return `<button type="button" class="button button-small button-edit" data-action="${ACTION_ASK_RENEW_TOKEN}">${h.getIcon(IconEnum.SHIELD)}${h.getEscaped(DownloadsTextEnum.RENEW_TOKEN)}</button>`;
+        }
+        return `<span class="confirm">${h.getEscaped(DownloadsTextEnum.CONFIRM_RENEW_TOKEN)}
+            <button type="button" class="button button-small button-primary" data-action="${ACTION_CONFIRM_RENEW_TOKEN}">${h.getIcon(IconEnum.SHIELD)}${h.getEscaped(DownloadsTextEnum.CONFIRM_RENEW_TOKEN_YES)}</button>
+            <button type="button" class="button button-small" data-action="${ACTION_CANCEL_RENEW_TOKEN}">${h.getEscaped(DownloadsTextEnum.CONFIRM_CANCEL)}</button></span>`;
     }
 
     /**
