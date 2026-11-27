@@ -1,7 +1,7 @@
 package controllers
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
@@ -49,7 +49,7 @@ func (c *SearchEventsRestController) Invoke() *httpresponder.HttpResponder {
     }
     httpRequest := c.GetHttpRequest()
     searchEventsResultDto, err := searchevents.SearchEventsServiceGetInstance().Invoke(
-        searchevents.SearchEventsDtoFromPrimitives(application.MergePrimitives(
+        searchevents.SearchEventsDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(),
             dashboardAuthPrimitives,
             map[string]any{
@@ -82,7 +82,7 @@ func (c *GetEventsHistogramRestController) Invoke() *httpresponder.HttpResponder
     }
     httpRequest := c.GetHttpRequest()
     getEventsHistogramResultDto, err := geteventshistogram.GetEventsHistogramServiceGetInstance().Invoke(
-        geteventshistogram.GetEventsHistogramDtoFromPrimitives(application.MergePrimitives(
+        geteventshistogram.GetEventsHistogramDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": getFilterPrimitives(httpRequest)},
         )),
     )
@@ -109,7 +109,7 @@ func (c *GetEventsFacetsRestController) Invoke() *httpresponder.HttpResponder {
     }
     httpRequest := c.GetHttpRequest()
     getEventsFacetsResultDto, err := geteventsfacets.GetEventsFacetsServiceGetInstance().Invoke(
-        geteventsfacets.GetEventsFacetsDtoFromPrimitives(application.MergePrimitives(
+        geteventsfacets.GetEventsFacetsDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": getFilterPrimitives(httpRequest)},
         )),
     )
@@ -136,7 +136,7 @@ func (c *GetEventsFilterOptionsRestController) Invoke() *httpresponder.HttpRespo
         return c.RespondError(err, "GetEventsFilterOptionsRestController.Invoke")
     }
     getEventsFilterOptionsResultDto, err := geteventsfilteroptions.GetEventsFilterOptionsServiceGetInstance().Invoke(
-        geteventsfilteroptions.GetEventsFilterOptionsDtoFromPrimitives(application.MergePrimitives(
+        geteventsfilteroptions.GetEventsFilterOptionsDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives,
         )),
     )

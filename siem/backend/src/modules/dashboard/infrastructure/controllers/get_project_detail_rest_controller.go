@@ -3,7 +3,7 @@ package controllers
 import (
     "errors"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
@@ -40,7 +40,7 @@ func (c *GetProjectDetailRestController) getProjectDetailResultDto(projectUuid s
         return nil, err
     }
     return getprojectdetail.GetProjectDetailServiceGetInstance().Invoke(
-        getprojectdetail.GetProjectDetailDtoFromPrimitives(application.MergePrimitives(
+        getprojectdetail.GetProjectDetailDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(),
             dashboardAuthPrimitives,
             map[string]any{"projectUuid": projectUuid},

@@ -1,6 +1,6 @@
 package sendalertemail
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 type SendAlertEmailDto struct {
     alertType string
@@ -11,9 +11,9 @@ type SendAlertEmailDto struct {
 // SendAlertEmailDtoFromPrimitives alertType (AlertEmailTypeEnum), subject, details (texto plano: el servicio lo escapa)
 func SendAlertEmailDtoFromPrimitives(primitives map[string]any) *SendAlertEmailDto {
     return &SendAlertEmailDto{
-        alertType: application.GetTrimmedString(primitives, "alertType"),
-        subject:   application.GetTrimmedString(primitives, "subject"),
-        details:   application.GetTrimmedString(primitives, "details"),
+        alertType: sharedservices.GetTrimmedString(primitives, "alertType"),
+        subject:   sharedservices.GetTrimmedString(primitives, "subject"),
+        details:   sharedservices.GetTrimmedString(primitives, "details"),
     }
 }
 

@@ -1,6 +1,6 @@
 package collecthostmetrics
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // CollectHostMetricsPrimitives lo que imprime metrics-collect (claves en este orden).
 type CollectHostMetricsPrimitives struct {
@@ -29,10 +29,10 @@ func CollectHostMetricsResultDtoFromPrimitives(primitives map[string]any) *Colle
         results = []map[string]any{}
     }
     return &CollectHostMetricsResultDto{
-        metricMonitors:      application.GetInt(primitives, "metricMonitors"),
-        sampledMonitors:     application.GetInt(primitives, "sampledMonitors"),
-        unavailableMonitors: application.GetInt(primitives, "unavailableMonitors"),
-        spooledBatches:      application.GetInt(primitives, "spooledBatches"),
+        metricMonitors:      sharedservices.GetInt(primitives, "metricMonitors"),
+        sampledMonitors:     sharedservices.GetInt(primitives, "sampledMonitors"),
+        unavailableMonitors: sharedservices.GetInt(primitives, "unavailableMonitors"),
+        spooledBatches:      sharedservices.GetInt(primitives, "spooledBatches"),
         results:             results,
     }
 }

@@ -3,6 +3,302 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.18.1 — 2026-11-27
+
+Segundo repaso `/c-ddd` de la rama (backend y panel).
+
+1. **CVE**: `/api/v1/cves/cve-2024-1` encuentra la CVE igual que en mayúsculas; si OSV o endoflife fallan para un
+   producto, su `checked_at` no avanza (sigue la fecha de la última pasada buena, `last_error` dice el motivo); una
+   vulnerabilidad que no se guarda es error (antes se perdía su match sin aviso). El 404 de endoflife.date es un dato,
+   no un error del repositorio.
+2. **Panel**: «Crear agente» desde cualquier pantalla trae siempre el proyecto del menú; las ayudas «?» se recolocan al
+   hacer scroll; una CVE sin enlace de origen ya no pinta un enlace vacío.
+3. **DDD backend**: la URL de ingesta sale de `EnvironmentReaderRawRepository.GetIngestEndpointUrl()` (ruta en
+   `ApiRouteEnum`) y viaja en el ResultDto de alta y renovación de token (misma clave `endpoint_url`); `JsonEncoder` a
+   `shared/infrastructure/components`; pesos de CVSS en `CvssWeightEnum`, formato de versión en `VersionFormatEnum`,
+   fechas en `DateTimeFormatEnum`; los structs de valor de `cves` pasan a `…Primitives` (siem-howto §2.12); orden de
+   imports; código muerto fuera.
+4. **DDD panel**: alta de agente para Descargas con su propio evento (`CREATE_AGENT_FOR_INSTALL_REQUESTED`, sin
+   bandera); `.env` y ruta de ingesta en `AgentEnvFileBuilder` / `AgentsIngestEnum`; config del monitor en
+   `MonitorConfigResolver` (el DTO solo guarda primitivos); filtro del selector de proyectos en
+   `ProjectOptionsFilterer`; textos de las vistas nuevas a sus `*TextEnum`; claves de la API por `MonitorsKeyEnum`;
+   `LocaleEnum`, `SharedTextEnum`; un solo icono de copiar.
+
+## 0.18.0 — 2026-11-27
+
+1. **Renovar el token de un agente**: `POST /api/v1/agents/:agent_uuid/token` (`RenewAgentToken`) y botón «Renovar
+   token» en su fila, con confirmación en la fila. El token nuevo se ve una vez, en el mismo bloque que tras el alta (con
+   el `.env` montado); el anterior deja de valer en el acto. No se puede recuperar: en BD solo queda su sha256.
+2. **Todo alta y edición en modal, en la pantalla en la que se está**: «Crear proyecto / agente / monitor» (menú lateral,
+   desplegable «Crear» y botones de las pantallas Agentes y Monitores) abren su modal ahí mismo, sin saltar a
+   Proyectos; agente y monitor traen elegido el proyecto del menú. Crear un monitor desde Monitores se queda en Monitores
+   con la fila nueva. «Crear agente» de Descargas abre el mismo modal de agente (el formulario en línea desaparece) y el
+   token vuelve al asistente sin salir de Descargas. En Descargas, «Crear uno nuevo / Ya tengo su token» y el sistema
+   (Linux, macOS, Windows) son pestañas: hover en verde y la elegida con fondo verde, unida a la línea base.
+3. **Ayudas «?» en el monitor de conexiones** (`HelpTipView`, al pasar el ratón o con el teclado; flotan sobre el modal
+   sin que las corte su scroll): «Incluir loopback» explica qué es y cuándo vigilarlo (servicios locales, túneles,
+   incidentes); «Puertos a ignorar» lista los puertos más usados con su servicio y avisa de no ignorar 22, 3389 ni 2375.
+4. **Vulnerabilidades**: por fila solo la primera CVE; el resto, tras el botón «… y N más», que sigue desplegado tras el
+   auto-refresco.
+5. **Campos obligatorios con `*`** en todos los formularios de creación y edición: proyecto (nombre), agente (proyecto,
+   nombre, latido), monitor (proyecto, tipo, nombre, intervalo, ruta, expresión regular) y alta de agente (también el que abre Descargas).
+6. **Modal de monitor para todos los agentes**: «Proyecto» pasa a ser el primer campo.
+7. **Pantalla Agentes**: la cabecera explica qué es un agente (el ejecutable del host que envía los eventos a GoSiem).
+8. **Título y última miga** enlazan a la propia pantalla para refrescarla.
+9. **Repaso `/c-ddd` de la rama** (backend y front):
+   1. `.env.example` vuelve a traer `APP_DASHBOARD_TOKEN` vacío (traía `1234`).
+   2. El resumen de la pasada de CVE cuenta los KEV desde la BD: si la descarga de KEV falla ya no dice 0.
+   3. Persistencia: el reader de CVE decodifica y devuelve entidades (sin `_ = json.Unmarshal` en los servicios); la
+      codificación a JSON de columna va en los writers y propaga el error; un `attributes` ilegible en la cola se
+      reintenta en vez de perderse.
+   4. Dominio: helpers de primitivos a `shared/domain/services`; contratos de OSV, EPSS y CVE a `cves/domain/entities`;
+      enums para las claves de OSV, EPSS, KEV, endoflife.date y CVSS, el prefijo `CVE-` y las bandas de gravedad;
+      `UpsertVulnerability` con `RETURNING id` y `UpdateKev` sin leer.
+   5. Front: un controller por caso de uso (filtrar agentes, monitores y CVE va aparte); claves de la API y textos en
+      sus enums; intervalo por defecto según tipo en `MonitorIntervalResolver`; gravedad de CVE en
+      `CveSeverityResolver`; el buscador de agentes ignora tildes; el modal de borrar proyecto ya no habla en pasado.
+
+## 0.17.2 — 2026-11-27
+
+1. **Iconos del menú Crear**: Agente y Monitor llevan los mismos iconos que en el menú lateral (servidor y ojo), no el «+».
+
+## 0.17.1 — 2026-11-27
+
+1. **«Crear», no «Nuevo»**: botones, títulos de los modales y textos de lista vacía de proyectos, agentes y monitores
+   dicen «Crear proyecto», «Crear agente» y «Crear monitor», como el menú (petición de Eduardo).
+
+## 0.17.0 — 2026-11-27
+
+**Vulnerabilidades (CVE)**: qué versiones de la infra tienen CVE conocidas y a cuál hay que actualizar.
+
+1. **Inventario actual** (`app_infra_components`): lo mantiene el worker de la cola con los eventos `infra_component`
+   del agente, en la misma transacción del lote. `detected`, `changed` y `present` hacen upsert y `removed` borra.
+   Se borra en cascada con su agente o proyecto. Lo que no se confirma en 72 h se purga, porque el agente reenvía todo
+   cada 24 h.
+2. **Cron cada 4 h** (`APP_CVE_CHECK_INTERVAL_SECONDS=14400`; `0` lo apaga; la primera pasada, 30 s después de
+   arrancar), más el comando `./console cve-check` para forzarlo:
+   - Para cada par producto y versión distinto del inventario consulta **OSV** (ecosistema Bitnami, como
+     `cve_check.py` del vault), con el detalle cacheado por `modified`.
+   - Lo completa con **EPSS**, el catálogo **KEV de CISA** y **endoflife.date**.
+   - A las fuentes solo viajan producto y versión, con el User-Agent `gosiem/<versión>`. Un fallo de red se guarda en
+     `last_error` y la pasada sigue.
+   - Tablas nuevas: `app_cve_checks`, `app_cve_vulnerabilities` y `app_cve_component_matches`. Van en una migración
+     nueva: no hay que recrear la BD.
+3. **API**:
+   - `GET /api/v1/cves` devuelve el inventario por agente y pieza con sus CVE, ordenado de peor a mejor, con la última
+     y la siguiente comprobación.
+   - `GET /api/v1/cves/:cve_id` (CVE-… o id OSV) devuelve la ficha y las piezas afectadas; 404 si no existe.
+4. **Pantalla Vulnerabilidades** (`#/cves`, menú Gestión, módulo de front `Cves`):
+   - Una fila por pieza: agente (host), aplicación (expuesta o interna), versión (y si no tiene soporte) y sus CVE.
+   - De cada CVE: enlace a la fuente original (NVD; OSV si no tiene id CVE), gravedad, EPSS, si se explota (KEV), en qué
+     versión se arregla y su ficha.
+   - Cabecera con la comprobación y un resumen.
+   - Filtros de texto, gravedad mínima, solo con CVE y solo lo expuesto (`FilterCves` + `CvesFilterer`).
+5. **Ficha** (`#/cves/<id>`): gravedad, CVSS, EPSS y percentil, KEV, fechas, alias, descripción, piezas afectadas de
+   la infra con la versión que lo arregla, tramos de versiones afectadas y referencias.
+6. **Limitaciones**:
+   - Las entradas de Bitnami no traen vector CVSS, así que la nota sale vacía y la gravedad es la textual de OSV.
+   - La distribución, el kernel, Docker, mssql y openssh no tienen paquete Bitnami y salen como «sin fuente de CVE».
+   - Un paquete de distribución puede estar parcheado sin cambiar de versión, como avisa la Documentación.
+7. Documentación › 5 - vulnerabilidades (CVE), y check de navegador nuevo, `cves` (14 pasos).
+
+## 0.16.0 — 2026-11-27
+
+Pantallas Agentes y Monitores con todos los de todos los proyectos.
+
+1. **Menú**: «Agentes (binary)» y «Monitores» llevan a `#/agents` y `#/monitors`, no al detalle de un proyecto.
+   Salen las acciones de menú `agents` y `monitors` y los `reveal()` que las servían.
+2. **Agentes** (`AgentsListView` + `ListAllAgentsController`, caso de uso `ListAllAgents`): nombre y uuid, proyecto
+   (enlace a su detalle), estado, host, cliente, último latido y errores y críticos de 24 h. Se filtra por texto y estado
+   con el `FilterAgents` de siempre; el texto busca también el nombre del proyecto.
+3. **Monitores** (`MonitorsListView` + `ListAllMonitorsController`, caso de uso `ListAllMonitors`): nombre y uuid,
+   proyecto, ámbito, tipo, activo y cada cuánto. Se filtra por texto, tipo y activo con `FilterMonitors`.
+4. Las dos pantallas son de solo lectura: editar, borrar y crear sigue en el detalle del proyecto, y «Ver en su proyecto»
+   lleva ahí.
+5. **API**:
+   - `GET /api/v1/agents` (`dashboard/getallagents`) devuelve `{server_now, agents[]}`, con `project_uuid` y
+     `project_name` y sin `sources`. La fila la monta `AgentSummaryBuilder`, compartido con el detalle de un
+     proyecto.
+   - `GET /api/v1/monitors` (`monitors/getallmonitors`) devuelve los monitores con su último valor
+     (`MonitorsWithStatesBuilder`, compartido con `getprojectmonitors`) y `project_name`.
+   - Orden: proyecto y luego nombre.
+6. Check de navegador nuevo, `lists` (11 pasos). El paso 3 de `menu` mira ahora el enlace «Crear agente».
+
+## 0.15.0 — 2026-11-27
+
+Altas en modal, como la de monitores.
+
+1. **Nuevo proyecto** y **Nuevo agente**: dejan de ser formularios plegables y se abren en un modal (`<dialog>`), tanto
+   para el alta como para «Editar». Los abren el botón «Nuevo …» de su tarjeta, «Crear proyecto» o «Crear agente» del
+   menú y «Editar» de la tabla. Los controllers no cambian: las vistas mantienen su API (`openCreate`, `renderProject`,
+   `renderAgent`, `reset`).
+2. **Todo modal lleva su × de cierre** en la cabecera (`.dialog-head` + `.dialog-close`): proyecto, agente, monitor y
+   borrar proyecto. Cerrar con ×, con Cancelar o con Esc deja el formulario vacío y en alta.
+3. El token de un agente recién creado se sigue enseñando una sola vez en el detalle del proyecto, debajo de la tabla.
+4. Fuera el CSS de `.form-panel`. Checks `projects`, `agents`, `menu` y `elsewhere` adaptados al modal.
+
+## 0.14.1 — 2026-11-27
+
+1. Descargas: el botón «Descargar siem-client-…» va en verde con el texto en blanco (`button-primary`).
+2. Todos los botones «Copiar» llevan el icono de portapapeles (`IconEnum.COPY`, `i-copy` en el sprite). El texto va en
+   su propio `span`, así que al pulsar `CopyView` cambia solo la etiqueta («Copiado») y el icono se queda.
+3. Descargas › 1 - agente: el texto explica qué es el agente (el binario que envía las métricas de la monitorización
+   configurada en el panel) y que necesita un `.env` con la dirección del panel y el token generado. Debajo va un
+   ejemplo de `.env` (`APP_SIEM_ENDPOINT_URL`, `APP_SIEM_API_TOKEN`).
+
+## 0.14.0 — 2026-11-27
+
+Visor de eventos: columnas a elegir, como en Discover, y repaso visual.
+
+1. **Columnas del listado elegidas por ti**:
+   - En el desplegable de un evento, cada campo (también los `attributes.*`) tiene un botón ▥ para añadirlo o quitarlo
+     como columna.
+   - Las elegidas sustituyen a Gravedad / Proyecto / Fuente / Mensaje (la fecha se queda). Cada cabecera lleva ‹ › para
+     moverla y × para quitarla; ↺ vuelve a las de siempre.
+   - Viajan en el hash (`columns=source_name,attributes.version`), así que la vista se puede guardar y compartir.
+   - Lo calcula el servicio de dominio `EventFieldsReader`, el mismo que lista los campos del desplegable.
+2. **Desplegable de un evento** en el tono suave de las facetas, pero en amarillo (`--warning-soft`), con las claves en
+   negrita. Los tooltips de + / − dicen «Añadir como filtro: solo este valor» y «Añadir como filtro: todo menos este
+   valor».
+3. Las tarjetas del servidor ya no se levantan al pasar el ratón: no se pueden pulsar.
+4. Menú: «Agentes» pasa a «Agentes (binary)».
+5. Check de navegador nuevo, `columns` (16 pasos). También pasan `menu` y `events`.
+
+## 0.13.0 — 2026-11-27
+
+Monitor `infra_versions` (inventario de versiones de la infra del host) y evento `infra_component`: es el dato que
+necesita el futuro módulo de alertas de seguridad para cruzar versiones con CVE.
+
+1. **Monitor `infra_versions`** (uno por agente, como `connections`; ámbito un agente o todos, repetido → 409):
+   `is_docker_included` (contenedores: versión por las variables `*_VERSION` de las imágenes oficiales, la etiqueta OCI
+   o el tag) e `is_native_included` (servicios fuera de Docker que escuchan un puerto: `--version` del ejecutable), los
+   dos activos por defecto. Intervalo por defecto 6 h (21600 s), mínimo 5 min (300 s), sin umbrales.
+2. **Evento `infra_component`** → source `inventory` (`source_name` = el producto: nginx, php, redis…). Attributes en
+   `InfraComponentAttributeEnum`: `action` (`detected`, `changed`, `removed`, `present`), `is_initial`, `origin`
+   (`docker`, `native`, `system`), `product`, `version`, `previous_version`, `name`, `image`, `exe`, `is_exposed`,
+   `previous_is_exposed`, `ports`, `version_source`, `is_unavailable`.
+3. **Gravedad** (`EventSeverityResolver`): no se puede inventariar → warning; algo expuesto (ahora o antes) que aparece,
+   cambia o desaparece → info; lo interno y el recordatorio `present` → debug.
+4. CHECK de `monitor_type`, `event_type` y `source_type` editados en las migraciones originales: **hay que recrear la BD
+   local** (como en 0.11.0). Modal de monitores con los dos checks, y fila nueva en Documentación › tipos de monitor.
+
+## 0.12.11 — 2026-11-26
+
+Repaso DDD del front (`/c-ddd` frente a `main`): sin cambios visibles, salvo que el buscador de monitores ahora busca
+en los valores de su configuración (ruta, patrón, interfaz) en vez de en el texto de la columna.
+
+1. **Filtro de monitores como caso de uso**: `FilterMonitors` (Dto, ResultDto, Service) + `MonitorsFilterer` de
+   dominio + `FilterMonitorsController` (eventos `MONITORS_LISTED` y `MONITORS_FILTERS_CHANGED`), igual que agentes y
+   proyectos; `MonitorsView` ya no filtra.
+2. **Orden A→Z de proyectos en un caso de uso**: `GetProjectOptions` + `ProjectOptionsSorter` (Projects), usado por el
+   menú, las altas de agente y de monitor y Descargas (antes, el mismo `sort` en tres sitios).
+3. **Clientes instalados del modal de borrar**: caso de uso propio `GetProjectInstalledClients` (con
+   `ProjectsReaderHttpRepository`) que devuelve ya la ruta resuelta; ni reutiliza `DeleteProjectResultDto` ni la vista
+   llama a `ClientUninstallCommandBuilder`.
+4. **Preferencias del armazón**: componente `PreferencesStorer` (localStorage, sin capturar) y
+   `LoadLayoutPreferencesController` / `SaveLayoutPreferencesController`; `LayoutView` ya no toca el almacenamiento.
+5. **Hashes solo en `NavigationView`**: `getProjectDetailHash` y `removeQueryParam` (los usan menú, tabla de proyectos y
+   acciones del menú).
+6. **Rápidos**: `IconEnum` compartido (sin ids de icono en línea), `SearchTextNormalizer` de dominio (sin
+   `#getComparable` duplicado), `openCreateDialogInAgent` / `openCreateDialogForAllAgents` en vez de
+   `openCreateDialog("", "")`, orden de imports en `LoadMenuController`, sin alias locales en `DashboardView`.
+
+## 0.12.10 — 2026-11-26
+
+1. **Agentes: host y ruta en la fila**: bajo el nombre, «host **nombre** · sistema · IP · visto hace…» y en otra línea
+   «instalado en <ruta>» (el `client_path` que envía el siem-client desde la 0.4.0; si no, «ruta sin informar»).
+   También en el detalle desplegable («Instalado en») y en el buscador de agentes.
+
+## 0.12.9 — 2026-11-26
+
+1. **Modal de borrar proyecto**: el nombre del proyecto grande, en rojo y negrita; «No se puede deshacer.» en negrita.
+2. **Antes de borrar, dónde quitar sus clientes**: al abrir el modal se piden los agentes del proyecto
+   (`OpenDeleteProjectDialogController`, con `GetProjectDetailService`) y se listan agente, host (nombre · sistema ·
+   IP) y ruta de instalación (la que informa el siem-client desde la 0.4.0; si no, la por defecto del instalador, y si
+   nunca conectó, se dice). Tras borrar, el aviso con los comandos de desinstalación sigue igual.
+
+## 0.12.8 — 2026-11-26
+
+1. **Monitores: filtros** encima de la tabla (en el front): texto (uuid, nombre, configuración o agente, sin tildes ni
+   mayúsculas), ámbito (todos los agentes o uno), tipo y activo/inactivo, con «Limpiar filtros». Se vacían al cambiar
+   de proyecto.
+2. Columnas en orden UUID · Ámbito · Nombre · Tipo · Activo · Cada · Umbrales · Último valor · Acciones (fuera «#»);
+   las acciones de la tabla de monitores son solo icono (editar, pausa/play, papelera; el nombre en el tooltip) para
+   que la tabla quepa en la tarjeta.
+
+## 0.12.7 — 2026-11-26
+
+1. **Botones de las filas con color e icono** (convención de los admin): ver neutro con flecha/chevron, editar azul con
+   lápiz, crear monitor y activar verde (+ / play), desactivar ámbar (pausa), borrar rojo con papelera y la confirmación
+   en rojo relleno. Papelera también en «Borrar proyecto» y + en «Crear monitor para todos». Si no caben, bajan de dos
+   en dos sin salirse de la tarjeta.
+2. **Monitores**: uuid con prefijo `mon-` (antes `monitor-`; los locales migrados junto a `events.monitor_uuid` y
+   `attributes.monitor_uuid`), como segunda columna antes de Tipo y sin «Copiar».
+3. Descargas: pingüino para Linux y manzana para macOS en el selector de sistema; sin binarios publicados, el selector
+   vacío ya no deja un punto suelto.
+
+## 0.12.6 — 2026-11-26
+
+1. Plegado el menú lateral no había forma de sacarlo (el botón de plegar está dentro del menú): ahora el botón ☰ de
+   la barra superior aparece en escritorio con el menú plegado y lo despliega; en móvil sigue abriendo el cajón.
+
+## 0.12.5 — 2026-11-26
+
+1. **Selector de proyecto del menú con buscador** y lista A→Z (Enter elige el primero que coincide, Esc cierra).
+   **Nunca se autoselecciona** (ni el primero ni al abrir el detalle de un proyecto): solo vale lo que se elige, y se
+   recuerda en la pestaña.
+2. Sin proyecto elegido: Agentes y Monitores van a la lista de proyectos, «Crear agente» a Descargas y «Crear monitor»
+   abre el modal (ya fuera del detalle) con el proyecto por elegir.
+3. Los desplegables de proyecto (alta de agente, de monitor para todos y Descargas) van A→Z, empiezan por
+   «— elige proyecto —» y son obligatorios solo cuando se ven.
+4. La fila de agentes vuelve a tener las acciones en una línea.
+
+## 0.12.4 — 2026-11-26
+
+1. El uuid de los proyectos nuevos empieza por `prj-` en vez de `project-` (`PROJECT_UUID_PREFIX`). Las claves
+   foráneas van por `id`: los existentes se pueden renombrar sin romper nada (la BD local ya se migró a mano).
+
+## 0.12.3 — 2026-11-26
+
+1. Tablas de proyectos y agentes: fuera el botón «Copiar» de la columna UUID (aportaba poco y ensanchaba la tabla).
+
+## 0.12.2 — 2026-11-26
+
+1. **Menú en un solo nivel**: sección «Gestión» con Proyectos · Crear proyecto · selector de proyecto · Agentes ·
+   Crear agente · Monitores · Crear monitor (con icono y alineados con Eventos); fuera «Proyecto en curso» y la doble
+   anidación.
+2. **Altas sin elegir antes un proyecto**: el alta de agente y la de monitor para todos los agentes traen un
+   desplegable «Proyecto» con los existentes (por defecto, el que se ve); si se elige otro, al crear se va a ese
+   proyecto (el token del agente sigue a la vista). El monitor de un agente conserva el proyecto de su agente.
+   Sin ningún proyecto, «Crear agente/monitor» abren el alta de proyecto con un aviso.
+
+## 0.12.1 — 2026-11-26
+
+1. **Tarjetas del servidor con más vida**, como las de cifras de Oscar: sueltas sobre el fondo, etiqueta y pastilla de
+   estado arriba, cifra grande, estado en color + subtítulo abajo e icono en un cuadro teñido; el tono sale del dato
+   (fallidos > 0 rojo, pendientes > 0 ámbar, worker apagado rojo, sin eventos gris). Orden: lotes fallidos, lotes
+   pendientes, tamaño de la BD, eventos guardados, retención, worker, versión. Fuera la hora del servidor (ya está en
+   la barra); el arranque pasa a la tarjeta de versión.
+2. Móvil: el menú lateral cerrado asomaba unos 20 px por la izquierda y tapaba el título.
+
+## 0.12.0 — 2026-11-26
+
+1. **Panel con la maqueta de un admin tipo Oscar** (unifato.com/oscar-tailwind, imitada con CSS propio: sin Tailwind ni
+   dependencias): carril de iconos + menú lateral con secciones + barra superior; fondo gris claro, tarjetas blancas
+   con cabecera (título numerado, subtítulo y filete), acento verde azulado `#0bb197`, Work Sans servida desde
+   `public/fonts` (licencia OFL). Título de página (la última miga) a la izquierda y migas `GoSiem › …` a la derecha.
+2. **Tema claro/oscuro con botón** en el carril (hasta tocarlo, el del sistema; se recuerda en el navegador) y menú
+   lateral plegable; en estrecho, carril y menú son un cajón con botón en la barra.
+3. **Submenú de Proyectos**: desplegable «Proyecto en curso» (autoseleccionado: el guardado o el primero) y acciones
+   Proyectos · Crear proyecto · Agentes · Crear agente · Monitores · Crear monitor, como `?do=<acción>` que se ejecuta
+   una vez tras pintar y se quita del hash. Botón «Crear» en la barra con los mismos atajos. Botón «Agentes y
+   monitores» en cada fila de proyecto. Versión del backend al pie del menú.
+4. **Documentación** (`#/docs`): qué es GoSiem, mapa agente → ingesta → cola → BD → panel, caso de uso paso a paso,
+   tipos de monitor y gravedades.
+5. **Descargas en 2 pasos**: 1 agente · 2 instalar, con el selector de sistema (con icono) dentro de instalar.
+6. Nombre del agente en formato slug al crearlo (panel y Descargas). `make siem-up|siem-restart|siem-down` en la
+   raíz del siem levantan, reinician y paran backend y agente juntos.
+
 ## 0.11.1 — 2026-11-18
 
 1. Repaso DDD: el separador de las listas de `connections` (`,`) pasa de constante suelta del validador a

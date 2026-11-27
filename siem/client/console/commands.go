@@ -16,6 +16,8 @@ import (
 
     dockercommands "siem-client/src/modules/docker/infrastructure/commands"
 
+    infraversionscommands "siem-client/src/modules/infraversions/infrastructure/commands"
+
     shippercommands "siem-client/src/modules/shipper/infrastructure/commands"
 
     agentcommands "siem-client/src/modules/agent/infrastructure/commands"
@@ -99,6 +101,14 @@ func GetCommands() []application.CommandConfig {
                 return connectionscommands.CollectConnectionChangesCommandGetInstance(input)
             },
             Info:    "una pasada del monitor connections (--force=1: ya): conexiones que abren o cierran al spool (solo Linux)",
+            Example: "--force=1",
+        },
+        {
+            Alias: "infra-versions-collect",
+            Service: func(input []string) application.InterfaceConsole {
+                return infraversionscommands.CollectInfraVersionsCommandGetInstance(input)
+            },
+            Info:    "una pasada del monitor infra_versions (--force=1: ya): versiones de sistema, contenedores y programas que escuchan al spool (solo Linux)",
             Example: "--force=1",
         },
         {

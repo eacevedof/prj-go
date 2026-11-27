@@ -3,6 +3,8 @@ package services
 import (
     "time"
 
+    sharedenums "siem-backend/src/modules/shared/domain/enums"
+
     "siem-backend/src/modules/events/domain/enums"
 )
 
@@ -19,11 +21,11 @@ func HistogramBucketCalculatorGetInstance() *HistogramBucketCalculator {
 // GetRange el rango pedido; lo que falte se completa: sin to, hasta ahora; sin from, las 24 h anteriores a to.
 // from y to: "" o una fecha valida (lo comprueba antes EventsSearchValidator).
 func (c *HistogramBucketCalculator) GetRange(from string, to string, now time.Time) (time.Time, time.Time) {
-    toTime, err := time.Parse(dateTimeFormat, to)
+    toTime, err := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, to)
     if err != nil {
         toTime = now.UTC().Truncate(time.Second)
     }
-    fromTime, err := time.Parse(dateTimeFormat, from)
+    fromTime, err := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, from)
     if err != nil {
         fromTime = toTime.Add(-time.Duration(enums.EventsLimitEnum.HISTOGRAM_DEFAULT_RANGE_HOURS) * time.Hour)
     }
@@ -53,5 +55,5 @@ func (c *HistogramBucketCalculator) GetBucketStarts(fromTime time.Time, toTime t
 
 // GetFormatted unix -> "YYYY-MM-DD HH:MM:SS" UTC.
 func (c *HistogramBucketCalculator) GetFormatted(unixSeconds int64) string {
-    return time.Unix(unixSeconds, 0).UTC().Format(dateTimeFormat)
+    return time.Unix(unixSeconds, 0).UTC().Format(sharedenums.DateTimeFormatEnum.FULL_DT)
 }

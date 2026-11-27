@@ -5,9 +5,10 @@ import (
     "errors"
     "strings"
 
-    "siem-client/src/modules/agentconfig/domain/entities"
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
     "siem-client/src/modules/agentconfig/domain/enums"
-    "siem-client/src/modules/shared/application"
+    "siem-client/src/modules/agentconfig/domain/entities"
 )
 
 const (
@@ -57,7 +58,7 @@ func (p *RemoteConfigParser) GetRemoteConfigOrFail(responseBody string) (map[str
         }
     }
     return map[string]any{
-        enums.RemoteConfigKeyEnum.CONFIG_HASH: application.GetTrimmedString(data, enums.RemoteConfigKeyEnum.CONFIG_HASH),
+        enums.RemoteConfigKeyEnum.CONFIG_HASH: sharedservices.GetTrimmedString(data, enums.RemoteConfigKeyEnum.CONFIG_HASH),
         enums.RemoteConfigKeyEnum.MONITORS:    rawMonitors,
     }, nil
 }

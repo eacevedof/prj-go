@@ -1,6 +1,6 @@
 package runduecommands
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 type RunDueCommandsDto struct {
     // true = lanza todos los comandos ya, toque o no (./console commands-run --force=1)
@@ -8,7 +8,7 @@ type RunDueCommandsDto struct {
 }
 
 func RunDueCommandsDtoFromPrimitives(primitives map[string]any) *RunDueCommandsDto {
-    return &RunDueCommandsDto{isForced: application.GetInt(primitives, "isForced") == 1}
+    return &RunDueCommandsDto{isForced: sharedservices.GetInt(primitives, "isForced") == 1}
 }
 
 func (d *RunDueCommandsDto) IsForced() bool {

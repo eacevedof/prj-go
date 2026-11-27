@@ -100,6 +100,10 @@ var HostMetricsMessageEnum = struct {
     PATH_X_NOT_AVAILABLE_X    string
     INTERFACE_X_NOT_FOUND     string
     NVIDIA_SMI_NOT_AVAILABLE_X string
+    // detalle de PATH_X_NOT_AVAILABLE_X, INTERFACE_X_NOT_FOUND y NVIDIA_SMI_NOT_AVAILABLE_X
+    EMPTY_FILESYSTEM string
+    ANY_INTERFACE    string
+    NO_GPU_IN_OUTPUT string
 }{
     OS_X_IS_NOT_SUPPORTED:      "host metrics are not supported on {0} (linux only)",
     CANNOT_READ_X:              "cannot read {0}",
@@ -107,4 +111,7 @@ var HostMetricsMessageEnum = struct {
     PATH_X_NOT_AVAILABLE_X:     "path {0} not available: {1}",
     INTERFACE_X_NOT_FOUND:      "network interface {0} not found",
     NVIDIA_SMI_NOT_AVAILABLE_X: "nvidia-smi not available: {0}",
+    EMPTY_FILESYSTEM:           "empty filesystem",
+    ANY_INTERFACE:              "(any)",
+    NO_GPU_IN_OUTPUT:           "no gpu in its output",
 }

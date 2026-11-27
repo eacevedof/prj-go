@@ -32,6 +32,11 @@ func (s *CheckAgentConfigService) Invoke(checkAgentConfigDto *CheckAgentConfigDt
     if connectionsMonitorEntity := agentConfigEntity.GetConnectionsMonitorEntityOrNil(); connectionsMonitorEntity != nil {
         connectionsMonitor = connectionsMonitorEntity.ToPrimitives()
     }
+    // nil en el JSON de config-check = sin monitor infra_versions
+    var infraVersionsMonitor map[string]any
+    if infraVersionsMonitorEntity := agentConfigEntity.GetInfraVersionsMonitorEntityOrNil(); infraVersionsMonitorEntity != nil {
+        infraVersionsMonitor = infraVersionsMonitorEntity.ToPrimitives()
+    }
     isRemoteConfigEnabled := 0
     if s.IsRemoteConfigEnabled() {
         isRemoteConfigEnabled = 1
@@ -48,6 +53,7 @@ func (s *CheckAgentConfigService) Invoke(checkAgentConfigDto *CheckAgentConfigDt
         "isRemoteConfigEnabled": isRemoteConfigEnabled,
         "metricMonitors":        metricMonitors,
         "connectionsMonitor":    connectionsMonitor,
+        "infraVersionsMonitor":  infraVersionsMonitor,
         "remoteConfigWarnings":  agentConfigEntity.GetRemoteConfigWarnings(),
     }), nil
 }

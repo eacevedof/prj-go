@@ -1,15 +1,16 @@
 package traits
 
 import (
-    "siem-client/src/core/config"
-    "siem-client/src/modules/agentconfig/domain/entities"
-    "siem-client/src/modules/agentconfig/domain/enums"
-    "siem-client/src/modules/agentconfig/domain/exceptions"
-    "siem-client/src/modules/agentconfig/domain/services"
-    "siem-client/src/modules/agentconfig/infrastructure/repositories"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
     sharedtraits "siem-client/src/modules/shared/infrastructure/traits"
+
+    "siem-client/src/modules/agentconfig/domain/enums"
+    "siem-client/src/modules/agentconfig/domain/entities"
+    "siem-client/src/modules/agentconfig/domain/services"
+    "siem-client/src/modules/agentconfig/infrastructure/repositories"
+    "siem-client/src/modules/agentconfig/domain/exceptions"
 )
 
 // AgentConfigLoaderTrait lo que hacen todos los casos de uso del agente antes de nada: montar la configuracion.
@@ -51,7 +52,7 @@ func (t AgentConfigLoaderTrait) GetValidAgentConfigEntityOrFail() (*entities.Age
     )
     if len(errors) > 0 {
         return nil, exceptions.BadRequestCustom(
-            t.GetErrorStackMessage(config.Tr(enums.AgentConfigMessageEnum.CONFIG_HAS_ERRORS), errors),
+            t.GetErrorStackMessage(sharedservices.Tr(enums.AgentConfigMessageEnum.CONFIG_HAS_ERRORS), errors),
         )
     }
 
@@ -68,13 +69,13 @@ func (t AgentConfigLoaderTrait) getLocalAgentConfigEntityOrFail(isRemoteConfigEn
         if isRemoteConfigEnabled {
             return entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{}), nil
         }
-        return nil, exceptions.NotFoundCustom(config.Tr(enums.AgentConfigMessageEnum.CONFIG_FILE_X_NOT_FOUND, pathConfigFile))
+        return nil, exceptions.NotFoundCustom(sharedservices.Tr(enums.AgentConfigMessageEnum.CONFIG_FILE_X_NOT_FOUND, pathConfigFile))
     }
 
     agentConfigEntity, err := t.agentConfigReaderJsonRepository.GetAgentConfigEntity(pathConfigFile)
     if err != nil {
         return nil, exceptions.BadRequestCustom(
-            config.Tr(enums.AgentConfigMessageEnum.CONFIG_FILE_X_IS_NOT_VALID_X, pathConfigFile, err.Error()),
+            sharedservices.Tr(enums.AgentConfigMessageEnum.CONFIG_FILE_X_IS_NOT_VALID_X, pathConfigFile, err.Error()),
         )
     }
     return agentConfigEntity, nil

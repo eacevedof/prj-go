@@ -6,7 +6,7 @@ import (
     "slices"
     "strings"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/events/domain/enums"
 )
@@ -27,6 +27,7 @@ var carrierGradeNatPrefix = netip.MustParsePrefix("100.64.0.0/10")
 //   - una linea de log (de fichero o de un contenedor): la palabra clave mas grave que contenga; sin ninguna, info.
 //   - Docker: los attributes del evento (OOM, codigo de salida, health, % de cpu y memoria, accion del daemon).
 //   - una conexion de red: lo que importa en seguridad (entrantes desde fuera, puertos nuevos en escucha) es info.
+//   - una pieza de la infra: que aparezca, cambie de version o desaparezca algo visible desde fuera es info.
 type EventSeverityResolver struct{}
 
 func EventSeverityResolverGetInstance() *EventSeverityResolver {
@@ -56,8 +57,31 @@ func (r *EventSeverityResolver) GetSeverity(eventType string, message string, ex
         return r.getHostMetricSeverity(attributes)
     case enums.EventTypeEnum.NET_CONNECTION:
         return r.getNetConnectionSeverity(attributes)
+    case enums.EventTypeEnum.INFRA_COMPONENT:
+        return r.getInfraComponentSeverity(attributes)
     }
     return r.getSeverityByKeywords(message)
+}
+
+// getInfraComponentSeverity el agente no puede inventariar en su sistema, warning. Algo visible desde fuera (ahora o
+// antes del cambio) que aparece, cambia o desaparece, info: es la superficie de ataque y lo que hay que cruzar con los
+// CVE. El resto (lo interno y el recordatorio present de cada pasada), debug: no infla la portada.
+func (r *EventSeverityResolver) getInfraComponentSeverity(attributes map[string]any) string {
+    if sharedservices.ToInt(attributes[enums.InfraComponentAttributeEnum.IS_UNAVAILABLE]) == 1 {
+        return enums.EventSeverityEnum.WARNING
+    }
+    action := sharedservices.GetTrimmedString(attributes, enums.InfraComponentAttributeEnum.ACTION)
+    isChange := slices.Contains([]string{
+        enums.InfraComponentAttributeValueEnum.ACTION_DETECTED,
+        enums.InfraComponentAttributeValueEnum.ACTION_CHANGED,
+        enums.InfraComponentAttributeValueEnum.ACTION_REMOVED,
+    }, action)
+    isExposed := sharedservices.ToInt(attributes[enums.InfraComponentAttributeEnum.IS_EXPOSED]) == 1 ||
+        sharedservices.ToInt(attributes[enums.InfraComponentAttributeEnum.PREVIOUS_IS_EXPOSED]) == 1
+    if isChange && isExposed {
+        return enums.EventSeverityEnum.INFO
+    }
+    return enums.EventSeverityEnum.DEBUG
 }
 
 // getNetConnectionSeverity el agente no puede muestrear en su sistema, warning (sale en el panel). Una conexion
@@ -65,18 +89,18 @@ func (r *EventSeverityResolver) GetSeverity(eventType string, message string, ex
 // (salientes, cierres, loopback, red local), debug: un host normal abre cientos y no deben inflar la portada; siguen
 // en el visor para buscar a quien se envia informacion.
 func (r *EventSeverityResolver) getNetConnectionSeverity(attributes map[string]any) string {
-    if application.ToInt(attributes[enums.NetConnectionAttributeEnum.IS_UNAVAILABLE]) == 1 {
+    if sharedservices.ToInt(attributes[enums.NetConnectionAttributeEnum.IS_UNAVAILABLE]) == 1 {
         return enums.EventSeverityEnum.WARNING
     }
-    action := application.GetTrimmedString(attributes, enums.NetConnectionAttributeEnum.ACTION)
+    action := sharedservices.GetTrimmedString(attributes, enums.NetConnectionAttributeEnum.ACTION)
     switch action {
     case enums.NetConnectionAttributeValueEnum.ACTION_OPENED:
-        isInbound := application.GetTrimmedString(attributes, enums.NetConnectionAttributeEnum.DIRECTION) == enums.NetConnectionAttributeValueEnum.DIRECTION_INBOUND
-        if isInbound && r.isPublicIp(application.GetTrimmedString(attributes, enums.NetConnectionAttributeEnum.REMOTE_IP)) {
+        isInbound := sharedservices.GetTrimmedString(attributes, enums.NetConnectionAttributeEnum.DIRECTION) == enums.NetConnectionAttributeValueEnum.DIRECTION_INBOUND
+        if isInbound && r.isPublicIp(sharedservices.GetTrimmedString(attributes, enums.NetConnectionAttributeEnum.REMOTE_IP)) {
             return enums.EventSeverityEnum.INFO
         }
     case enums.NetConnectionAttributeValueEnum.ACTION_LISTEN_OPENED:
-        if !r.isLoopbackIp(application.GetTrimmedString(attributes, enums.NetConnectionAttributeEnum.LOCAL_IP)) {
+        if !r.isLoopbackIp(sharedservices.GetTrimmedString(attributes, enums.NetConnectionAttributeEnum.LOCAL_IP)) {
             return enums.EventSeverityEnum.INFO
         }
     }
@@ -104,7 +128,7 @@ func (r *EventSeverityResolver) isLoopbackIp(ip string) bool {
 // monitor (los pone el backend en attributes al procesar el lote; sin umbral, esa regla no aplica). Metrica no
 // disponible en el host, warning. Por debajo de los umbrales, debug: una muestra por minuto no infla la portada.
 func (r *EventSeverityResolver) getHostMetricSeverity(attributes map[string]any) string {
-    if application.ToInt(attributes[enums.MonitorAttributeEnum.IS_UNAVAILABLE]) == 1 {
+    if sharedservices.ToInt(attributes[enums.MonitorAttributeEnum.IS_UNAVAILABLE]) == 1 {
         return enums.EventSeverityEnum.WARNING
     }
     value := r.getFloat(attributes, enums.MonitorAttributeEnum.VALUE)
@@ -120,17 +144,17 @@ func (r *EventSeverityResolver) getHostMetricSeverity(attributes map[string]any)
 // getDockerStateSeverity un contenedor parado con exit 0 es warning (se paro, pero sin fallo); con otro codigo, error;
 // muerto o matado por falta de memoria, critical.
 func (r *EventSeverityResolver) getDockerStateSeverity(attributes map[string]any) string {
-    status := application.GetTrimmedString(attributes, enums.DockerAttributeEnum.STATUS)
+    status := sharedservices.GetTrimmedString(attributes, enums.DockerAttributeEnum.STATUS)
     switch {
-    case application.ToInt(attributes[enums.DockerAttributeEnum.IS_OOM_KILLED]) == 1 || status == enums.DockerAttributeValueEnum.STATUS_DEAD:
+    case sharedservices.ToInt(attributes[enums.DockerAttributeEnum.IS_OOM_KILLED]) == 1 || status == enums.DockerAttributeValueEnum.STATUS_DEAD:
         return enums.EventSeverityEnum.CRITICAL
-    case status == enums.DockerAttributeValueEnum.STATUS_EXITED && application.GetInt(attributes, enums.DockerAttributeEnum.EXIT_CODE) != 0:
+    case status == enums.DockerAttributeValueEnum.STATUS_EXITED && sharedservices.GetInt(attributes, enums.DockerAttributeEnum.EXIT_CODE) != 0:
         return enums.EventSeverityEnum.ERROR
-    case application.GetTrimmedString(attributes, enums.DockerAttributeEnum.HEALTH) == enums.DockerAttributeValueEnum.HEALTH_UNHEALTHY:
+    case sharedservices.GetTrimmedString(attributes, enums.DockerAttributeEnum.HEALTH) == enums.DockerAttributeValueEnum.HEALTH_UNHEALTHY:
         return enums.EventSeverityEnum.ERROR
     case status == enums.DockerAttributeValueEnum.STATUS_EXITED || status == enums.DockerAttributeValueEnum.STATUS_RESTARTING:
         return enums.EventSeverityEnum.WARNING
-    case application.GetTrimmedString(attributes, enums.DockerAttributeEnum.CHANGE_KIND) == enums.DockerAttributeValueEnum.CHANGE_RESTARTED:
+    case sharedservices.GetTrimmedString(attributes, enums.DockerAttributeEnum.CHANGE_KIND) == enums.DockerAttributeValueEnum.CHANGE_RESTARTED:
         return enums.EventSeverityEnum.WARNING
     }
     return enums.EventSeverityEnum.INFO
@@ -155,11 +179,11 @@ func (r *EventSeverityResolver) getDockerStatsSeverity(attributes map[string]any
 // getDockerEventSeverity eventos del daemon: oom, critical; die con codigo distinto de 0 o health unhealthy, error;
 // kill, warning; el resto (start, create, pull...) info.
 func (r *EventSeverityResolver) getDockerEventSeverity(attributes map[string]any) string {
-    action := application.GetTrimmedString(attributes, enums.DockerAttributeEnum.ACTION)
+    action := sharedservices.GetTrimmedString(attributes, enums.DockerAttributeEnum.ACTION)
     switch {
     case action == enums.DockerAttributeValueEnum.ACTION_OOM:
         return enums.EventSeverityEnum.CRITICAL
-    case action == enums.DockerAttributeValueEnum.ACTION_DIE && application.GetInt(attributes, enums.DockerAttributeEnum.EXIT_CODE) != 0:
+    case action == enums.DockerAttributeValueEnum.ACTION_DIE && sharedservices.GetInt(attributes, enums.DockerAttributeEnum.EXIT_CODE) != 0:
         return enums.EventSeverityEnum.ERROR
     case strings.HasPrefix(action, enums.DockerAttributeValueEnum.ACTION_HEALTH_STATUS_PREFIX) && strings.Contains(action, enums.DockerAttributeValueEnum.HEALTH_UNHEALTHY):
         return enums.EventSeverityEnum.ERROR

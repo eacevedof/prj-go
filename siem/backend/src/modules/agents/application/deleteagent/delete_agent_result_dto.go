@@ -1,6 +1,6 @@
 package deleteagent
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // DeleteAgentPrimitives lo que devuelve la API al borrar.
 type DeleteAgentPrimitives struct {
@@ -12,7 +12,7 @@ type DeleteAgentResultDto struct {
 }
 
 func DeleteAgentResultDtoFromPrimitives(primitives map[string]any) *DeleteAgentResultDto {
-    return &DeleteAgentResultDto{agentUuid: application.GetTrimmedString(primitives, "agentUuid")}
+    return &DeleteAgentResultDto{agentUuid: sharedservices.GetTrimmedString(primitives, "agentUuid")}
 }
 
 func (d *DeleteAgentResultDto) ToArray() DeleteAgentPrimitives {

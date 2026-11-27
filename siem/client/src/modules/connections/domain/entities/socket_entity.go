@@ -5,7 +5,7 @@ import (
     "strconv"
     "strings"
 
-    "siem-client/src/modules/shared/application"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     "siem-client/src/modules/connections/domain/enums"
 )
@@ -27,18 +27,18 @@ type SocketEntity struct {
 // SocketEntityFromPrimitives claves de ConnectionKeyEnum. Las IP en texto ("192.168.1.5", "::1"); una IPv4 mapeada
 // en IPv6 se guarda como IPv4. Una IP que no se puede leer queda vacia (sin direccion).
 func SocketEntityFromPrimitives(primitives map[string]any) *SocketEntity {
-    localAddr, _ := netip.ParseAddr(application.GetTrimmedString(primitives, enums.ConnectionKeyEnum.LOCAL_IP))
-    remoteAddr, _ := netip.ParseAddr(application.GetTrimmedString(primitives, enums.ConnectionKeyEnum.REMOTE_IP))
+    localAddr, _ := netip.ParseAddr(sharedservices.GetTrimmedString(primitives, enums.ConnectionKeyEnum.LOCAL_IP))
+    remoteAddr, _ := netip.ParseAddr(sharedservices.GetTrimmedString(primitives, enums.ConnectionKeyEnum.REMOTE_IP))
     return &SocketEntity{
-        protocol:   application.GetTrimmedString(primitives, enums.ConnectionKeyEnum.PROTOCOL),
-        ipVersion:  application.GetInt(primitives, enums.ConnectionKeyEnum.IP_VERSION),
+        protocol:   sharedservices.GetTrimmedString(primitives, enums.ConnectionKeyEnum.PROTOCOL),
+        ipVersion:  sharedservices.GetInt(primitives, enums.ConnectionKeyEnum.IP_VERSION),
         localAddr:  localAddr.Unmap(),
-        localPort:  application.GetInt(primitives, enums.ConnectionKeyEnum.LOCAL_PORT),
+        localPort:  sharedservices.GetInt(primitives, enums.ConnectionKeyEnum.LOCAL_PORT),
         remoteAddr: remoteAddr.Unmap(),
-        remotePort: application.GetInt(primitives, enums.ConnectionKeyEnum.REMOTE_PORT),
-        state:      application.GetTrimmedString(primitives, enums.ConnectionKeyEnum.STATE),
-        uid:        application.GetInt(primitives, enums.ConnectionKeyEnum.UID),
-        inode:      uint64(application.GetInt(primitives, enums.ConnectionKeyEnum.INODE)),
+        remotePort: sharedservices.GetInt(primitives, enums.ConnectionKeyEnum.REMOTE_PORT),
+        state:      sharedservices.GetTrimmedString(primitives, enums.ConnectionKeyEnum.STATE),
+        uid:        sharedservices.GetInt(primitives, enums.ConnectionKeyEnum.UID),
+        inode:      uint64(sharedservices.GetInt(primitives, enums.ConnectionKeyEnum.INODE)),
     }
 }
 

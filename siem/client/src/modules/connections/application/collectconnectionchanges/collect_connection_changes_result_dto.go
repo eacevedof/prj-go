@@ -1,6 +1,6 @@
 package collectconnectionchanges
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // CollectConnectionChangesPrimitives lo que imprime connections-collect (claves en este orden).
 type CollectConnectionChangesPrimitives struct {
@@ -39,14 +39,14 @@ func CollectConnectionChangesResultDtoFromPrimitives(primitives map[string]any) 
         results = []map[string]any{}
     }
     return &CollectConnectionChangesResultDto{
-        isDisabled:          application.GetInt(primitives, "isDisabled") == 1,
-        isSampled:           application.GetInt(primitives, "isSampled") == 1,
-        isUnavailable:       application.GetInt(primitives, "isUnavailable") == 1,
-        connections:         application.GetInt(primitives, "connections"),
-        opened:              application.GetInt(primitives, "opened"),
-        closed:              application.GetInt(primitives, "closed"),
-        unreadableProcesses: application.GetInt(primitives, "unreadableProcesses"),
-        spooledBatches:      application.GetInt(primitives, "spooledBatches"),
+        isDisabled:          sharedservices.GetInt(primitives, "isDisabled") == 1,
+        isSampled:           sharedservices.GetInt(primitives, "isSampled") == 1,
+        isUnavailable:       sharedservices.GetInt(primitives, "isUnavailable") == 1,
+        connections:         sharedservices.GetInt(primitives, "connections"),
+        opened:              sharedservices.GetInt(primitives, "opened"),
+        closed:              sharedservices.GetInt(primitives, "closed"),
+        unreadableProcesses: sharedservices.GetInt(primitives, "unreadableProcesses"),
+        spooledBatches:      sharedservices.GetInt(primitives, "spooledBatches"),
         results:             results,
     }
 }

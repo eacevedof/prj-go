@@ -30,6 +30,9 @@ var MonitorsKeyEnum = struct {
     IS_LOOPBACK_INCLUDED string
     IGNORE_PROCESSES     string
     IGNORE_PORTS         string
+    // infra_versions
+    IS_DOCKER_INCLUDED string
+    IS_NATIVE_INCLUDED string
 
     // ultimo estado por agente (de sources)
     SOURCE_NAME   string
@@ -65,7 +68,10 @@ var MonitorsKeyEnum = struct {
     IGNORE_PROCESSES:     "ignore_processes",
     IGNORE_PORTS:         "ignore_ports",
 
-    SOURCE_NAME:   "source_name",
+    IS_DOCKER_INCLUDED: "is_docker_included",
+    IS_NATIVE_INCLUDED: "is_native_included",
+
+    SOURCE_NAME:  "source_name",
     LAST_EVENT_AT: "last_event_at",
     LAST_SEVERITY: "last_severity",
     LAST_MESSAGE:  "last_message",
@@ -73,36 +79,40 @@ var MonitorsKeyEnum = struct {
 
 // MonitorTypeEnum que se vigila. Mismos valores que el CHECK de monitors.monitor_type. Los METRIC_VALUES mandan
 // eventos host_metric con un valor numerico (admiten umbrales); folder y log_pattern mandan lineas de log; connections
-// manda eventos net_connection cuando una conexion o un puerto en escucha abre o cierra (solo Linux). INTERVAL_VALUES:
-// los que usan interval_seconds (las metricas y el muestreo de conexiones); los de lineas van en cada pasada.
+// manda eventos net_connection cuando una conexion o un puerto en escucha abre o cierra (solo Linux); infra_versions
+// manda eventos infra_component con el inventario de versiones de la infra del host (contenedores y servicios nativos,
+// marcando lo expuesto). INTERVAL_VALUES: los que usan interval_seconds (las metricas, el muestreo de conexiones y el
+// inventario); los de lineas van en cada pasada.
 var MonitorTypeEnum = struct {
-    CPU         string
-    MEMORY      string
-    DISK        string
-    GPU         string
-    NETWORK     string
-    FOLDER      string
-    LOG_PATTERN string
-    CONNECTIONS string
+    CPU            string
+    MEMORY         string
+    DISK           string
+    GPU            string
+    NETWORK        string
+    FOLDER         string
+    LOG_PATTERN    string
+    CONNECTIONS    string
+    INFRA_VERSIONS string
 
     VALUES          []string
     METRIC_VALUES   []string
     PERCENT_VALUES  []string
     INTERVAL_VALUES []string
 }{
-    CPU:         "cpu",
-    MEMORY:      "memory",
-    DISK:        "disk",
-    GPU:         "gpu",
-    NETWORK:     "network",
-    FOLDER:      "folder",
-    LOG_PATTERN: "log_pattern",
-    CONNECTIONS: "connections",
+    CPU:            "cpu",
+    MEMORY:         "memory",
+    DISK:           "disk",
+    GPU:            "gpu",
+    NETWORK:        "network",
+    FOLDER:         "folder",
+    LOG_PATTERN:    "log_pattern",
+    CONNECTIONS:    "connections",
+    INFRA_VERSIONS: "infra_versions",
 
-    VALUES:          []string{"cpu", "memory", "disk", "gpu", "network", "folder", "log_pattern", "connections"},
+    VALUES:          []string{"cpu", "memory", "disk", "gpu", "network", "folder", "log_pattern", "connections", "infra_versions"},
     METRIC_VALUES:   []string{"cpu", "memory", "disk", "gpu", "network"},
     PERCENT_VALUES:  []string{"cpu", "memory", "disk", "gpu"},
-    INTERVAL_VALUES: []string{"cpu", "memory", "disk", "gpu", "network", "connections"},
+    INTERVAL_VALUES: []string{"cpu", "memory", "disk", "gpu", "network", "connections", "infra_versions"},
 }
 
 // MonitorsMessageEnum mensajes de error ({0}... los rellena config.Tr).
@@ -127,6 +137,7 @@ var MonitorsMessageEnum = struct {
     CONFIG_SEVERITY_IS_NOT_VALID        string
     CONFIG_IGNORE_PROCESSES_IS_NOT_VALID string
     CONFIG_IGNORE_PORTS_IS_NOT_VALID     string
+    INFRA_INTERVAL_SECONDS_MUST_BE_300_TO_86400 string
 }{
     MONITOR_X_NOT_FOUND:                  "Monitor {0} not found",
     PROJECT_X_NOT_FOUND:                  "Project {0} not found",
@@ -135,7 +146,7 @@ var MonitorsMessageEnum = struct {
     MONITOR_X_ALREADY_WATCHES_IT:         "config: monitor {0} already watches the same {1} on {2}",
     ALL_AGENTS:                           "all agents",
     MONITOR_NAME_IS_NOT_VALID:            "monitor_name: required, 1-100 chars of letters, digits and . _ -",
-    MONITOR_TYPE_IS_NOT_VALID:            "monitor_type: must be one of cpu, memory, disk, gpu, network, folder, log_pattern, connections",
+    MONITOR_TYPE_IS_NOT_VALID:            "monitor_type: must be one of cpu, memory, disk, gpu, network, folder, log_pattern, connections, infra_versions",
     INTERVAL_SECONDS_MUST_BE_10_TO_86400: "interval_seconds: must be between 10 and 86400",
     X_MUST_BE_BETWEEN_0_AND_100:          "{0}: must be between 0 and 100",
     X_MUST_BE_GREATER_THAN_0:             "{0}: must be greater than 0",
@@ -148,4 +159,5 @@ var MonitorsMessageEnum = struct {
     CONFIG_SEVERITY_IS_NOT_VALID:         "config.severity: must be empty or one of debug, info, warning, error, critical",
     CONFIG_IGNORE_PROCESSES_IS_NOT_VALID: "config.ignore_processes: up to 50 process names of 1-64 chars, without spaces or commas",
     CONFIG_IGNORE_PORTS_IS_NOT_VALID:     "config.ignore_ports: up to 50 ports between 1 and 65535",
+    INFRA_INTERVAL_SECONDS_MUST_BE_300_TO_86400: "interval_seconds: must be between 300 and 86400 for infra_versions",
 }

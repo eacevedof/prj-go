@@ -4,6 +4,7 @@ import (
     "strings"
     "testing"
 
+    "siem-client/src/modules/agentconfig/domain/enums"
     "siem-client/src/modules/agentconfig/domain/entities"
     "siem-client/src/modules/agentconfig/domain/services"
     "siem-client/tests"
@@ -15,7 +16,7 @@ func TestDockerDefaultsWithEveryFeatureOn(t *testing.T) {
     tests.AssertEquals(t, true, dockerConfigEntity.IsStatsEnabled())
     tests.AssertEquals(t, true, dockerConfigEntity.IsEventsEnabled())
     tests.AssertEquals(t, true, dockerConfigEntity.IsLogsEnabled())
-    tests.AssertEquals(t, entities.DEFAULT_DOCKER_STATS_INTERVAL_SECONDS, dockerConfigEntity.GetStatsIntervalSeconds())
+    tests.AssertEquals(t, enums.AgentConfigDefaultEnum.DOCKER_STATS_INTERVAL_SECONDS, dockerConfigEntity.GetStatsIntervalSeconds())
     tests.AssertEquals(t, []string{"*"}, dockerConfigEntity.GetLogsIncludePatterns())
 }
 

@@ -55,7 +55,6 @@ export class DeleteProjectController {
     }
 
     init() {
-        this.#subscriber.subscribe(ProjectsEventEnum.DELETE_PROJECT_DIALOG_REQUESTED, (request) => this.#projectDeleteDialogView.open(request));
         this.#subscriber.subscribe(ProjectsEventEnum.DELETE_PROJECT_REQUESTED, (request) => this.invoke(request));
         this.#subscriber.subscribe(DashboardEventEnum.PROJECT_DETAIL_RENDERED, (request) => this.#projectDeleteDialogView.renderProject(request.project ?? {}));
     }

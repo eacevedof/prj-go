@@ -1,6 +1,9 @@
 package deletemonitor
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 // DeleteMonitorDto DELETE /api/v1/monitors/:monitor_uuid
 type DeleteMonitorDto struct {
@@ -11,7 +14,7 @@ type DeleteMonitorDto struct {
 func DeleteMonitorDtoFromPrimitives(primitives map[string]any) *DeleteMonitorDto {
     return &DeleteMonitorDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
-        monitorUuid:      application.GetTrimmedString(primitives, "monitorUuid"),
+        monitorUuid:      sharedservices.GetTrimmedString(primitives, "monitorUuid"),
     }
 }
 

@@ -1,6 +1,6 @@
 package collectcontainerlogs
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // CollectContainerLogsPrimitives lo que imprime docker-collect de esta parte.
 type CollectContainerLogsPrimitives struct {
@@ -19,10 +19,10 @@ type CollectContainerLogsResultDto struct {
 
 func CollectContainerLogsResultDtoFromPrimitives(primitives map[string]any) *CollectContainerLogsResultDto {
     return &CollectContainerLogsResultDto{
-        isDisabled:     application.GetInt(primitives, "isDisabled") == 1,
-        containersRead: application.GetInt(primitives, "containersRead"),
-        logLines:       application.GetInt(primitives, "logLines"),
-        spooledBatches: application.GetInt(primitives, "spooledBatches"),
+        isDisabled:     sharedservices.GetInt(primitives, "isDisabled") == 1,
+        containersRead: sharedservices.GetInt(primitives, "containersRead"),
+        logLines:       sharedservices.GetInt(primitives, "logLines"),
+        spooledBatches: sharedservices.GetInt(primitives, "spooledBatches"),
     }
 }
 

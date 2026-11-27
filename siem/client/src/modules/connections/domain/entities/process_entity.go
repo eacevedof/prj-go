@@ -1,7 +1,7 @@
 package entities
 
 import (
-    "siem-client/src/modules/shared/application"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     "siem-client/src/modules/connections/domain/enums"
 )
@@ -17,9 +17,9 @@ type ProcessEntity struct {
 // ProcessEntityFromPrimitives claves de ConnectionKeyEnum: pid, process (el nombre) y exe.
 func ProcessEntityFromPrimitives(primitives map[string]any) *ProcessEntity {
     return &ProcessEntity{
-        pid:  application.GetInt(primitives, enums.ConnectionKeyEnum.PID),
-        name: application.GetTrimmedString(primitives, enums.ConnectionKeyEnum.PROCESS),
-        exe:  application.GetTrimmedString(primitives, enums.ConnectionKeyEnum.EXE),
+        pid:  sharedservices.GetInt(primitives, enums.ConnectionKeyEnum.PID),
+        name: sharedservices.GetTrimmedString(primitives, enums.ConnectionKeyEnum.PROCESS),
+        exe:  sharedservices.GetTrimmedString(primitives, enums.ConnectionKeyEnum.EXE),
     }
 }
 

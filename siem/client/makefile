@@ -6,8 +6,8 @@ empty :=
 # real se despliega el binario de make dist + .env + siem-client.json. Se lanza desde siem/client/.
 DC := docker compose $(if $(wildcard ./docker/.env),--env-file ./docker/.env,) -f docker/docker-compose.yml
 APP := cont-siem-client-app
-# version unica: la constante APP_VERSION del codigo (la muestra `version` y viaja al backend)
-VERSION := $(shell sed -n 's/.*APP_VERSION *= *"\([^"]*\)".*/\1/p' src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go)
+# version unica: la constante appVersion del codigo (la muestra `version` y viaja al backend)
+VERSION := $(shell sed -n 's/.*appVersion *= *"\([^"]*\)".*/\1/p' src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go)
 LDFLAGS := -ldflags "-s -w"
 
 .PHONY: help env up down restart rebuild logs ssh-app build console test vet dist version demo-log gitpush
@@ -70,7 +70,7 @@ dist: ## binarios + instaladores (install.sh/.ps1/.bat) + SHA256SUMS en backend/
     cd $(DOWNLOADS) && sha256sum siem-client-* install.* > SHA256SUMS
     @ls -la $(DOWNLOADS)
 
-version: ## version actual (APP_VERSION) · make version
+version: ## version actual (appVersion) · make version
     @echo $(VERSION)
 
 demo-log: ## escribe una linea en storage/demo-logs/app.log (la recoge el agente local) · make demo-log m="ERROR db down"

@@ -8,11 +8,13 @@ import {
 } from "/js/Modules/Events/Domain/Enums/EventFilterFieldEnum.js";
 import { EventSeverityEnum } from "/js/Modules/Events/Domain/Enums/EventSeverityEnum.js";
 import { EventsFilterOptionKeyEnum } from "/js/Modules/Events/Domain/Enums/EventsFilterOptionKeyEnum.js";
+import { EventsKeyEnum } from "/js/Modules/Events/Domain/Enums/EventsKeyEnum.js";
 import { EventsMessageEnum } from "/js/Modules/Events/Domain/Enums/EventsMessageEnum.js";
 import { EventsPaginationEnum } from "/js/Modules/Events/Domain/Enums/EventsPaginationEnum.js";
 import { EVENTS_REFRESH_LABELS, EVENTS_REFRESH_VALUES } from "/js/Modules/Events/Domain/Enums/EventsRefreshEnum.js";
 import { EventsTextEnum } from "/js/Modules/Events/Domain/Enums/EventsTextEnum.js";
 import { TIME_RANGE_LABELS, TIME_RANGE_SECONDS, TimeRangeEnum } from "/js/Modules/Events/Domain/Enums/TimeRangeEnum.js";
+import { EventFieldsReader } from "/js/Modules/Events/Domain/Services/EventFieldsReader.js";
 import { EventsFilterOptionsFilterer } from "/js/Modules/Events/Domain/Services/EventsFilterOptionsFilterer.js";
 import { EventsQueryParser } from "/js/Modules/Events/Domain/Services/EventsQueryParser.js";
 import { HistogramScaler } from "/js/Modules/Events/Domain/Services/HistogramScaler.js";
@@ -27,10 +29,15 @@ const ACTION_PILL_REMOVE = "pill-remove";
 const ACTION_PILLS_CLEAR = "pills-clear";
 const ACTION_ROW_TOGGLE = "row-toggle";
 const ACTION_BUCKET = "bucket";
+const ACTION_COLUMN_TOGGLE = "column-toggle";
+const ACTION_COLUMN_MOVE = "column-move";
+const ACTION_COLUMNS_RESET = "columns-reset";
 // EventSeverityEnum va de menos a mas grave: la leyenda, de mas a menos
 const SEVERITIES_TOP_DOWN = Object.freeze(Object.values(EventSeverityEnum).reverse());
 const HISTOGRAM_BOX = Object.freeze({ width: 960, height: 170, left: 40, right: 8, top: 10, bottom: 24 });
-const TABLE_COLUMNS = 6;
+// columnas de siempre (#, fecha, gravedad, proyecto / agente, fuente, mensaje); con columnas elegidas: #, fecha y las elegidas
+const DEFAULT_TABLE_COLUMNS = 6;
+const FIXED_TABLE_COLUMNS = 2;
 // contenedor de las casillas de un filtro multiple (dentro de su <details>)
 const CSS_MULTI_SELECT_OPTIONS = "multi-select-options";
 
@@ -50,6 +57,7 @@ export class EventsView {
     #htmler;
     #numberFormatter;
     #textFormatter;
+    #eventFieldsReader;
     #eventsFilterOptionsFilterer;
     #eventsQueryParser;
     #histogramScaler;
@@ -72,6 +80,7 @@ export class EventsView {
         this.#htmler = Htmler.getInstance();
         this.#numberFormatter = NumberFormatter.getInstance();
         this.#textFormatter = TextFormatter.getInstance();
+        this.#eventFieldsReader = EventFieldsReader.getInstance();
         this.#eventsFilterOptionsFilterer = EventsFilterOptionsFilterer.getInstance();
         this.#eventsQueryParser = EventsQueryParser.getInstance();
         this.#histogramScaler = HistogramScaler.getInstance();
@@ -176,11 +185,11 @@ export class EventsView {
         const previousPage = this.#eventsPage?.page;
         this.#eventsPage = eventsPage;
         eventsPage.events.forEach((event) => {
-            this.#namesByUuid.set(event.project_uuid, event.project_name);
-            this.#namesByUuid.set(event.agent_uuid, event.agent_name);
+            this.#namesByUuid.set(event[EventsKeyEnum.PROJECT_UUID], event[EventsKeyEnum.PROJECT_NAME]);
+            this.#namesByUuid.set(event[EventsKeyEnum.AGENT_UUID], event[EventsKeyEnum.AGENT_NAME]);
         });
         // una fila desplegada que ya no esta en la pagina no se queda en memoria
-        const eventIds = new Set(eventsPage.events.map((event) => String(event.event_id)));
+        const eventIds = new Set(eventsPage.events.map((event) => String(event[EventsKeyEnum.EVENT_ID])));
         this.#expandedEventIds = new Set([...this.#expandedEventIds].filter((eventId) => eventIds.has(eventId)));
 
         this.renderErrors([]);
@@ -279,13 +288,13 @@ export class EventsView {
             return;
         }
         this.#elements.divEventsPills.innerHTML = pills.map((pill) => {
-            const data = `data-field="${h.getEscaped(pill.field)}" data-value="${h.getEscaped(pill.value)}" data-excluded="${pill.isExcluded ? "1" : "0"}"`;
+            const pillDataAttributes = `data-field="${h.getEscaped(pill.field)}" data-value="${h.getEscaped(pill.value)}" data-excluded="${pill.isExcluded ? "1" : "0"}"`;
             return `<span class="pill${pill.isExcluded ? " is-excluded" : ""}" title="${h.getEscaped(pill.field)}: ${h.getEscaped(pill.value)}">
                 <span class="pill-text">${pill.isExcluded ? `<span class="pill-not">NO</span> ` : ""}${h.getEscaped(EVENT_FILTER_FIELD_LABELS[pill.field])}:
                     <strong>${h.getEscaped(this.#getDisplayValue(pill.field, pill.value))}</strong></span>
-                <button type="button" class="pill-button" data-action="${ACTION_PILL_INVERT}" ${data}
+                <button type="button" class="pill-button" data-action="${ACTION_PILL_INVERT}" ${pillDataAttributes}
                     aria-label="Invertir el filtro" title="${pill.isExcluded ? "Pasar a incluir" : "Pasar a excluir"}">⇄</button>
-                <button type="button" class="pill-button" data-action="${ACTION_PILL_REMOVE}" ${data}
+                <button type="button" class="pill-button" data-action="${ACTION_PILL_REMOVE}" ${pillDataAttributes}
                     aria-label="Quitar el filtro" title="Quitar">×</button>
             </span>`;
         }).join("") + `<button type="button" class="button button-small button-ghost" data-action="${ACTION_PILLS_CLEAR}">Quitar todos</button>`;
@@ -542,10 +551,10 @@ export class EventsView {
 
     #getFilterButtonsHtml(field, value) {
         const h = this.#htmler;
-        const data = `data-action="${ACTION_FILTER}" data-field="${h.getEscaped(field)}" data-value="${h.getEscaped(value)}"`;
+        const filterDataAttributes = `data-action="${ACTION_FILTER}" data-field="${h.getEscaped(field)}" data-value="${h.getEscaped(value)}"`;
         return `<span class="filter-buttons">
-            <button type="button" class="filter-button" ${data} data-excluded="0" aria-label="Incluir este valor" title="Solo este valor">+</button>
-            <button type="button" class="filter-button" ${data} data-excluded="1" aria-label="Excluir este valor" title="Todo menos este valor">−</button>
+            <button type="button" class="filter-button" ${filterDataAttributes} data-excluded="0" aria-label="Incluir este valor" title="${h.getEscaped(EventsTextEnum.FILTER_INCLUDE_TITLE)}">+</button>
+            <button type="button" class="filter-button" ${filterDataAttributes} data-excluded="1" aria-label="Excluir este valor" title="${h.getEscaped(EventsTextEnum.FILTER_EXCLUDE_TITLE)}">−</button>
         </span>`;
     }
 
@@ -559,61 +568,88 @@ export class EventsView {
             this.#elements.divEventsTable.innerHTML = `<p class="empty">Sin eventos con este rango y estos filtros.</p>`;
             return;
         }
+        const columns = this.#state.columns ?? [];
         const firstPosition = (eventsPage.page - 1) * eventsPage.pageSize;
         this.#elements.divEventsTable.innerHTML = `<div class="table-wrap table-scroll"><table class="table table-events">
             <thead><tr>
-                <th class="num">#</th><th>Fecha (UTC)</th><th>Gravedad</th><th>Proyecto / agente</th><th>Fuente</th><th>Mensaje</th>
+                <th class="num">#</th><th>Fecha (UTC)</th>${columns.length ? this.#getColumnsHeaderHtml(columns) : `<th>Gravedad</th><th>Proyecto / agente</th><th>Fuente</th><th>Mensaje</th>`}
             </tr></thead>
             <tbody>${eventsPage.events.map((event, index) => {
-                const eventId = String(event.event_id);
+                const eventId = String(event[EventsKeyEnum.EVENT_ID]);
                 const isExpanded = this.#expandedEventIds.has(eventId);
                 return `<tr class="event-row${isExpanded ? " is-expanded" : ""}">
                     <td class="num"><button type="button" class="row-toggle" data-action="${ACTION_ROW_TOGGLE}" data-event-id="${h.getEscaped(eventId)}"
                         aria-expanded="${isExpanded}" aria-label="Desplegar el evento" title="Ver todos sus campos">${isExpanded ? "▾" : "▸"} ${firstPosition + index + 1}</button></td>
-                    <td class="nowrap mono">${h.getEscaped(this.#dateTimer.getUtcDateTime(event.occurred_at))}</td>
-                    <td>${h.getBadge(event.severity)}</td>
-                    <td>${h.getEscaped(event.project_name)}<br><span class="muted">${h.getEscaped(event.agent_name)}</span></td>
-                    <td>${h.getEscaped(event.source_name)}<br><span class="muted mono">${h.getEscaped(event.source_type)}</span></td>
-                    <td class="message"><div class="${isExpanded ? "" : "is-clamped"}">${h.getEscaped(event.message)}</div></td>
-                </tr>${isExpanded ? this.#getEventDetailHtml(event) : ""}`;
+                    <td class="nowrap mono">${h.getEscaped(this.#dateTimer.getUtcDateTime(event[EventsKeyEnum.OCCURRED_AT]))}</td>
+                    ${columns.length ? this.#getColumnsCellsHtml(event, columns, isExpanded) : this.#getDefaultCellsHtml(event, isExpanded)}
+                </tr>${isExpanded ? this.#getEventDetailHtml(event, columns) : ""}`;
             }).join("")}</tbody>
         </table></div>`;
     }
 
-    /**
-     * Todos los campos del evento y sus attributes como clave / valor; los filtrables llevan + / −.
-     */
-    #getEventDetailHtml(event) {
+    #getDefaultCellsHtml(event, isExpanded) {
         const h = this.#htmler;
-        const rows = [
-            ["event_id", event.event_id],
-            ["occurred_at", this.#dateTimer.getUtcDateTime(event.occurred_at)],
-            ["received_at", this.#dateTimer.getUtcDateTime(event.received_at)],
-            ["severity", event.severity, EventFilterFieldEnum.SEVERITY, event.severity],
-            ["event_type", event.event_type, EventFilterFieldEnum.EVENT_TYPE, event.event_type],
-            ["source_type", event.source_type, EventFilterFieldEnum.SOURCE_TYPE, event.source_type],
-            ["source_name", event.source_name, EventFilterFieldEnum.SOURCE_NAME, event.source_name],
-            ["project", `${event.project_name ?? ""} (${event.project_uuid ?? ""})`, EventFilterFieldEnum.PROJECT_UUID, event.project_uuid],
-            ["agent", `${event.agent_name ?? ""} (${event.agent_uuid ?? ""})`, EventFilterFieldEnum.AGENT_UUID, event.agent_uuid],
-            ["file_path", event.file_path],
-            ["exit_code", event.exit_code],
-            ["duration_ms", event.duration_ms],
-            ["message", event.message],
-        ].filter(([, value]) => value !== null && value !== undefined && value !== "");
-        const attributes = event.attributes && typeof event.attributes === "object" ? event.attributes : {};
-        Object.keys(attributes).sort().forEach((key) => rows.push([`attributes.${key}`, this.#getAttributeText(attributes[key])]));
+        return `<td>${h.getBadge(event[EventsKeyEnum.SEVERITY])}</td>
+            <td>${h.getEscaped(event[EventsKeyEnum.PROJECT_NAME])}<br><span class="muted">${h.getEscaped(event[EventsKeyEnum.AGENT_NAME])}</span></td>
+            <td>${h.getEscaped(event[EventsKeyEnum.SOURCE_NAME])}<br><span class="muted mono">${h.getEscaped(event[EventsKeyEnum.SOURCE_TYPE])}</span></td>
+            <td class="message"><div class="${isExpanded ? "" : "is-clamped"}">${h.getEscaped(event[EventsKeyEnum.MESSAGE])}</div></td>`;
+    }
 
-        return `<tr class="event-detail"><td colspan="${TABLE_COLUMNS}">
-            <table class="kv"><tbody>${rows.map(([key, value, filterField, filterValue]) => `<tr>
-                <th>${h.getEscaped(key)}</th>
-                <td class="kv-actions">${filterField && filterValue ? this.#getFilterButtonsHtml(filterField, String(filterValue)) : ""}</td>
-                <td class="kv-value">${h.getEscaped(value)}</td>
+    /**
+     * Cabecera de las columnas elegidas (como en Discover): el campo y sus botones para moverla o quitarla; al final,
+     * volver a las columnas de siempre.
+     */
+    #getColumnsHeaderHtml(columns) {
+        const h = this.#htmler;
+        const columnsHtml = columns.map((column, index) => {
+            const columnDataAttribute = `data-column="${h.getEscaped(column)}"`;
+            return `<th class="column-chosen"><span class="column-name mono">${h.getEscaped(column)}</span>
+                <span class="column-buttons">
+                    <button type="button" class="column-button" data-action="${ACTION_COLUMN_MOVE}" ${columnDataAttribute} data-offset="-1"
+                        title="${h.getEscaped(EventsTextEnum.COLUMN_MOVE_LEFT_TITLE)}" aria-label="${h.getEscaped(EventsTextEnum.COLUMN_MOVE_LEFT_TITLE)}"${index === 0 ? " disabled" : ""}>‹</button>
+                    <button type="button" class="column-button" data-action="${ACTION_COLUMN_MOVE}" ${columnDataAttribute} data-offset="1"
+                        title="${h.getEscaped(EventsTextEnum.COLUMN_MOVE_RIGHT_TITLE)}" aria-label="${h.getEscaped(EventsTextEnum.COLUMN_MOVE_RIGHT_TITLE)}"${index === columns.length - 1 ? " disabled" : ""}>›</button>
+                    <button type="button" class="column-button" data-action="${ACTION_COLUMN_TOGGLE}" ${columnDataAttribute}
+                        title="${h.getEscaped(EventsTextEnum.COLUMN_REMOVE_TITLE)}" aria-label="${h.getEscaped(EventsTextEnum.COLUMN_REMOVE_TITLE)}">×</button>
+                </span></th>`;
+        }).join("");
+        return `${columnsHtml}<th class="column-reset"><button type="button" class="column-button" data-action="${ACTION_COLUMNS_RESET}"
+            title="${h.getEscaped(EventsTextEnum.COLUMNS_RESET)}" aria-label="${h.getEscaped(EventsTextEnum.COLUMNS_RESET)}">↺</button></th>`;
+    }
+
+    #getColumnsCellsHtml(event, columns, isExpanded) {
+        const h = this.#htmler;
+        const cellsHtml = columns.map((column) => {
+            const columnValue = this.#eventFieldsReader.getColumnValue(event, column);
+            if (column === EventFilterFieldEnum.SEVERITY) return `<td>${h.getBadge(columnValue.value)}</td>`;
+            const text = columnValue.isDate ? this.#dateTimer.getUtcDateTime(columnValue.value) : columnValue.value;
+            return `<td class="message"><div class="${isExpanded ? "" : "is-clamped"}">${h.getEscaped(text)}</div></td>`;
+        }).join("");
+        return `${cellsHtml}<td></td>`;
+    }
+
+    /**
+     * Todos los campos del evento y sus attributes como clave / valor: los filtrables llevan + / − (añadir como
+     * filtro) y todos el boton de añadir (o quitar) como columna del listado.
+     */
+    #getEventDetailHtml(event, columns) {
+        const h = this.#htmler;
+        const colspan = columns.length ? FIXED_TABLE_COLUMNS + columns.length + 1 : DEFAULT_TABLE_COLUMNS;
+        const rows = this.#eventFieldsReader.getFieldRows(event);
+        return `<tr class="event-detail"><td colspan="${colspan}">
+            <table class="kv"><tbody>${rows.map((row) => `<tr>
+                <th>${h.getEscaped(row.field)}</th>
+                <td class="kv-actions">${this.#getColumnButtonHtml(row.field, columns.includes(row.field))}${row.filterField ? this.#getFilterButtonsHtml(row.filterField, row.filterValue) : ""}</td>
+                <td class="kv-value">${h.getEscaped(row.isDate ? this.#dateTimer.getUtcDateTime(row.value) : row.value)}</td>
             </tr>`).join("")}</tbody></table>
         </td></tr>`;
     }
 
-    #getAttributeText(value) {
-        return value !== null && typeof value === "object" ? JSON.stringify(value) : String(value);
+    #getColumnButtonHtml(field, isChosen) {
+        const h = this.#htmler;
+        const title = isChosen ? EventsTextEnum.COLUMN_REMOVE_TITLE : EventsTextEnum.COLUMN_ADD_TITLE;
+        return `<button type="button" class="filter-button column-toggle${isChosen ? " is-chosen" : ""}" data-action="${ACTION_COLUMN_TOGGLE}"
+            data-column="${h.getEscaped(field)}" aria-pressed="${isChosen}" aria-label="${h.getEscaped(title)}" title="${h.getEscaped(title)}">▥</button>`;
     }
 
     // ---- eventos del DOM ----
@@ -638,6 +674,15 @@ export class EventsView {
                 return;
             case ACTION_BUCKET:
                 this.#goToBucket(target);
+                return;
+            case ACTION_COLUMN_TOGGLE:
+                this.#goToState(this.#eventsQueryParser.getStateWithColumnToggled(this.#state, dataset.column));
+                return;
+            case ACTION_COLUMN_MOVE:
+                this.#goToState(this.#eventsQueryParser.getStateWithColumnMoved(this.#state, dataset.column, Number(dataset.offset)));
+                return;
+            case ACTION_COLUMNS_RESET:
+                this.#goToState(this.#eventsQueryParser.getStateWithoutColumns(this.#state));
                 return;
             case ACTION_ROW_TOGGLE:
                 this.#toggleRow(dataset.eventId);

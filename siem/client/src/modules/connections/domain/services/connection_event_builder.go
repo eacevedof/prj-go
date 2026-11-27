@@ -7,9 +7,8 @@ import (
     "strings"
     "time"
 
-    "siem-client/src/core/config"
-
-    "siem-client/src/modules/shared/application"
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
 
@@ -41,7 +40,7 @@ func (b *ConnectionEventBuilder) GetChangeEvent(remoteMonitorEntity *agentconfig
         attributes[enums.NetConnectionAttributeEnum.IS_INITIAL] = true
     }
 
-    sourceName := application.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.PROCESS)
+    sourceName := sharedservices.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.PROCESS)
     if sourceName == "" {
         sourceName = enums.UNKNOWN_PROCESS
     }
@@ -55,7 +54,7 @@ func (b *ConnectionEventBuilder) GetUnavailableEvent(remoteMonitorEntity *agentc
     attributes[enums.NetConnectionAttributeEnum.IS_UNAVAILABLE] = true
     return b.getEvent(
         remoteMonitorEntity.GetMonitorName(),
-        config.Tr(enums.ConnectionEventMessageEnum.X_NOT_AVAILABLE_X, remoteMonitorEntity.GetMonitorType(), reason),
+        sharedservices.Tr(enums.ConnectionEventMessageEnum.X_NOT_AVAILABLE_X, remoteMonitorEntity.GetMonitorType(), reason),
         attributes,
         occurredAt,
     )
@@ -64,27 +63,27 @@ func (b *ConnectionEventBuilder) GetUnavailableEvent(remoteMonitorEntity *agentc
 func (b *ConnectionEventBuilder) getMessage(connectionChangeEntity *entities.ConnectionChangeEntity) string {
     connectionPrimitives := connectionChangeEntity.GetConnectionPrimitives()
     action := connectionChangeEntity.GetAction()
-    protocol := application.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.PROTOCOL)
+    protocol := sharedservices.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.PROTOCOL)
     localEndpoint := b.getEndpoint(connectionPrimitives, enums.ConnectionKeyEnum.LOCAL_IP, enums.ConnectionKeyEnum.LOCAL_PORT)
 
     processLabel := b.getProcessLabel(connectionPrimitives)
 
     messageParts := []string{}
     if connectionChangeEntity.IsListen() {
-        messageParts = append(messageParts, config.Tr(enums.ConnectionEventMessageEnum.LISTEN_X, action, protocol, processLabel, localEndpoint))
+        messageParts = append(messageParts, sharedservices.Tr(enums.ConnectionEventMessageEnum.LISTEN_X, action, protocol, processLabel, localEndpoint))
     } else {
-        messageParts = append(messageParts, config.Tr(
+        messageParts = append(messageParts, sharedservices.Tr(
             enums.ConnectionEventMessageEnum.CONNECTION_X,
             action,
             protocol,
-            application.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.DIRECTION),
+            sharedservices.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.DIRECTION),
             processLabel,
             localEndpoint,
             b.getEndpoint(connectionPrimitives, enums.ConnectionKeyEnum.REMOTE_IP, enums.ConnectionKeyEnum.REMOTE_PORT),
         ))
     }
     if connectionChangeEntity.IsClose() {
-        messageParts = append(messageParts, config.Tr(enums.ConnectionEventMessageEnum.AFTER_X_SECONDS, connectionChangeEntity.GetDurationSeconds()))
+        messageParts = append(messageParts, sharedservices.Tr(enums.ConnectionEventMessageEnum.AFTER_X_SECONDS, connectionChangeEntity.GetDurationSeconds()))
     }
     if connectionChangeEntity.IsInitial() {
         messageParts = append(messageParts, enums.ConnectionEventMessageEnum.ALREADY_OPEN)
@@ -94,21 +93,21 @@ func (b *ConnectionEventBuilder) getMessage(connectionChangeEntity *entities.Con
 
 // getProcessLabel "firefox(4321)" o "?" si no se sabe de quien es.
 func (b *ConnectionEventBuilder) getProcessLabel(connectionPrimitives map[string]any) string {
-    processName := application.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.PROCESS)
-    pid := application.GetInt(connectionPrimitives, enums.ConnectionKeyEnum.PID)
+    processName := sharedservices.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.PROCESS)
+    pid := sharedservices.GetInt(connectionPrimitives, enums.ConnectionKeyEnum.PID)
     if processName == "" || pid == 0 {
         return enums.UNKNOWN_PROCESS
     }
-    return config.Tr(enums.ConnectionFormatEnum.PROCESS_LABEL, processName, pid)
+    return sharedservices.Tr(enums.ConnectionFormatEnum.PROCESS_LABEL, processName, pid)
 }
 
 // getEndpoint "192.168.1.5:52780" / "[::1]:631"; "*" sin IP (el remoto de una escucha).
 func (b *ConnectionEventBuilder) getEndpoint(connectionPrimitives map[string]any, ipKey string, portKey string) string {
-    ip := application.GetTrimmedString(connectionPrimitives, ipKey)
+    ip := sharedservices.GetTrimmedString(connectionPrimitives, ipKey)
     if ip == "" {
         return enums.ConnectionFormatEnum.ANY_ENDPOINT
     }
-    return net.JoinHostPort(ip, strconv.Itoa(application.GetInt(connectionPrimitives, portKey)))
+    return net.JoinHostPort(ip, strconv.Itoa(sharedservices.GetInt(connectionPrimitives, portKey)))
 }
 
 func (b *ConnectionEventBuilder) getBaseAttributes(remoteMonitorEntity *agentconfigentities.RemoteMonitorEntity) map[string]any {
@@ -123,7 +122,7 @@ func (b *ConnectionEventBuilder) getEvent(sourceName string, message string, att
         collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.NET_CONNECTION_EVENT_TYPE,
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: sourceName,
         collectorsenums.CollectorsKeyEnum.MESSAGE:     message,
-        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(enums.EVENT_DATE_TIME_FORMAT),
+        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
         collectorsenums.CollectorsKeyEnum.ATTRIBUTES:  attributes,
     }
 }

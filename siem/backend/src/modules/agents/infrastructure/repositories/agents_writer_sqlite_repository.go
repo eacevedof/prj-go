@@ -75,6 +75,18 @@ func (r *AgentsWriterSqliteRepository) UpdateAgentById(agentId int, agentName st
     return r.Execute(sql, agentName, updatedAt)
 }
 
+// UpdateApiTokenHashById token nuevo: el anterior deja de valer en el acto (AuthenticateAgent busca por este hash).
+func (r *AgentsWriterSqliteRepository) UpdateApiTokenHashById(agentId int, apiTokenHash string, updatedAt string) (int, error) {
+    sql := fmt.Sprintf(`
+        -- updateApiTokenHashById
+        UPDATE `+"`app_agents`"+`
+        SET api_token_hash = ?, updated_at = ?
+        WHERE 1=1
+        AND id = %d
+        `, agentId)
+    return r.Execute(sql, apiTokenHash, updatedAt)
+}
+
 // DeleteAgentById se lleva por delante (ON DELETE CASCADE) sus sources, sus eventos, su cola y sus monitores propios.
 func (r *AgentsWriterSqliteRepository) DeleteAgentById(agentId int) (int, error) {
     sql := fmt.Sprintf(`

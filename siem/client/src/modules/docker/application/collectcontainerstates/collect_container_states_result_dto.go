@@ -1,11 +1,12 @@
 package collectcontainerstates
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // CollectContainerStatesPrimitives lo que imprime docker-collect de esta parte (claves en este orden).
 type CollectContainerStatesPrimitives struct {
     IsDisabled        bool             `json:"is_disabled"`
     Containers        int              `json:"containers"`
+    SkippedContainers int              `json:"skipped_containers"`
     RunningContainers int              `json:"running_containers"`
     Changes           int              `json:"changes"`
     SpooledBatches    int              `json:"spooled_batches"`
@@ -15,6 +16,8 @@ type CollectContainerStatesPrimitives struct {
 type CollectContainerStatesResultDto struct {
     isDisabled        bool
     containers        int
+    // los que no se han dejado inspeccionar: conservan su estado anterior (no son bajas)
+    skippedContainers int
     runningContainers int
     changes           int
     spooledBatches    int
@@ -28,11 +31,12 @@ func CollectContainerStatesResultDtoFromPrimitives(primitives map[string]any) *C
         results = []map[string]any{}
     }
     return &CollectContainerStatesResultDto{
-        isDisabled:        application.GetInt(primitives, "isDisabled") == 1,
-        containers:        application.GetInt(primitives, "containers"),
-        runningContainers: application.GetInt(primitives, "runningContainers"),
-        changes:           application.GetInt(primitives, "changes"),
-        spooledBatches:    application.GetInt(primitives, "spooledBatches"),
+        isDisabled:        sharedservices.GetInt(primitives, "isDisabled") == 1,
+        containers:        sharedservices.GetInt(primitives, "containers"),
+        skippedContainers: sharedservices.GetInt(primitives, "skippedContainers"),
+        runningContainers: sharedservices.GetInt(primitives, "runningContainers"),
+        changes:           sharedservices.GetInt(primitives, "changes"),
+        spooledBatches:    sharedservices.GetInt(primitives, "spooledBatches"),
         results:           results,
     }
 }
@@ -57,6 +61,7 @@ func (d *CollectContainerStatesResultDto) ToArray() CollectContainerStatesPrimit
     return CollectContainerStatesPrimitives{
         IsDisabled:        d.isDisabled,
         Containers:        d.containers,
+        SkippedContainers: d.skippedContainers,
         RunningContainers: d.runningContainers,
         Changes:           d.changes,
         SpooledBatches:    d.spooledBatches,

@@ -12,7 +12,7 @@ import (
     _ "time/tzdata"
 
     "siem-backend/src/modules/shared/domain/enums"
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/useragent"
 )
 
@@ -197,5 +197,5 @@ func (h *HttpRequester) getScalarAsString(value any) string {
     case map[string]any, []any:
         return ""
     }
-    return strings.TrimSpace(application.ToString(value))
+    return strings.TrimSpace(sharedservices.ToString(value))
 }

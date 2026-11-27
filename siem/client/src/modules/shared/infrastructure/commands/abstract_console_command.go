@@ -7,10 +7,10 @@ import (
     "os"
     "strings"
 
-    "siem-client/src/core/config"
     "siem-client/src/modules/shared/domain/enums"
-    "siem-client/src/modules/shared/infrastructure/exceptions"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/traits"
+    "siem-client/src/modules/shared/infrastructure/exceptions"
 )
 
 const (
@@ -75,7 +75,7 @@ func (c *AbstractConsoleCommand) ExitWithUnexpectedError(err error, logTitle str
     c.LogDebugCli(err.Error(), logTitle)
     c.printErrors(
         enums.ExceptionEnum.CODE_INTERNAL_SERVER_ERROR,
-        []string{config.Tr(enums.SharedMessageEnum.AN_UNEXPECTED_ERROR_HAS_OCCURRED)},
+        []string{sharedservices.Tr(enums.SharedMessageEnum.AN_UNEXPECTED_ERROR_HAS_OCCURRED)},
     )
     os.Exit(EXIT_CODE_INFRASTRUCTURE_ERROR)
 }

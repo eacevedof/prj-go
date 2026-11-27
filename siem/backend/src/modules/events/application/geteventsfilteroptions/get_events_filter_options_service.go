@@ -1,7 +1,7 @@
 package geteventsfilteroptions
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     dashboardexceptions "siem-backend/src/modules/dashboard/domain/exceptions"
 
@@ -49,8 +49,8 @@ func (s *GetEventsFilterOptionsService) getProjectOptions(rows []map[string]any)
     projectOptions := make([]ProjectOptionPrimitives, 0, len(rows))
     for _, row := range rows {
         projectOptions = append(projectOptions, ProjectOptionPrimitives{
-            ProjectUuid: application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.PROJECT_UUID),
-            ProjectName: application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.PROJECT_NAME),
+            ProjectUuid: sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.PROJECT_UUID),
+            ProjectName: sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.PROJECT_NAME),
         })
     }
     return projectOptions
@@ -60,9 +60,9 @@ func (s *GetEventsFilterOptionsService) getAgentOptions(rows []map[string]any) [
     agentOptions := make([]AgentOptionPrimitives, 0, len(rows))
     for _, row := range rows {
         agentOptions = append(agentOptions, AgentOptionPrimitives{
-            AgentUuid:   application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.AGENT_UUID),
-            AgentName:   application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.AGENT_NAME),
-            ProjectUuid: application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.PROJECT_UUID),
+            AgentUuid:   sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.AGENT_UUID),
+            AgentName:   sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.AGENT_NAME),
+            ProjectUuid: sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.PROJECT_UUID),
         })
     }
     return agentOptions
@@ -72,11 +72,11 @@ func (s *GetEventsFilterOptionsService) getMonitorOptions(rows []map[string]any)
     monitorOptions := make([]MonitorOptionPrimitives, 0, len(rows))
     for _, row := range rows {
         monitorOptions = append(monitorOptions, MonitorOptionPrimitives{
-            MonitorUuid: application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.MONITOR_UUID),
-            MonitorName: application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.MONITOR_NAME),
-            MonitorType: application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.MONITOR_TYPE),
-            ProjectUuid: application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.PROJECT_UUID),
-            AgentUuid:   application.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.AGENT_UUID),
+            MonitorUuid: sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.MONITOR_UUID),
+            MonitorName: sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.MONITOR_NAME),
+            MonitorType: sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.MONITOR_TYPE),
+            ProjectUuid: sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.PROJECT_UUID),
+            AgentUuid:   sharedservices.GetTrimmedString(row, enums.EventsFilterOptionKeyEnum.AGENT_UUID),
         })
     }
     return monitorOptions

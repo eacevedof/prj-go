@@ -1,6 +1,7 @@
 package searchevents
 
 import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/application"
 
     "siem-backend/src/modules/events/domain/enums"
@@ -22,7 +23,7 @@ func SearchEventsDtoFromPrimitives(primitives map[string]any) *SearchEventsDto {
     }
     return &SearchEventsDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
-        isDashboardAuthenticated: application.GetInt(primitives, "isDashboardAuthenticated") == 1,
+        isDashboardAuthenticated: sharedservices.GetInt(primitives, "isDashboardAuthenticated") == 1,
         filters:                  filters,
         page:                     getIntOrDefaultIfEmpty(primitives, "page", enums.EventsLimitEnum.PAGE_DEFAULT),
         pageSize:                 getIntOrDefaultIfEmpty(primitives, "pageSize", enums.EventsLimitEnum.PAGE_SIZE_DEFAULT),
@@ -47,8 +48,8 @@ func (d *SearchEventsDto) GetPageSize() int {
 
 // getIntOrDefaultIfEmpty un parametro de query que no viene llega como "": cuenta como ausente.
 func getIntOrDefaultIfEmpty(primitives map[string]any, key string, defaultValue int) int {
-    if application.GetTrimmedString(primitives, key) == "" {
+    if sharedservices.GetTrimmedString(primitives, key) == "" {
         return defaultValue
     }
-    return application.GetInt(primitives, key)
+    return sharedservices.GetInt(primitives, key)
 }

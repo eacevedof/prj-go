@@ -3,7 +3,7 @@ package repositories
 import (
     "fmt"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
 
     "siem-backend/src/modules/agents/domain/entities"
@@ -83,7 +83,7 @@ func (r *AgentsReaderSqliteRepository) DoesAgentNameExistInProject(projectId int
     if err != nil || len(rows) == 0 {
         return false, err
     }
-    return application.ToInt(rows[0]["n_rows"]) > 0, nil
+    return sharedservices.ToInt(rows[0]["n_rows"]) > 0, nil
 }
 
 // DoesAgentNameExistInOtherAgent al editar: el nombre lo tiene otro agente del proyecto que no es excludedAgentId.
@@ -102,7 +102,7 @@ func (r *AgentsReaderSqliteRepository) DoesAgentNameExistInOtherAgent(projectId 
     if err != nil || len(rows) == 0 {
         return false, err
     }
-    return application.ToInt(rows[0]["n_rows"]) > 0, nil
+    return sharedservices.ToInt(rows[0]["n_rows"]) > 0, nil
 }
 
 func (r *AgentsReaderSqliteRepository) getFirstAgentEntity(rows []map[string]any, err error) (*entities.AgentEntity, error) {

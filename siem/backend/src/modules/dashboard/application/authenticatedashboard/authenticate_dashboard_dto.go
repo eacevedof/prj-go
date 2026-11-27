@@ -1,6 +1,9 @@
 package authenticatedashboard
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 type AuthenticateDashboardDto struct {
     application.AbstractInputDto
@@ -10,7 +13,7 @@ type AuthenticateDashboardDto struct {
 func AuthenticateDashboardDtoFromPrimitives(primitives map[string]any) *AuthenticateDashboardDto {
     return &AuthenticateDashboardDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
-        dashboardToken:   application.GetTrimmedString(primitives, "dashboardToken"),
+        dashboardToken:   sharedservices.GetTrimmedString(primitives, "dashboardToken"),
     }
 }
 

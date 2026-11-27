@@ -45,14 +45,21 @@ func (s *CollectContainerStatesService) Invoke(collectContainerStatesDto *Collec
     if err != nil {
         return nil, err
     }
-    containerEntities, err := s.containersReaderSocketRepository.GetAllContainerEntities(dockerConfigEntity.GetSocketPath())
+    containerEntities, skippedContainerIds, err := s.containersReaderSocketRepository.GetAllContainerEntities(dockerConfigEntity.GetSocketPath())
     if err != nil {
         return nil, s.GetDockerUnavailableException(dockerConfigEntity.GetSocketPath(), err)
     }
 
+    // un contenedor que no se ha dejado inspeccionar no es una baja: se queda fuera del diff y conserva su estado
+    previousContainersById := s.getPreviousContainersById(containersState)
+    skippedPreviousContainersById := s.getSkippedPreviousContainersById(previousContainersById, skippedContainerIds)
+    for containerId := range skippedPreviousContainersById {
+        delete(previousContainersById, containerId)
+    }
+
     isFirstScan := containersState[enums.DockerStateKeyEnum.IS_INITIALIZED] != true
     containerChangeEntities := s.containerChangesDetector.GetContainerChangeEntities(
-        s.getPreviousContainersById(containersState), containerEntities, isFirstScan,
+        previousContainersById, containerEntities, isFirstScan,
     )
     now := time.Now().UTC()
     events := make([]map[string]any, 0, len(containerChangeEntities))
@@ -64,12 +71,13 @@ func (s *CollectContainerStatesService) Invoke(collectContainerStatesDto *Collec
     if err != nil {
         return nil, err
     }
-    if err := s.saveContainersState(containerEntities); err != nil {
+    if err := s.saveContainersState(containerEntities, skippedPreviousContainersById); err != nil {
         return nil, err
     }
 
     return CollectContainerStatesResultDtoFromPrimitives(map[string]any{
         "containers":        len(containerEntities),
+        "skippedContainers": len(skippedContainerIds),
         "runningContainers": s.getRunningCount(containerEntities),
         "changes":           len(events),
         "spooledBatches":    spooledBatches,
@@ -88,8 +96,22 @@ func (s *CollectContainerStatesService) getPreviousContainersById(containersStat
     return previousById
 }
 
-func (s *CollectContainerStatesService) saveContainersState(containerEntities []*entities.ContainerEntity) error {
+// getSkippedPreviousContainersById el estado anterior de los contenedores que esta pasada no ha podido inspeccionar.
+func (s *CollectContainerStatesService) getSkippedPreviousContainersById(previousContainersById map[string]map[string]any, skippedContainerIds []string) map[string]map[string]any {
+    skippedPreviousById := map[string]map[string]any{}
+    for _, containerId := range skippedContainerIds {
+        if previous, isKnown := previousContainersById[containerId]; isKnown {
+            skippedPreviousById[containerId] = previous
+        }
+    }
+    return skippedPreviousById
+}
+
+func (s *CollectContainerStatesService) saveContainersState(containerEntities []*entities.ContainerEntity, skippedPreviousContainersById map[string]map[string]any) error {
     containers := map[string]any{}
+    for containerId, previous := range skippedPreviousContainersById {
+        containers[containerId] = previous
+    }
     for _, containerEntity := range containerEntities {
         containers[containerEntity.GetId()] = containerEntity.ToStatePrimitives()
     }

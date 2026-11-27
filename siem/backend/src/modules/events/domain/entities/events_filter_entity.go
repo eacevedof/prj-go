@@ -4,7 +4,7 @@ import (
     "slices"
     "strings"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/events/domain/enums"
 )
@@ -24,9 +24,9 @@ type EventsFilterEntity struct {
 // varios valores separados por coma (severity=error,critical); "not_<campo>" los excluye.
 func EventsFilterEntityFromPrimitives(primitives map[string]any) *EventsFilterEntity {
     eventsFilterEntity := &EventsFilterEntity{
-        from:                  application.GetTrimmedString(primitives, enums.EventsKeyEnum.FROM),
-        to:                    application.GetTrimmedString(primitives, enums.EventsKeyEnum.TO),
-        search:                application.GetTrimmedString(primitives, enums.EventsKeyEnum.SEARCH),
+        from:                  sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.FROM),
+        to:                    sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.TO),
+        search:                sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.SEARCH),
         includedValuesByField: map[string][]string{},
         excludedValuesByField: map[string][]string{},
     }
@@ -67,10 +67,10 @@ func (e *EventsFilterEntity) GetWithRange(from string, to string) *EventsFilterE
 // loadValuesByField por cada campo filtrable, los valores a incluir (<campo>) y a excluir (not_<campo>).
 func (e *EventsFilterEntity) loadValuesByField(primitives map[string]any) {
     for _, field := range enums.EventsFilterFieldEnum.VALUES {
-        if values := e.getValues(application.GetTrimmedString(primitives, field)); len(values) > 0 {
+        if values := e.getValues(sharedservices.GetTrimmedString(primitives, field)); len(values) > 0 {
             e.includedValuesByField[field] = values
         }
-        if values := e.getValues(application.GetTrimmedString(primitives, enums.EventsFilterFieldEnum.NOT_PREFIX+field)); len(values) > 0 {
+        if values := e.getValues(sharedservices.GetTrimmedString(primitives, enums.EventsFilterFieldEnum.NOT_PREFIX+field)); len(values) > 0 {
             e.excludedValuesByField[field] = values
         }
     }

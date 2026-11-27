@@ -1,7 +1,7 @@
 package repositories
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
 )
 
@@ -41,5 +41,5 @@ func (r *RunMigrationsReaderSqliteRepository) GetMaxBatch() (int, error) {
     if err != nil || len(rows) == 0 {
         return 0, err
     }
-    return application.ToInt(rows[0]["max_batch"]), nil
+    return sharedservices.ToInt(rows[0]["max_batch"]), nil
 }

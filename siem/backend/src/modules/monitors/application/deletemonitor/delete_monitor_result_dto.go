@@ -1,6 +1,6 @@
 package deletemonitor
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // DeleteMonitorPrimitives lo que devuelve la API al borrar.
 type DeleteMonitorPrimitives struct {
@@ -12,7 +12,7 @@ type DeleteMonitorResultDto struct {
 }
 
 func DeleteMonitorResultDtoFromPrimitives(primitives map[string]any) *DeleteMonitorResultDto {
-    return &DeleteMonitorResultDto{monitorUuid: application.GetTrimmedString(primitives, "monitorUuid")}
+    return &DeleteMonitorResultDto{monitorUuid: sharedservices.GetTrimmedString(primitives, "monitorUuid")}
 }
 
 func (d *DeleteMonitorResultDto) ToArray() DeleteMonitorPrimitives {

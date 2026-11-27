@@ -1,7 +1,8 @@
 import {
-    INTERVAL_MONITOR_TYPES, METRIC_MONITOR_TYPES, MONITOR_SEVERITIES, MONITOR_TYPES, MonitorListLimitEnum,
-    MonitorTypeEnum, PERCENT_MONITOR_TYPES,
+    INTERVAL_MONITOR_TYPES, METRIC_MONITOR_TYPES, MONITOR_SEVERITIES, MONITOR_TYPES, MonitorDefaultEnum,
+    MonitorListLimitEnum, MonitorTypeEnum, PERCENT_MONITOR_TYPES,
 } from "/js/Modules/Monitors/Domain/Enums/MonitorTypeEnum.js";
+import { MonitorsKeyEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsKeyEnum.js";
 import { MonitorsMessageEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsMessageEnum.js";
 
 const MONITOR_NAME_PATTERN = /^[A-Za-z0-9._-]{1,100}$/;
@@ -40,7 +41,7 @@ export class MonitorValidator {
             return errors;
         }
         if (INTERVAL_MONITOR_TYPES.includes(monitor.monitorType)) {
-            errors.push(...this.#getIntervalErrors(monitor.intervalSeconds));
+            errors.push(...this.#getIntervalErrors(monitor.monitorType, monitor.intervalSeconds));
         }
         if (METRIC_MONITOR_TYPES.includes(monitor.monitorType)) {
             errors.push(...this.#getThresholdsErrors(monitor));
@@ -49,9 +50,12 @@ export class MonitorValidator {
         return errors;
     }
 
-    #getIntervalErrors(interval) {
+    #getIntervalErrors(monitorType, interval) {
         if (!Number.isInteger(interval) || interval < INTERVAL_MIN_SECONDS || interval > INTERVAL_MAX_SECONDS) {
             return [MonitorsMessageEnum.INTERVAL_MUST_BE_10_TO_86400];
+        }
+        if (monitorType === MonitorTypeEnum.INFRA_VERSIONS && interval < MonitorDefaultEnum.INFRA_INTERVAL_MIN_SECONDS) {
+            return [MonitorsMessageEnum.INFRA_INTERVAL_MUST_BE_300_TO_86400];
         }
         return [];
     }
@@ -80,13 +84,13 @@ export class MonitorValidator {
 
     #getConnectionsErrors(config) {
         const errors = [];
-        const processNames = config.ignore_processes ?? [];
+        const processNames = config[MonitorsKeyEnum.IGNORE_PROCESSES] ?? [];
         const isProcessNameInvalid = processNames.some((processName) => processName.length > MonitorListLimitEnum.PROCESS_NAME_MAX_LENGTH
             || !PROCESS_NAME_PATTERN.test(processName));
         if (processNames.length > MonitorListLimitEnum.MAX_ITEMS || isProcessNameInvalid) {
             errors.push(MonitorsMessageEnum.CONFIG_IGNORE_PROCESSES_IS_NOT_VALID);
         }
-        const ports = config.ignore_ports ?? [];
+        const ports = config[MonitorsKeyEnum.IGNORE_PORTS] ?? [];
         const isPortInvalid = ports.some((port) => !Number.isInteger(port) || port < MonitorListLimitEnum.PORT_MIN
             || port > MonitorListLimitEnum.PORT_MAX);
         if (ports.length > MonitorListLimitEnum.MAX_ITEMS || isPortInvalid) {
@@ -101,17 +105,17 @@ export class MonitorValidator {
         }
         const errors = [];
         const hasPath = [MonitorTypeEnum.DISK, MonitorTypeEnum.FOLDER, MonitorTypeEnum.LOG_PATTERN].includes(monitorType);
-        if (hasPath && !String(config.path ?? "").trim()) {
+        if (hasPath && !String(config[MonitorsKeyEnum.PATH] ?? "").trim()) {
             errors.push(MonitorsMessageEnum.CONFIG_PATH_IS_REQUIRED);
         }
         if (monitorType !== MonitorTypeEnum.LOG_PATTERN) return errors;
 
         // la regex NO se comprueba aqui: la compila el agente con el motor de Go (RE2), que no es el de JavaScript
         // ("(?i)error" vale en Go y no en JS; un lookahead, al reves). La valida la API con ese mismo motor (400).
-        if (!String(config.match ?? "").trim()) {
+        if (!String(config[MonitorsKeyEnum.MATCH] ?? "").trim()) {
             errors.push(MonitorsMessageEnum.CONFIG_MATCH_IS_REQUIRED);
         }
-        const severity = String(config.severity ?? "");
+        const severity = String(config[MonitorsKeyEnum.SEVERITY] ?? "");
         if (severity !== "" && !MONITOR_SEVERITIES.includes(severity)) {
             errors.push(MonitorsMessageEnum.CONFIG_SEVERITY_IS_NOT_VALID);
         }

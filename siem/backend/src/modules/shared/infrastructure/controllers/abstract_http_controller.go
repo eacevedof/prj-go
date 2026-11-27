@@ -4,11 +4,13 @@ import (
     "bytes"
     "encoding/json"
 
-    "siem-backend/src/modules/agents/application/authenticateagent"
-    "siem-backend/src/modules/dashboard/application/authenticatedashboard"
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/traits"
+
+    "siem-backend/src/modules/agents/application/authenticateagent"
+
+    "siem-backend/src/modules/dashboard/application/authenticatedashboard"
 )
 
 // AbstractHttpController base de todo lo que entra por HTTP: la peticion (HttpRequester), log + mail y las dos
@@ -37,7 +39,7 @@ func (c *AbstractHttpController) GetHttpRequest() *httprequester.HttpRequester {
 // cualquier 4xx. El token Bearer de la peticion -> authAgentId + authAgentUuid + authProjectId.
 func (c *AbstractHttpController) GetAuthAgentOrFail() (map[string]any, error) {
     authenticateAgentResultDto, err := authenticateagent.AuthenticateAgentServiceGetInstance().Invoke(
-        authenticateagent.AuthenticateAgentDtoFromPrimitives(application.MergePrimitives(
+        authenticateagent.AuthenticateAgentDtoFromPrimitives(sharedservices.MergePrimitives(
             map[string]any{"apiToken": c.httpRequester.GetBearerToken()},
             c.httpRequester.GetMetadata(),
         )),
@@ -51,7 +53,7 @@ func (c *AbstractHttpController) GetAuthAgentOrFail() (map[string]any, error) {
 // GetDashboardAuthOrFail el Bearer del front -> isDashboardAuthenticated (401 DashboardException si no vale).
 func (c *AbstractHttpController) GetDashboardAuthOrFail() (map[string]any, error) {
     authenticateDashboardResultDto, err := authenticatedashboard.AuthenticateDashboardServiceGetInstance().Invoke(
-        authenticatedashboard.AuthenticateDashboardDtoFromPrimitives(application.MergePrimitives(
+        authenticatedashboard.AuthenticateDashboardDtoFromPrimitives(sharedservices.MergePrimitives(
             map[string]any{"dashboardToken": c.httpRequester.GetBearerToken()},
             c.httpRequester.GetMetadata(),
         )),

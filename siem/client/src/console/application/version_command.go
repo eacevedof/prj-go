@@ -7,7 +7,7 @@ import (
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
 )
 
-// VersionCommand ./console version -> "eaf-yt-dl v0.2.0 (2026-10-30)". La version es APP_VERSION (unica fuente) y da
+// VersionCommand ./console version -> "siem-client v0.6.2 (2026-11-27)". La version es appVersion (unica fuente) y da
 // nombre al instalable de make dist.
 type VersionCommand struct {
     commands.AbstractConsoleCommand

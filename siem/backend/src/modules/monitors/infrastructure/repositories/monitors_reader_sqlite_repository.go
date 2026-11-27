@@ -3,7 +3,7 @@ package repositories
 import (
     "fmt"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
 
     "siem-backend/src/modules/monitors/domain/entities"
@@ -89,7 +89,7 @@ func (r *MonitorsReaderSqliteRepository) DoesMonitorNameExistInProject(projectId
     if err != nil || len(rows) == 0 {
         return false, err
     }
-    return application.ToInt(rows[0]["n_rows"]) > 0, nil
+    return sharedservices.ToInt(rows[0]["n_rows"]) > 0, nil
 }
 
 // GetMonitorStatesByProjectId el ultimo estado de cada monitor en cada agente. Un monitor no tiene tabla de estados:

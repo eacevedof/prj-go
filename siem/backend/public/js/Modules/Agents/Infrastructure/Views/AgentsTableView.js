@@ -1,3 +1,4 @@
+import { IconEnum } from "/js/Modules/Shared/Domain/Enums/IconEnum.js";
 import { RouteHashEnum } from "/js/Modules/Shared/Domain/Enums/RouteHashEnum.js";
 import { DateTimer } from "/js/Modules/Shared/Infrastructure/Components/DateTimer.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
@@ -16,7 +17,10 @@ const ACTION_EDIT = "edit";
 const ACTION_CREATE_MONITOR = "create-monitor";
 const ACTION_ASK_DELETE = "ask-delete";
 const ACTION_CONFIRM_DELETE = "confirm-delete";
-const ACTION_CANCEL_DELETE = "cancel-delete";
+// cancela la confirmacion pendiente de la fila (borrar o renovar token)
+const ACTION_CANCEL_CONFIRM = "cancel-confirm";
+const ACTION_ASK_RENEW_TOKEN = "ask-renew-token";
+const ACTION_CONFIRM_RENEW_TOKEN = "confirm-renew-token";
 // el buscador no repinta en cada tecla
 const TEXT_FILTER_DEBOUNCE_MS = 300;
 const COLUMNS_COUNT = 7;
@@ -50,6 +54,8 @@ export class AgentsTableView {
     #expandedAgentUuids = new Set();
     // agent_uuid de la fila que pregunta "¿Borrar?"; "" = ninguna
     #askingDeleteAgentUuid = "";
+    // agente con "¿Token nuevo?" pendiente de confirmar en su fila
+    #askingRenewTokenAgentUuid = "";
     #textFilterTimeoutId = null;
 
     constructor() {
@@ -100,6 +106,7 @@ export class AgentsTableView {
         this.#elements.formAgentsFilters.reset();
         this.#expandedAgentUuids.clear();
         this.#askingDeleteAgentUuid = "";
+        this.#askingRenewTokenAgentUuid = "";
         this.renderMessage("");
         this.renderErrors([]);
     }
@@ -124,6 +131,7 @@ export class AgentsTableView {
         this.#serverNow = serverNow;
         this.#agentsByUuid = new Map(filteredAgents.map((agent) => [agent[AgentsKeyEnum.AGENT_UUID], agent]));
         if (!this.#agentsByUuid.has(this.#askingDeleteAgentUuid)) this.#askingDeleteAgentUuid = "";
+        if (!this.#agentsByUuid.has(this.#askingRenewTokenAgentUuid)) this.#askingRenewTokenAgentUuid = "";
 
         this.#elements.spanAgentsCount.textContent = this.#getCountText(filteredAgents.length, agentsTotal);
         this.#elements.pAgentsEmpty.textContent = hasFilters ? AgentsTextEnum.LIST_NO_MATCHES : AgentsTextEnum.LIST_EMPTY;
@@ -204,11 +212,30 @@ export class AgentsTableView {
                 return;
             case ACTION_ASK_DELETE:
                 this.#askingDeleteAgentUuid = agentUuid;
+                this.#askingRenewTokenAgentUuid = "";
                 this.#renderAgentsTable();
                 return;
-            case ACTION_CANCEL_DELETE:
+            case ACTION_ASK_RENEW_TOKEN:
+                this.#askingRenewTokenAgentUuid = agentUuid;
                 this.#askingDeleteAgentUuid = "";
                 this.#renderAgentsTable();
+                return;
+            case ACTION_CANCEL_CONFIRM:
+                this.#askingDeleteAgentUuid = "";
+                this.#askingRenewTokenAgentUuid = "";
+                this.#renderAgentsTable();
+                return;
+            case ACTION_CONFIRM_RENEW_TOKEN:
+                if (!agent) return;
+                this.#askingRenewTokenAgentUuid = "";
+                actionButton.disabled = true;
+                this.renderMessage("");
+                this.renderErrors([]);
+                this.#dispatcher.dispatch(AgentsEventEnum.RENEW_TOKEN_REQUESTED, {
+                    projectUuid: this.#projectUuid,
+                    agentUuid,
+                    agentName: agent[AgentsKeyEnum.AGENT_NAME],
+                });
                 return;
             case ACTION_CONFIRM_DELETE:
                 if (!agent) return;
@@ -245,13 +272,13 @@ export class AgentsTableView {
         const agentRow = `
 <tr class="agent-row${isExpanded ? " is-expanded" : ""}${agent[AgentsKeyEnum.IS_ENABLED] === false ? " is-disabled" : ""}">
     <td class="num row-id">${h.getEscaped(agent[AgentsKeyEnum.AGENT_ID])}</td>
-    <td class="row-uuid"><span class="copyable"><code>${h.getEscaped(agentUuid)}</code>${h.getCopyButton(agentUuid)}</span></td>
+    <td class="row-uuid"><code>${h.getEscaped(agentUuid)}</code></td>
     <td class="row-main">
         <div class="row-main-head">
             <span class="row-title">${h.getEscaped(agent[AgentsKeyEnum.AGENT_NAME])}</span>
             ${h.getBadge(agent[AgentsKeyEnum.AGENT_STATUS])}
         </div>
-        <div class="row-sub">${h.getEscaped(this.#getHostText(agent))} · ${h.getEscaped(this.#getLastSeenText(agent))}</div>
+        ${this.#getHtmlHostAndPath(agent)}
     </td>
     ${this.#getHtmlCountCell(agent[AgentsKeyEnum.WARNINGS_24H], COUNT_CSS_WARNING)}
     ${this.#getHtmlCountCell(agent[AgentsKeyEnum.ERRORS_24H], COUNT_CSS_ERROR)}
@@ -261,6 +288,27 @@ export class AgentsTableView {
         if (!isExpanded) return agentRow;
         return `${agentRow}
 <tr class="agent-detail"><td colspan="${COLUMNS_COUNT}">${this.#getHtmlAgentDetail(agent)}</td></tr>`;
+    }
+
+    /**
+     * Debajo del nombre: el host en negrita (para saber a que maquina ir) con sistema, ip y ultima vez visto, y en otra
+     * linea la ruta donde esta instalado (client_path, desde la 0.4.0 del siem-client). Sin host: "host sin informar".
+     */
+    #getHtmlHostAndPath(agent) {
+        const h = this.#htmler;
+        const hostName = String(agent[AgentsKeyEnum.HOST_NAME] ?? "").trim();
+        const hostDetails = [agent[AgentsKeyEnum.HOST_OS], agent[AgentsKeyEnum.HOST_IP]]
+            .map((value) => String(value ?? "").trim())
+            .filter((value) => value !== "");
+        const lastSeen = h.getEscaped(this.#getLastSeenText(agent));
+        if (!hostName && hostDetails.length === 0) {
+            return `<div class="row-sub">${h.getEscaped(AgentsTextEnum.HOST_UNKNOWN)} · ${lastSeen}</div>`;
+        }
+        const clientPath = String(agent[AgentsKeyEnum.CLIENT_PATH] ?? "").trim();
+        return `<div class="row-sub">${h.getEscaped(AgentsTextEnum.HOST_LABEL)} <strong class="row-host">${h.getEscaped(hostName || AgentsTextEnum.HOST_UNKNOWN)}</strong>${hostDetails.length ? ` · ${h.getEscaped(hostDetails.join(" · "))}` : ""} · ${lastSeen}</div>
+        <div class="row-sub row-path">${h.getEscaped(AgentsTextEnum.CLIENT_PATH_LABEL)} ${clientPath
+            ? `<code>${h.getEscaped(clientPath)}</code>`
+            : `<span class="muted">${h.getEscaped(AgentsTextEnum.CLIENT_PATH_UNKNOWN)}</span>`}</div>`;
     }
 
     #getHostText(agent) {
@@ -286,14 +334,20 @@ export class AgentsTableView {
         const escapedAgentUuid = h.getEscaped(agentUuid);
         if (agentUuid === this.#askingDeleteAgentUuid) {
             return `<span class="confirm">${h.getEscaped(AgentsTextEnum.CONFIRM_DELETE)}
-                <button type="button" class="button button-small button-danger" data-action="${ACTION_CONFIRM_DELETE}" data-agent-uuid="${escapedAgentUuid}">${h.getEscaped(AgentsTextEnum.CONFIRM_DELETE_YES)}</button>
-                <button type="button" class="button button-small" data-action="${ACTION_CANCEL_DELETE}">${h.getEscaped(AgentsTextEnum.CONFIRM_DELETE_NO)}</button></span>`;
+                <button type="button" class="button button-small button-danger-fill" data-action="${ACTION_CONFIRM_DELETE}" data-agent-uuid="${escapedAgentUuid}">${h.getIcon(IconEnum.TRASH)}${h.getEscaped(AgentsTextEnum.CONFIRM_DELETE_YES)}</button>
+                <button type="button" class="button button-small" data-action="${ACTION_CANCEL_CONFIRM}">${h.getEscaped(AgentsTextEnum.CONFIRM_CANCEL)}</button></span>`;
+        }
+        if (agentUuid === this.#askingRenewTokenAgentUuid) {
+            return `<span class="confirm">${h.getEscaped(AgentsTextEnum.CONFIRM_RENEW_TOKEN)}
+                <button type="button" class="button button-small button-primary" data-action="${ACTION_CONFIRM_RENEW_TOKEN}" data-agent-uuid="${escapedAgentUuid}">${h.getIcon(IconEnum.SHIELD)}${h.getEscaped(AgentsTextEnum.CONFIRM_RENEW_TOKEN_YES)}</button>
+                <button type="button" class="button button-small" data-action="${ACTION_CANCEL_CONFIRM}">${h.getEscaped(AgentsTextEnum.CONFIRM_CANCEL)}</button></span>`;
         }
         const toggleText = isExpanded ? AgentsTextEnum.HIDE_DETAIL : AgentsTextEnum.SHOW_DETAIL;
-        return `<button type="button" class="button button-small button-ghost" data-action="${ACTION_TOGGLE_DETAIL}" data-agent-uuid="${escapedAgentUuid}" aria-expanded="${isExpanded}">${h.getEscaped(toggleText)}</button>
-            <button type="button" class="button button-small" data-action="${ACTION_EDIT}" data-agent-uuid="${escapedAgentUuid}">${h.getEscaped(AgentsTextEnum.EDIT)}</button>
-            <button type="button" class="button button-small" data-action="${ACTION_CREATE_MONITOR}" data-agent-uuid="${escapedAgentUuid}">${h.getEscaped(AgentsTextEnum.CREATE_MONITOR)}</button>
-            <button type="button" class="button button-small button-ghost" data-action="${ACTION_ASK_DELETE}" data-agent-uuid="${escapedAgentUuid}">${h.getEscaped(AgentsTextEnum.DELETE)}</button>`;
+        return `<button type="button" class="button button-small button-view${isExpanded ? " is-expanded" : ""}" data-action="${ACTION_TOGGLE_DETAIL}" data-agent-uuid="${escapedAgentUuid}" aria-expanded="${isExpanded}">${h.getEscaped(toggleText)}${h.getIcon(IconEnum.CHEVRON_DOWN)}</button>
+            <button type="button" class="button button-small button-edit" data-action="${ACTION_EDIT}" data-agent-uuid="${escapedAgentUuid}">${h.getIcon(IconEnum.EDIT)}${h.getEscaped(AgentsTextEnum.EDIT)}</button>
+            <button type="button" class="button button-small button-create" data-action="${ACTION_CREATE_MONITOR}" data-agent-uuid="${escapedAgentUuid}">${h.getIcon(IconEnum.PLUS)}${h.getEscaped(AgentsTextEnum.CREATE_MONITOR)}</button>
+            <button type="button" class="button button-small button-edit" data-action="${ACTION_ASK_RENEW_TOKEN}" data-agent-uuid="${escapedAgentUuid}">${h.getIcon(IconEnum.SHIELD)}${h.getEscaped(AgentsTextEnum.RENEW_TOKEN)}</button>
+            <button type="button" class="button button-small button-delete" data-action="${ACTION_ASK_DELETE}" data-agent-uuid="${escapedAgentUuid}">${h.getIcon(IconEnum.TRASH)}${h.getEscaped(AgentsTextEnum.DELETE)}</button>`;
     }
 
     /**
@@ -304,12 +358,13 @@ export class AgentsTableView {
         const eventsUrl = `${RouteHashEnum.EVENTS}?project_uuid=${encodeURIComponent(this.#projectUuid)}&agent_uuid=${encodeURIComponent(agent[AgentsKeyEnum.AGENT_UUID] ?? "")}`;
         return `
             <dl class="facts">
-                <dt>Último latido (UTC)</dt><dd>${h.getEscaped(this.#dateTimer.getUtcDateTime(agent[AgentsKeyEnum.LAST_SEEN_AT]))}
+                <dt>${h.getEscaped(AgentsTextEnum.FACT_LAST_SEEN)}</dt><dd>${h.getEscaped(this.#dateTimer.getUtcDateTime(agent[AgentsKeyEnum.LAST_SEEN_AT]))}
                     <span class="muted">${this.#dateTimer.getTimeAgo(agent[AgentsKeyEnum.LAST_SEEN_AT], this.#serverNow)}</span></dd>
-                <dt>Latido esperado</dt><dd>cada ${this.#numberFormatter.getNumber(agent[AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS])} s</dd>
-                <dt>Host</dt><dd>${h.getEscaped(this.#getHostText(agent))}</dd>
-                <dt>Cliente</dt><dd>${h.getEscaped(agent[AgentsKeyEnum.CLIENT_VERSION] || "?")}</dd>
-                <dt>24 h</dt><dd>${this.#numberFormatter.getNumber(agent[AgentsKeyEnum.EVENTS_24H])} eventos · <a href="${eventsUrl}">${h.getEscaped(AgentsTextEnum.EVENTS)}</a></dd>
+                <dt>${h.getEscaped(AgentsTextEnum.FACT_HEARTBEAT)}</dt><dd>${h.getEscaped(this.#textFormatter.getFormatted(AgentsTextEnum.HEARTBEAT_EVERY, this.#numberFormatter.getNumber(agent[AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS])))}</dd>
+                <dt>${h.getEscaped(AgentsTextEnum.FACT_HOST)}</dt><dd>${h.getEscaped(this.#getHostText(agent))}</dd>
+                <dt>${h.getEscaped(AgentsTextEnum.CLIENT_PATH_FACT)}</dt><dd>${agent[AgentsKeyEnum.CLIENT_PATH] ? `<code>${h.getEscaped(agent[AgentsKeyEnum.CLIENT_PATH])}</code>` : `<span class="muted">${h.getEscaped(AgentsTextEnum.CLIENT_PATH_UNKNOWN)}</span>`}</dd>
+                <dt>${h.getEscaped(AgentsTextEnum.FACT_CLIENT)}</dt><dd>${h.getEscaped(agent[AgentsKeyEnum.CLIENT_VERSION] || AgentsTextEnum.CLIENT_VERSION_UNKNOWN)}</dd>
+                <dt>${h.getEscaped(AgentsTextEnum.FACT_24H)}</dt><dd>${h.getEscaped(this.#textFormatter.getFormatted(AgentsTextEnum.EVENTS_COUNT, this.#numberFormatter.getNumber(agent[AgentsKeyEnum.EVENTS_24H])))} · <a href="${eventsUrl}">${h.getEscaped(AgentsTextEnum.EVENTS)}</a></dd>
             </dl>
             ${this.#getHtmlSources(agent[AgentsKeyEnum.SOURCES] ?? [], eventsUrl)}`;
     }
@@ -321,8 +376,8 @@ export class AgentsTableView {
         }
         return `<div class="table-wrap"><table class="table">
             <thead><tr>
-                <th class="num">#</th><th>Tipo</th><th>Fuente</th><th class="num">Eventos</th><th>Último (UTC)</th>
-                <th>Gravedad</th><th class="num">Exit</th><th>Último mensaje</th>
+                <th class="num">#</th><th>${h.getEscaped(AgentsTextEnum.SOURCE_COLUMN_TYPE)}</th><th>${h.getEscaped(AgentsTextEnum.SOURCE_COLUMN_SOURCE)}</th><th class="num">${h.getEscaped(AgentsTextEnum.SOURCE_COLUMN_EVENTS)}</th><th>${h.getEscaped(AgentsTextEnum.SOURCE_COLUMN_LAST)}</th>
+                <th>${h.getEscaped(AgentsTextEnum.SOURCE_COLUMN_SEVERITY)}</th><th class="num">${h.getEscaped(AgentsTextEnum.SOURCE_COLUMN_EXIT)}</th><th>${h.getEscaped(AgentsTextEnum.SOURCE_COLUMN_MESSAGE)}</th>
             </tr></thead>
             <tbody>${sources.map((source, index) => `<tr>
                 <td class="num">${index + 1}</td>

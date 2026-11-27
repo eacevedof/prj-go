@@ -7,6 +7,8 @@ import (
 
     "siem-backend/src/core/config"
 
+    sharedenums "siem-backend/src/modules/shared/domain/enums"
+
     "siem-backend/src/modules/events/domain/enums"
     "siem-backend/src/modules/events/domain/entities"
 )
@@ -65,8 +67,8 @@ func (v *EventsSearchValidator) GetPaginationErrors(page int, pageSize int) []st
 // getRangeErrors from y to son opcionales; si vienen, con el formato de la BD (se comparan como texto) y en orden.
 func (v *EventsSearchValidator) getRangeErrors(from string, to string) []string {
     errors := []string{}
-    fromTime, fromErr := time.Parse(dateTimeFormat, from)
-    toTime, toErr := time.Parse(dateTimeFormat, to)
+    fromTime, fromErr := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, from)
+    toTime, toErr := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, to)
     if from != "" && fromErr != nil {
         errors = append(errors, config.Tr(enums.EventsMessageEnum.X_MUST_BE_A_UTC_DATE_TIME, enums.EventsKeyEnum.FROM))
     }

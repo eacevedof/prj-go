@@ -5,14 +5,16 @@ import (
     "strings"
     "time"
 
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
     collectorsenums "siem-client/src/modules/collectors/domain/enums"
-    "siem-client/src/modules/docker/domain/entities"
+
     "siem-client/src/modules/docker/domain/enums"
-    "siem-client/src/modules/shared/application"
+    "siem-client/src/modules/docker/domain/entities"
 )
 
 const (
-    dateTimeFormat = "2006-01-02 15:04:05"
     // el backend guarda hasta 8000 caracteres por mensaje
     MESSAGE_MAX_LENGTH = 8000
     ATTRIBUTES_KEY     = "attributes"
@@ -56,7 +58,7 @@ func (b *DockerEventBuilder) GetContainerStateEvent(containerChangeEntity *entit
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: containerEntity.GetName(),
         collectorsenums.CollectorsKeyEnum.MESSAGE:     b.getContainerStateMessage(containerChangeEntity),
         collectorsenums.CollectorsKeyEnum.EXIT_CODE:   exitCode,
-        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(dateTimeFormat),
+        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
         ATTRIBUTES_KEY: attributes,
     }
 }
@@ -124,7 +126,7 @@ func (b *DockerEventBuilder) GetContainerStatsEvent(containerEntity *entities.Co
         collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.DockerEventTypeEnum.DOCKER_STATS,
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: containerEntity.GetName(),
         collectorsenums.CollectorsKeyEnum.MESSAGE:     message,
-        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(dateTimeFormat),
+        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
         ATTRIBUTES_KEY: attributes,
     }
 }
@@ -136,19 +138,19 @@ func (b *DockerEventBuilder) GetContainerLogEvent(containerEntity *entities.Cont
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: containerEntity.GetName(),
         collectorsenums.CollectorsKeyEnum.FILE_PATH:   containerLogLineEntity.GetStream(),
         collectorsenums.CollectorsKeyEnum.MESSAGE:     b.getTruncated(containerLogLineEntity.GetText()),
-        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: containerLogLineEntity.GetOccurredAt().UTC().Format(dateTimeFormat),
+        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: containerLogLineEntity.GetOccurredAt().UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
     }
 }
 
 // GetDaemonEvent un evento de GET /events tal cual: "container die cont-web (exitCode=137) · image nginx".
 func (b *DockerEventBuilder) GetDaemonEvent(rawDaemonEvent map[string]any) map[string]any {
-    eventType := application.GetTrimmedString(rawDaemonEvent, "Type")
-    action := application.GetTrimmedString(rawDaemonEvent, "Action")
+    eventType := sharedservices.GetTrimmedString(rawDaemonEvent, "Type")
+    action := sharedservices.GetTrimmedString(rawDaemonEvent, "Action")
     actor, _ := rawDaemonEvent["Actor"].(map[string]any)
     actorAttributes, _ := actor["Attributes"].(map[string]any)
-    actorId := application.GetTrimmedString(actor, "ID")
-    name := application.GetTrimmedString(actorAttributes, "name")
-    image := application.GetTrimmedString(actorAttributes, "image")
+    actorId := sharedservices.GetTrimmedString(actor, "ID")
+    name := sharedservices.GetTrimmedString(actorAttributes, "name")
+    image := sharedservices.GetTrimmedString(actorAttributes, "image")
 
     sourceName := DAEMON_SOURCE_NAME
     if eventType == "container" && name != "" {
@@ -163,12 +165,12 @@ func (b *DockerEventBuilder) GetDaemonEvent(rawDaemonEvent map[string]any) map[s
     }
     details := []string{}
     exitCode := 0
-    if rawExitCode := application.GetTrimmedString(actorAttributes, "exitCode"); rawExitCode != "" {
-        exitCode = application.ToInt(rawExitCode)
+    if rawExitCode := sharedservices.GetTrimmedString(actorAttributes, "exitCode"); rawExitCode != "" {
+        exitCode = sharedservices.ToInt(rawExitCode)
         attributes[enums.DockerAttributeEnum.EXIT_CODE] = exitCode
         details = append(details, "exitCode="+rawExitCode)
     }
-    if signal := application.GetTrimmedString(actorAttributes, "signal"); signal != "" {
+    if signal := sharedservices.GetTrimmedString(actorAttributes, "signal"); signal != "" {
         attributes[enums.DockerAttributeEnum.SIGNAL] = signal
         details = append(details, "signal="+signal)
     }
@@ -181,13 +183,13 @@ func (b *DockerEventBuilder) GetDaemonEvent(rawDaemonEvent map[string]any) map[s
         message += " · image " + image
     }
 
-    occurredAt := time.Unix(int64(application.ToInt(rawDaemonEvent["time"])), 0)
+    occurredAt := time.Unix(int64(sharedservices.ToInt(rawDaemonEvent["time"])), 0)
     return map[string]any{
         collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.DockerEventTypeEnum.DOCKER_EVENT,
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: sourceName,
         collectorsenums.CollectorsKeyEnum.MESSAGE:     b.getTruncated(message),
         collectorsenums.CollectorsKeyEnum.EXIT_CODE:   exitCode,
-        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(dateTimeFormat),
+        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
         ATTRIBUTES_KEY: attributes,
     }
 }

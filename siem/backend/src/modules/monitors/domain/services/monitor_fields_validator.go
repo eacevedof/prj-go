@@ -9,7 +9,7 @@ import (
 
     "siem-backend/src/core/config"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     eventsenums "siem-backend/src/modules/events/domain/enums"
 
@@ -43,6 +43,8 @@ func (v *MonitorFieldsValidator) GetErrors(monitorName string, monitorType strin
     }
     if intervalSeconds < enums.MonitorFieldsLimitEnum.INTERVAL_SECONDS_MIN || intervalSeconds > enums.MonitorFieldsLimitEnum.INTERVAL_SECONDS_MAX {
         errors = append(errors, enums.MonitorsMessageEnum.INTERVAL_SECONDS_MUST_BE_10_TO_86400)
+    } else if monitorType == enums.MonitorTypeEnum.INFRA_VERSIONS && intervalSeconds < enums.MonitorFieldsLimitEnum.INFRA_INTERVAL_SECONDS_MIN {
+        errors = append(errors, enums.MonitorsMessageEnum.INFRA_INTERVAL_SECONDS_MUST_BE_300_TO_86400)
     }
     errors = append(errors, v.getThresholdsErrors(monitorType, warningThreshold, criticalThreshold)...)
     return append(errors, v.getConfigErrors(monitorType, v.GetNormalizedConfig(monitorType, monitorConfig))...)
@@ -58,28 +60,42 @@ func (v *MonitorFieldsValidator) GetNormalizedConfig(monitorType string, monitor
         }
     case enums.MonitorTypeEnum.NETWORK:
         return map[string]any{
-            enums.MonitorsKeyEnum.INTERFACE: application.GetTrimmedString(monitorConfig, enums.MonitorsKeyEnum.INTERFACE),
+            enums.MonitorsKeyEnum.INTERFACE: sharedservices.GetTrimmedString(monitorConfig, enums.MonitorsKeyEnum.INTERFACE),
         }
     case enums.MonitorTypeEnum.FOLDER, enums.MonitorTypeEnum.LOG_PATTERN:
         normalizedConfig := map[string]any{
-            enums.MonitorsKeyEnum.PATH:         application.GetTrimmedString(monitorConfig, enums.MonitorsKeyEnum.PATH),
+            enums.MonitorsKeyEnum.PATH:         sharedservices.GetTrimmedString(monitorConfig, enums.MonitorsKeyEnum.PATH),
             enums.MonitorsKeyEnum.PATTERN:      v.getStringOrDefault(monitorConfig, enums.MonitorsKeyEnum.PATTERN, enums.MonitorFieldsLimitEnum.DEFAULT_FILES_PATTERN),
-            enums.MonitorsKeyEnum.IS_RECURSIVE: application.GetInt(monitorConfig, enums.MonitorsKeyEnum.IS_RECURSIVE) == 1,
+            enums.MonitorsKeyEnum.IS_RECURSIVE: sharedservices.GetInt(monitorConfig, enums.MonitorsKeyEnum.IS_RECURSIVE) == 1,
         }
         if monitorType == enums.MonitorTypeEnum.LOG_PATTERN {
             // el regex no se recorta: un espacio al principio o al final puede ser parte del patron
-            normalizedConfig[enums.MonitorsKeyEnum.MATCH] = application.ToString(monitorConfig[enums.MonitorsKeyEnum.MATCH])
-            normalizedConfig[enums.MonitorsKeyEnum.SEVERITY] = strings.ToLower(application.GetTrimmedString(monitorConfig, enums.MonitorsKeyEnum.SEVERITY))
+            normalizedConfig[enums.MonitorsKeyEnum.MATCH] = sharedservices.ToString(monitorConfig[enums.MonitorsKeyEnum.MATCH])
+            normalizedConfig[enums.MonitorsKeyEnum.SEVERITY] = strings.ToLower(sharedservices.GetTrimmedString(monitorConfig, enums.MonitorsKeyEnum.SEVERITY))
         }
         return normalizedConfig
     case enums.MonitorTypeEnum.CONNECTIONS:
         return map[string]any{
-            enums.MonitorsKeyEnum.IS_LOOPBACK_INCLUDED: application.GetInt(monitorConfig, enums.MonitorsKeyEnum.IS_LOOPBACK_INCLUDED) == 1,
+            enums.MonitorsKeyEnum.IS_LOOPBACK_INCLUDED: sharedservices.GetInt(monitorConfig, enums.MonitorsKeyEnum.IS_LOOPBACK_INCLUDED) == 1,
             enums.MonitorsKeyEnum.IGNORE_PROCESSES:     v.getNormalizedProcessNames(monitorConfig[enums.MonitorsKeyEnum.IGNORE_PROCESSES]),
             enums.MonitorsKeyEnum.IGNORE_PORTS:         v.getNormalizedPorts(monitorConfig[enums.MonitorsKeyEnum.IGNORE_PORTS]),
         }
+    case enums.MonitorTypeEnum.INFRA_VERSIONS:
+        return map[string]any{
+            enums.MonitorsKeyEnum.IS_DOCKER_INCLUDED: v.getBoolOrTrue(monitorConfig, enums.MonitorsKeyEnum.IS_DOCKER_INCLUDED),
+            enums.MonitorsKeyEnum.IS_NATIVE_INCLUDED: v.getBoolOrTrue(monitorConfig, enums.MonitorsKeyEnum.IS_NATIVE_INCLUDED),
+        }
     }
     return map[string]any{}
+}
+
+// getBoolOrTrue ausente (o null) = true; si llega, true/1/"1" = true y el resto false.
+func (v *MonitorFieldsValidator) getBoolOrTrue(monitorConfig map[string]any, key string) bool {
+    rawValue, isSet := monitorConfig[key]
+    if !isSet || rawValue == nil {
+        return true
+    }
+    return sharedservices.ToInt(rawValue) == 1
 }
 
 // IsMetricType true si el tipo manda un valor numerico (admite umbrales).
@@ -120,18 +136,18 @@ func (v *MonitorFieldsValidator) getConfigErrors(monitorType string, normalizedC
     errors := []string{}
     switch monitorType {
     case enums.MonitorTypeEnum.DISK:
-        if !absolutePathPattern.MatchString(application.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.PATH)) {
+        if !absolutePathPattern.MatchString(sharedservices.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.PATH)) {
             errors = append(errors, config.Tr(enums.MonitorsMessageEnum.CONFIG_X_MUST_BE_AN_ABSOLUTE_PATH, enums.MonitorsKeyEnum.PATH))
         }
     case enums.MonitorTypeEnum.NETWORK:
-        if !interfacePattern.MatchString(application.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.INTERFACE)) {
+        if !interfacePattern.MatchString(sharedservices.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.INTERFACE)) {
             errors = append(errors, enums.MonitorsMessageEnum.CONFIG_INTERFACE_IS_NOT_VALID)
         }
     case enums.MonitorTypeEnum.FOLDER, enums.MonitorTypeEnum.LOG_PATTERN:
-        if !absolutePathPattern.MatchString(application.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.PATH)) {
+        if !absolutePathPattern.MatchString(sharedservices.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.PATH)) {
             errors = append(errors, config.Tr(enums.MonitorsMessageEnum.CONFIG_X_MUST_BE_AN_ABSOLUTE_PATH, enums.MonitorsKeyEnum.PATH))
         }
-        if _, err := path.Match(application.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.PATTERN), enums.MonitorFieldsLimitEnum.GLOB_PROBE_FILE_NAME); err != nil {
+        if _, err := path.Match(sharedservices.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.PATTERN), enums.MonitorFieldsLimitEnum.GLOB_PROBE_FILE_NAME); err != nil {
             errors = append(errors, enums.MonitorsMessageEnum.CONFIG_PATTERN_IS_NOT_A_VALID_GLOB)
         }
         if monitorType == enums.MonitorTypeEnum.LOG_PATTERN {
@@ -168,7 +184,7 @@ func (v *MonitorFieldsValidator) getConnectionsErrors(normalizedConfig map[strin
 func (v *MonitorFieldsValidator) getNormalizedProcessNames(rawList any) []string {
     processNames := []string{}
     for _, rawItem := range v.getListItems(rawList) {
-        processName := strings.TrimSpace(application.ToString(rawItem))
+        processName := strings.TrimSpace(sharedservices.ToString(rawItem))
         if processName != "" && !slices.Contains(processNames, processName) {
             processNames = append(processNames, processName)
         }
@@ -181,7 +197,7 @@ func (v *MonitorFieldsValidator) getNormalizedProcessNames(rawList any) []string
 func (v *MonitorFieldsValidator) getNormalizedPorts(rawList any) []int {
     ports := []int{}
     for _, rawItem := range v.getListItems(rawList) {
-        portText := strings.TrimSpace(application.ToString(rawItem))
+        portText := strings.TrimSpace(sharedservices.ToString(rawItem))
         if portText == "" {
             continue
         }
@@ -227,13 +243,13 @@ func (v *MonitorFieldsValidator) getListItems(rawList any) []any {
 // getLogPatternErrors el regex lo compila el agente con el paquete regexp de Go: se valida con el mismo.
 func (v *MonitorFieldsValidator) getLogPatternErrors(normalizedConfig map[string]any) []string {
     errors := []string{}
-    match := application.ToString(normalizedConfig[enums.MonitorsKeyEnum.MATCH])
+    match := sharedservices.ToString(normalizedConfig[enums.MonitorsKeyEnum.MATCH])
     if strings.TrimSpace(match) == "" {
         errors = append(errors, enums.MonitorsMessageEnum.CONFIG_MATCH_IS_REQUIRED)
     } else if _, err := regexp.Compile(match); err != nil {
         errors = append(errors, enums.MonitorsMessageEnum.CONFIG_MATCH_IS_NOT_A_VALID_REGEX)
     }
-    severity := application.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.SEVERITY)
+    severity := sharedservices.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.SEVERITY)
     if severity != "" && !slices.Contains(eventsenums.EventSeverityEnum.VALUES, severity) {
         errors = append(errors, enums.MonitorsMessageEnum.CONFIG_SEVERITY_IS_NOT_VALID)
     }
@@ -241,7 +257,7 @@ func (v *MonitorFieldsValidator) getLogPatternErrors(normalizedConfig map[string
 }
 
 func (v *MonitorFieldsValidator) getStringOrDefault(primitives map[string]any, key string, defaultValue string) string {
-    if value := application.GetTrimmedString(primitives, key); value != "" {
+    if value := sharedservices.GetTrimmedString(primitives, key); value != "" {
         return value
     }
     return defaultValue

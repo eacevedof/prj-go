@@ -1,6 +1,6 @@
 package collectconnectionchanges
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 type CollectConnectionChangesDto struct {
     // true = muestrea ya, toque o no (./console connections-collect --force=1)
@@ -8,7 +8,7 @@ type CollectConnectionChangesDto struct {
 }
 
 func CollectConnectionChangesDtoFromPrimitives(primitives map[string]any) *CollectConnectionChangesDto {
-    return &CollectConnectionChangesDto{isForced: application.GetInt(primitives, "isForced") == 1}
+    return &CollectConnectionChangesDto{isForced: sharedservices.GetInt(primitives, "isForced") == 1}
 }
 
 func (d *CollectConnectionChangesDto) IsForced() bool {

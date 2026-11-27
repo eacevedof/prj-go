@@ -4,7 +4,7 @@ import (
     "maps"
     "slices"
 
-    "siem-client/src/modules/shared/application"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     "siem-client/src/modules/connections/domain/enums"
     "siem-client/src/modules/connections/domain/entities"
@@ -48,7 +48,7 @@ func (d *ConnectionChangesDetector) GetChangesAndNextConnections(
             continue
         }
         connectionPrimitives, _ := previousConnections[connectionKey].(map[string]any)
-        openedAtUnix := int64(application.GetInt(connectionPrimitives, enums.ConnectionsStateEnum.OPENED_AT_UNIX))
+        openedAtUnix := int64(sharedservices.GetInt(connectionPrimitives, enums.ConnectionsStateEnum.OPENED_AT_UNIX))
         connectionChangeEntities = append(connectionChangeEntities, entities.ConnectionChangeEntityFromPrimitives(map[string]any{
             enums.NetConnectionAttributeEnum.ACTION:           d.getCloseAction(connectionPrimitives),
             enums.ConnectionKeyEnum.CONNECTION:                d.getWithoutStateKeys(connectionPrimitives),
@@ -83,7 +83,7 @@ func (d *ConnectionChangesDetector) getOpenAction(isListening bool) string {
 }
 
 func (d *ConnectionChangesDetector) getCloseAction(connectionPrimitives map[string]any) string {
-    if application.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.DIRECTION) == enums.DirectionEnum.LISTEN {
+    if sharedservices.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.DIRECTION) == enums.DirectionEnum.LISTEN {
         return enums.ConnectionActionEnum.LISTEN_CLOSED
     }
     return enums.ConnectionActionEnum.CLOSED

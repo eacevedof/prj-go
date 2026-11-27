@@ -1,9 +1,18 @@
+import { SearchTextNormalizer } from "/js/Modules/Shared/Domain/Services/SearchTextNormalizer.js";
+
 import { AgentsKeyEnum } from "/js/Modules/Agents/Domain/Enums/AgentsKeyEnum.js";
 
 /**
- * Filtros de la tabla de agentes de un proyecto. Se aplican en el front: el detalle ya trae todos sus agentes.
+ * Filtros de la tabla de agentes de un proyecto y de la pantalla Agentes (todos). Se aplican en el front: la API ya
+ * trae todos. El texto se compara sin tildes ni mayusculas ("produccion" encuentra "Producción").
  */
 export class AgentsFilterer {
+
+    #searchTextNormalizer;
+
+    constructor() {
+        this.#searchTextNormalizer = SearchTextNormalizer.getInstance();
+    }
 
     /**
      * @returns {AgentsFilterer}
@@ -18,7 +27,7 @@ export class AgentsFilterer {
      * @returns {Object[]}
      */
     getFiltered(agents, filters) {
-        const agentText = String(filters.agentText ?? "").trim().toLowerCase();
+        const agentText = this.#searchTextNormalizer.getNormalized(filters.agentText ?? "");
         const agentStatus = String(filters.agentStatus ?? "");
         return agents.filter((agent) => {
             if (agentStatus && agent[AgentsKeyEnum.AGENT_STATUS] !== agentStatus) return false;
@@ -36,10 +45,11 @@ export class AgentsFilterer {
     }
 
     /**
-     * El texto busca en id, uuid, nombre y lo que el agente dice de su host (nombre, sistema, ip, version).
+     * El texto busca en id, uuid, nombre, lo que el agente dice de su host (nombre, sistema, ip, version, ruta) y, en
+     * la pantalla Agentes, el nombre de su proyecto.
      */
     #getSearchableText(agent) {
-        return [
+        return this.#searchTextNormalizer.getNormalized([
             agent[AgentsKeyEnum.AGENT_ID],
             agent[AgentsKeyEnum.AGENT_UUID],
             agent[AgentsKeyEnum.AGENT_NAME],
@@ -47,6 +57,8 @@ export class AgentsFilterer {
             agent[AgentsKeyEnum.HOST_OS],
             agent[AgentsKeyEnum.HOST_IP],
             agent[AgentsKeyEnum.CLIENT_VERSION],
-        ].map((value) => String(value ?? "")).join(" ").toLowerCase();
+            agent[AgentsKeyEnum.CLIENT_PATH],
+            agent[AgentsKeyEnum.PROJECT_NAME],
+        ].map((value) => String(value ?? "")).join(" "));
     }
 }

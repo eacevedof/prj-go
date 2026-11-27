@@ -7,14 +7,15 @@ import (
     "sync"
 
     "siem-client/src/core/boot"
+
     "siem-client/src/modules/shared/domain/enums"
 )
 
 // Version del cliente: la muestran `version` y `help`, viaja al backend en cada envio (agent.client_version) y da
 // nombre a los binarios de make dist. Al subirla, anotar el cambio en changelog.md.
 const (
-    APP_VERSION        = "0.5.1"
-    APP_VERSION_UPDATE = "2026-11-18"
+    appVersion       = "0.6.2"
+    appVersionUpdate = "2026-11-27"
 )
 
 // EnvironmentReaderRawRepository fuente UNICA de lectura de entorno: un getter semantico por cada clave del .env
@@ -34,11 +35,11 @@ func GetInstance() *EnvironmentReaderRawRepository {
 }
 
 func (e *EnvironmentReaderRawRepository) GetAppVersion() string {
-    return APP_VERSION
+    return appVersion
 }
 
 func (e *EnvironmentReaderRawRepository) GetAppVersionUpdate() string {
-    return APP_VERSION_UPDATE
+    return appVersionUpdate
 }
 
 func (e *EnvironmentReaderRawRepository) GetAppName() string {

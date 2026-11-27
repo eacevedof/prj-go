@@ -3,9 +3,10 @@ package services
 import (
     "sort"
 
-    "siem-client/src/modules/docker/domain/entities"
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
     "siem-client/src/modules/docker/domain/enums"
-    "siem-client/src/modules/shared/application"
+    "siem-client/src/modules/docker/domain/entities"
 )
 
 // ContainerChangesDetector compara los contenedores de ahora con los de la pasada anterior (state) y devuelve que le ha
@@ -58,9 +59,9 @@ func (d *ContainerChangesDetector) getContainerChangeEntityOrNil(previousById ma
         return entities.ContainerChangeEntityFromPrimitives(containerEntity, changeKind, "", "")
     }
 
-    previousStatus := application.GetTrimmedString(previous, enums.DockerAttributeEnum.STATUS)
-    previousHealth := application.GetTrimmedString(previous, enums.DockerAttributeEnum.HEALTH)
-    previousRestartCount := application.GetInt(previous, enums.DockerAttributeEnum.RESTART_COUNT)
+    previousStatus := sharedservices.GetTrimmedString(previous, enums.DockerAttributeEnum.STATUS)
+    previousHealth := sharedservices.GetTrimmedString(previous, enums.DockerAttributeEnum.HEALTH)
+    previousRestartCount := sharedservices.GetInt(previous, enums.DockerAttributeEnum.RESTART_COUNT)
     var changeKind string
     switch {
     case containerEntity.GetStatus() != previousStatus:

@@ -2,9 +2,11 @@
  * Textos del camino feliz de Descargas (los ve una persona: en español).
  */
 export const DownloadsTextEnum = Object.freeze({
-    NO_PROJECTS: "(no hay proyectos: créalo en Proyectos)",
-    TOKEN_READY: "Token listo: va en los comandos del paso 3.",
+    TOKEN_READY: "Token listo: va en los comandos del paso 2.",
     TOKEN_MISSING: "Sin token todavía: el instalador lo pedirá al ejecutarlo.",
+    // alta hecha en el modal abierto desde aqui: {0} = nombre del agente
+    AGENT_CREATED: "Agente {0} creado.",
+    AGENT_CREATED_TOKEN_NOTE: "Su token ya va en los comandos del paso 2. Es la única vez que se ve: si cierras esta página sin instalarlo, tendrás que borrar el agente y crear otro.",
     // lo que hace el instalador asistido, para que se sepa antes de lanzarlo
     INSTALLER_DOES: Object.freeze([
         "pide lo que falte (dirección del panel, token)",

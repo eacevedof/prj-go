@@ -1,6 +1,9 @@
 package updateproject
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 // UpdateProjectDto PUT /api/v1/projects/:project_uuid {project_name, project_description}
 type UpdateProjectDto struct {
@@ -13,9 +16,9 @@ type UpdateProjectDto struct {
 func UpdateProjectDtoFromPrimitives(primitives map[string]any) *UpdateProjectDto {
     return &UpdateProjectDto{
         AbstractInputDto:   application.NewAbstractInputDto(primitives),
-        projectUuid:        application.GetTrimmedString(primitives, "projectUuid"),
-        projectName:        application.GetTrimmedString(primitives, "projectName"),
-        projectDescription: application.GetTrimmedString(primitives, "projectDescription"),
+        projectUuid:        sharedservices.GetTrimmedString(primitives, "projectUuid"),
+        projectName:        sharedservices.GetTrimmedString(primitives, "projectName"),
+        projectDescription: sharedservices.GetTrimmedString(primitives, "projectDescription"),
     }
 }
 

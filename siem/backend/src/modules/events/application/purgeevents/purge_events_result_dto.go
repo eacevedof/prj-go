@@ -1,6 +1,6 @@
 package purgeevents
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // PurgeEventsPrimitives lo que imprime ./console events-purge (claves en este orden).
 type PurgeEventsPrimitives struct {
@@ -19,10 +19,10 @@ type PurgeEventsResultDto struct {
 
 func PurgeEventsResultDtoFromPrimitives(primitives map[string]any) *PurgeEventsResultDto {
     return &PurgeEventsResultDto{
-        retentionDays:  application.GetInt(primitives, "retentionDays"),
-        deletedBefore:  application.GetTrimmedString(primitives, "deletedBefore"),
-        deletedEvents:  application.GetInt(primitives, "deletedEvents"),
-        deletedBatches: application.GetInt(primitives, "deletedBatches"),
+        retentionDays:  sharedservices.GetInt(primitives, "retentionDays"),
+        deletedBefore:  sharedservices.GetTrimmedString(primitives, "deletedBefore"),
+        deletedEvents:  sharedservices.GetInt(primitives, "deletedEvents"),
+        deletedBatches: sharedservices.GetInt(primitives, "deletedBatches"),
     }
 }
 

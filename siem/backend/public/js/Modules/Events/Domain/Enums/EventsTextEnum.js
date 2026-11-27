@@ -18,5 +18,14 @@ export const EventsTextEnum = Object.freeze({
     PAGER_NEXT: "siguientes →",
     PAGER_PAGE: "página {0}",
     PAGER_LOADING: "cargando…",
-    HISTOGRAM_HINT:"Pasa por una barra para ver su tramo; haz clic para acotar el rango a ese tramo.",
+    // + / − de las facetas y del desplegable de un evento
+    FILTER_INCLUDE_TITLE: "Añadir como filtro: solo este valor",
+    FILTER_EXCLUDE_TITLE: "Añadir como filtro: todo menos este valor",
+    // columnas del listado elegidas desde el desplegable de un evento (como en Discover)
+    COLUMN_ADD_TITLE: "Añadir como columna del listado",
+    COLUMN_REMOVE_TITLE: "Quitar la columna del listado",
+    COLUMN_MOVE_LEFT_TITLE: "Mover la columna a la izquierda",
+    COLUMN_MOVE_RIGHT_TITLE: "Mover la columna a la derecha",
+    COLUMNS_RESET: "Volver a las columnas de siempre",
+    HISTOGRAM_HINT: "Pasa por una barra para ver su tramo; haz clic para acotar el rango a ese tramo.",
 });

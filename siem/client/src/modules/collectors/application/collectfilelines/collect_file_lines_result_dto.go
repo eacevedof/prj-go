@@ -1,6 +1,6 @@
 package collectfilelines
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // CollectFileLinesPrimitives lo que imprime files-collect (claves en este orden).
 type CollectFileLinesPrimitives struct {
@@ -23,9 +23,9 @@ func CollectFileLinesResultDtoFromPrimitives(primitives map[string]any) *Collect
     missingFolders, _ := primitives["missingFolders"].([]string)
     unreadableFiles, _ := primitives["unreadableFiles"].([]string)
     return &CollectFileLinesResultDto{
-        filesRead:       application.GetInt(primitives, "filesRead"),
-        linesCollected:  application.GetInt(primitives, "linesCollected"),
-        spooledBatches:  application.GetInt(primitives, "spooledBatches"),
+        filesRead:       sharedservices.GetInt(primitives, "filesRead"),
+        linesCollected:  sharedservices.GetInt(primitives, "linesCollected"),
+        spooledBatches:  sharedservices.GetInt(primitives, "spooledBatches"),
         missingFolders:  append([]string{}, missingFolders...),
         unreadableFiles: append([]string{}, unreadableFiles...),
     }

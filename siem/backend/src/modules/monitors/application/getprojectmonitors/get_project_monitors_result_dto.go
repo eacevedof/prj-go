@@ -2,20 +2,8 @@ package getprojectmonitors
 
 import "siem-backend/src/modules/monitors/domain/entities"
 
-// MonitorStatePrimitives el ultimo valor de un monitor en un agente.
-type MonitorStatePrimitives struct {
-    AgentUuid    string `json:"agent_uuid"`
-    AgentName    string `json:"agent_name"`
-    LastEventAt  string `json:"last_event_at"`
-    LastSeverity string `json:"last_severity"`
-    LastMessage  string `json:"last_message"`
-}
-
-// MonitorWithStatesPrimitives un monitor + su ultimo valor por agente ([] si aun no ha mandado nada).
-type MonitorWithStatesPrimitives struct {
-    entities.MonitorPrimitives
-    States []MonitorStatePrimitives `json:"states"`
-}
+// MonitorWithStatesPrimitives vive en el dominio (lo comparte el listado global): alias.
+type MonitorWithStatesPrimitives = entities.MonitorWithStatesPrimitives
 
 // GetProjectMonitorsPrimitives lo que devuelve la API.
 type GetProjectMonitorsPrimitives struct {

@@ -108,9 +108,6 @@ var ConnectionEventMessageEnum = struct {
 // NET_CONNECTION_EVENT_TYPE el evento de este modulo (EventTypeEnum.NET_CONNECTION del backend: mismo valor).
 const NET_CONNECTION_EVENT_TYPE = "net_connection"
 
-// EVENT_DATE_TIME_FORMAT occurred_at del evento: UTC "YYYY-MM-DD HH:MM:SS" (el formato que espera el backend).
-const EVENT_DATE_TIME_FORMAT = "2006-01-02 15:04:05"
-
 // ConnectionActionEnum que ha pasado entre dos pasadas: una conexion o un puerto en escucha que aparece o desaparece
 // (NetConnectionAttributeValueEnum del backend: mismos valores; la gravedad la decide el).
 var ConnectionActionEnum = struct {

@@ -5,6 +5,9 @@ export const DashboardKeyEnum = Object.freeze({
     SERVER: "server",
     PROJECTS: "projects",
     NOW: "now",
+    // dentro de server
+    APP_VERSION: "app_version",
+    APP_ENV: "app_env",
 
     PROJECT: "project",
     AGENTS: "agents",

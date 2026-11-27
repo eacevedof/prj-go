@@ -4,21 +4,23 @@ import (
     "slices"
     "time"
 
-    agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
-    agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
-    "siem-client/src/modules/collectors/domain/enums"
-    "siem-client/src/modules/collectors/domain/services"
-    "siem-client/src/modules/collectors/infrastructure/repositories"
-    "siem-client/src/modules/shared/application"
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/components/uuid"
     "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
+
+    agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
+    agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
+
+    "siem-client/src/modules/collectors/domain/enums"
+    "siem-client/src/modules/collectors/domain/services"
+    "siem-client/src/modules/collectors/infrastructure/repositories"
 )
 
 const (
     // por fichero y pasada: un log enorme (o start_at=beginning) se va leyendo en varias pasadas sin cargarlo entero
     MAX_BYTES_PER_FILE_PER_ROUND = 1 << 20
-    dateTimeFormat               = "2006-01-02 15:04:05"
 )
 
 // CollectFileLinesService una pasada por las carpetas vigiladas: las lineas nuevas de cada fichero pasan al spool
@@ -74,7 +76,7 @@ func (s *CollectFileLinesService) Invoke(collectFileLinesDto *CollectFileLinesDt
         return nil, err
     }
 
-    occurredAt := time.Now().UTC().Format(dateTimeFormat)
+    occurredAt := time.Now().UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME)
     for _, watcherEntity := range agentConfigEntity.GetWatcherEntities() {
         if err := s.collectWatcher(watcherEntity, occurredAt); err != nil {
             return nil, err
@@ -83,7 +85,7 @@ func (s *CollectFileLinesService) Invoke(collectFileLinesDto *CollectFileLinesDt
 
     spooledBatches := 0
     for _, batchEvents := range s.eventsBatcher.GetBatches(s.events, agentConfigEntity.GetMaxEventsPerBatch()) {
-        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix("b-"), batchEvents); err != nil {
+        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix(sharedenums.SpoolEnum.BATCH_ID_PREFIX), batchEvents); err != nil {
             return nil, err
         }
         spooledBatches++
@@ -110,12 +112,12 @@ func (s *CollectFileLinesService) loadState() error {
     s.offsetsByFilePath = map[string]int64{}
     rawOffsets, _ := fileOffsetsState[enums.CollectorsKeyEnum.OFFSETS].(map[string]any)
     for filePath, rawOffset := range rawOffsets {
-        s.offsetsByFilePath[filePath] = int64(application.ToInt(rawOffset))
+        s.offsetsByFilePath[filePath] = int64(sharedservices.ToInt(rawOffset))
     }
     s.initializedWatchers = []string{}
     rawInitializedWatchers, _ := fileOffsetsState[enums.CollectorsKeyEnum.INITIALIZED_WATCHERS].([]any)
     for _, rawWatcherName := range rawInitializedWatchers {
-        s.initializedWatchers = append(s.initializedWatchers, application.ToString(rawWatcherName))
+        s.initializedWatchers = append(s.initializedWatchers, sharedservices.ToString(rawWatcherName))
     }
 
     s.nextOffsets = map[string]int64{}

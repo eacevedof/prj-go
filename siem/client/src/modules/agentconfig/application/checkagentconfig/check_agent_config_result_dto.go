@@ -1,7 +1,7 @@
 package checkagentconfig
 
 import (
-    "siem-client/src/modules/shared/application"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     "siem-client/src/modules/agentconfig/domain/entities"
 )
@@ -9,7 +9,8 @@ import (
 // CheckAgentConfigPrimitives lo que imprime config-check (el token nunca: solo si esta puesto). config = la local
 // (siem-client.json con defaults) mas los watchers que salen de monitores folder / log_pattern del panel;
 // metric_monitors = los monitores cpu, memory, disk, gpu y network; connections_monitor = el monitor connections (null
-// si no hay); remote_config_warnings = monitores ignorados.
+// si no hay); infra_versions_monitor = el monitor infra_versions (null si no hay); remote_config_warnings =
+// monitores ignorados.
 type CheckAgentConfigPrimitives struct {
     ConfigPath            string                         `json:"config_path"`
     EndpointUrl           string                         `json:"endpoint_url"`
@@ -18,6 +19,7 @@ type CheckAgentConfigPrimitives struct {
     Config                entities.AgentConfigPrimitives `json:"config"`
     MetricMonitors        []map[string]any               `json:"metric_monitors"`
     ConnectionsMonitor    map[string]any                 `json:"connections_monitor"`
+    InfraVersionsMonitor  map[string]any                 `json:"infra_versions_monitor"`
     RemoteConfigWarnings  []string                       `json:"remote_config_warnings"`
 }
 
@@ -29,6 +31,7 @@ type CheckAgentConfigResultDto struct {
     agentConfig           entities.AgentConfigPrimitives
     metricMonitors        []map[string]any
     connectionsMonitor    map[string]any
+    infraVersionsMonitor  map[string]any
     remoteConfigWarnings  []string
 }
 
@@ -39,20 +42,27 @@ func CheckAgentConfigResultDtoFromPrimitives(primitives map[string]any) *CheckAg
         metricMonitors = []map[string]any{}
     }
     connectionsMonitor, _ := primitives["connectionsMonitor"].(map[string]any)
+    infraVersionsMonitor, _ := primitives["infraVersionsMonitor"].(map[string]any)
     remoteConfigWarnings, _ := primitives["remoteConfigWarnings"].([]string)
     if remoteConfigWarnings == nil {
         remoteConfigWarnings = []string{}
     }
     return &CheckAgentConfigResultDto{
-        configPath:            application.GetTrimmedString(primitives, "configPath"),
-        endpointUrl:           application.GetTrimmedString(primitives, "endpointUrl"),
-        hasApiToken:           application.GetInt(primitives, "hasApiToken") == 1,
-        isRemoteConfigEnabled: application.GetInt(primitives, "isRemoteConfigEnabled") == 1,
+        configPath:            sharedservices.GetTrimmedString(primitives, "configPath"),
+        endpointUrl:           sharedservices.GetTrimmedString(primitives, "endpointUrl"),
+        hasApiToken:           sharedservices.GetInt(primitives, "hasApiToken") == 1,
+        isRemoteConfigEnabled: sharedservices.GetInt(primitives, "isRemoteConfigEnabled") == 1,
         agentConfig:           agentConfig,
         metricMonitors:        metricMonitors,
         connectionsMonitor:    connectionsMonitor,
+        infraVersionsMonitor:  infraVersionsMonitor,
         remoteConfigWarnings:  remoteConfigWarnings,
     }
+}
+
+// IsInfraVersionsEnabled hay un monitor infra_versions en la config remota.
+func (d *CheckAgentConfigResultDto) IsInfraVersionsEnabled() bool {
+    return d.infraVersionsMonitor != nil
 }
 
 // IsConnectionsEnabled hay un monitor connections en la config remota.
@@ -105,6 +115,7 @@ func (d *CheckAgentConfigResultDto) ToArray() CheckAgentConfigPrimitives {
         Config:                d.agentConfig,
         MetricMonitors:        d.metricMonitors,
         ConnectionsMonitor:    d.connectionsMonitor,
+        InfraVersionsMonitor:  d.infraVersionsMonitor,
         RemoteConfigWarnings:  d.remoteConfigWarnings,
     }
 }

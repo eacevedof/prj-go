@@ -1,6 +1,9 @@
 package geteventsfacets
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 // GetEventsFacetsDto GET /api/v1/events/facets: los mismos filtros que la lista, sin paginacion.
 type GetEventsFacetsDto struct {
@@ -17,7 +20,7 @@ func GetEventsFacetsDtoFromPrimitives(primitives map[string]any) *GetEventsFacet
     }
     return &GetEventsFacetsDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
-        isDashboardAuthenticated: application.GetInt(primitives, "isDashboardAuthenticated") == 1,
+        isDashboardAuthenticated: sharedservices.GetInt(primitives, "isDashboardAuthenticated") == 1,
         filters:                  filters,
     }
 }

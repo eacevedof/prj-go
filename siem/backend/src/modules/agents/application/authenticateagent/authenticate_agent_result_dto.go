@@ -1,6 +1,6 @@
 package authenticateagent
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 type AuthenticateAgentResultDto struct {
     authAgentId   int
@@ -10,9 +10,9 @@ type AuthenticateAgentResultDto struct {
 
 func AuthenticateAgentResultDtoFromPrimitives(primitives map[string]any) *AuthenticateAgentResultDto {
     return &AuthenticateAgentResultDto{
-        authAgentId:   application.GetInt(primitives, "authAgentId"),
-        authAgentUuid: application.GetTrimmedString(primitives, "authAgentUuid"),
-        authProjectId: application.GetInt(primitives, "authProjectId"),
+        authAgentId:   sharedservices.GetInt(primitives, "authAgentId"),
+        authAgentUuid: sharedservices.GetTrimmedString(primitives, "authAgentUuid"),
+        authProjectId: sharedservices.GetInt(primitives, "authProjectId"),
     }
 }
 

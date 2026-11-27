@@ -1,6 +1,6 @@
 package collectcontainerstats
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // CollectContainerStatsPrimitives lo que imprime docker-collect de esta parte.
 type CollectContainerStatsPrimitives struct {
@@ -25,10 +25,10 @@ func CollectContainerStatsResultDtoFromPrimitives(primitives map[string]any) *Co
         results = []map[string]any{}
     }
     return &CollectContainerStatsResultDto{
-        isDisabled:        application.GetInt(primitives, "isDisabled") == 1,
-        isNotDue:          application.GetInt(primitives, "isNotDue") == 1,
-        sampledContainers: application.GetInt(primitives, "sampledContainers"),
-        spooledBatches:    application.GetInt(primitives, "spooledBatches"),
+        isDisabled:        sharedservices.GetInt(primitives, "isDisabled") == 1,
+        isNotDue:          sharedservices.GetInt(primitives, "isNotDue") == 1,
+        sampledContainers: sharedservices.GetInt(primitives, "sampledContainers"),
+        spooledBatches:    sharedservices.GetInt(primitives, "spooledBatches"),
         results:           results,
     }
 }

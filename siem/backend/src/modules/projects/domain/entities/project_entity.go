@@ -1,12 +1,12 @@
 package entities
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/projects/domain/enums"
 )
 
-const PROJECT_UUID_PREFIX = "project-"
+const PROJECT_UUID_PREFIX = "prj-"
 
 // ProjectPrimitives representacion publica: el id interno no sale, el identificador es project_uuid.
 type ProjectPrimitives struct {
@@ -29,12 +29,12 @@ type ProjectEntity struct {
 // ProjectEntityFromPrimitives desde una fila de la tabla projects (columnas en snake_case).
 func ProjectEntityFromPrimitives(primitives map[string]any) *ProjectEntity {
     return &ProjectEntity{
-        id:                 application.GetInt(primitives, enums.ProjectsKeyEnum.ID),
-        projectUuid:        application.GetTrimmedString(primitives, enums.ProjectsKeyEnum.PROJECT_UUID),
-        projectName:        application.GetTrimmedString(primitives, enums.ProjectsKeyEnum.PROJECT_NAME),
-        projectDescription: application.GetTrimmedString(primitives, enums.ProjectsKeyEnum.PROJECT_DESCRIPTION),
-        createdAt:          application.GetTrimmedString(primitives, enums.ProjectsKeyEnum.CREATED_AT),
-        updatedAt:          application.GetTrimmedString(primitives, enums.ProjectsKeyEnum.UPDATED_AT),
+        id:                 sharedservices.GetInt(primitives, enums.ProjectsKeyEnum.ID),
+        projectUuid:        sharedservices.GetTrimmedString(primitives, enums.ProjectsKeyEnum.PROJECT_UUID),
+        projectName:        sharedservices.GetTrimmedString(primitives, enums.ProjectsKeyEnum.PROJECT_NAME),
+        projectDescription: sharedservices.GetTrimmedString(primitives, enums.ProjectsKeyEnum.PROJECT_DESCRIPTION),
+        createdAt:          sharedservices.GetTrimmedString(primitives, enums.ProjectsKeyEnum.CREATED_AT),
+        updatedAt:          sharedservices.GetTrimmedString(primitives, enums.ProjectsKeyEnum.UPDATED_AT),
     }
 }
 

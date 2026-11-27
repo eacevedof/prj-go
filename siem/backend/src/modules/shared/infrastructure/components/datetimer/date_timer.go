@@ -67,3 +67,18 @@ func (d *DateTimer) GetSecondsBetween(fromDt string, toDt string) int {
     }
     return int(toTime.Sub(fromTime).Seconds())
 }
+
+// GetNowOnlyDateIntoTargetTz la fecha actual en UTC ("Y-m-d"): el "hoy" con el que se compara una fecha de fin de
+// soporte.
+func (d *DateTimer) GetNowOnlyDateIntoTargetTz() string {
+    return time.Now().UTC().Format(FORMAT_ONLY_DATE)
+}
+
+// GetDtPlusSeconds dt ("Y-m-d H:i:s") + N segundos, en el mismo formato. Error si dt no tiene ese formato.
+func (d *DateTimer) GetDtPlusSeconds(dt string, seconds int) (string, error) {
+    sourceTime, err := time.Parse(FORMAT_FULL_DT, dt)
+    if err != nil {
+        return "", err
+    }
+    return sourceTime.Add(time.Duration(seconds) * time.Second).Format(FORMAT_FULL_DT), nil
+}

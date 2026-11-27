@@ -7,421 +7,885 @@
     <title>GoSiem</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="preload" href="/fonts/work-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/siem.css">
+    <!-- tema forzado (LayoutView): antes de pintar, para que no parpadee el del sistema -->
+    <script>try { const theme = localStorage.getItem("siem-theme"); if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme; } catch (error) {}</script>
     <script type="module" src="/js/main.js"></script>
 </head>
 <body>
-<div class="app">
 
-    <!-- cabecera: marca a la izquierda, menu en pastilla al centro, sesion a la derecha (estilo Ventriloc) -->
-    <header class="topbar">
-        <!-- marca GoSiem: el logo es el favicon (public/favicon.svg) en linea -->
-        <a class="brand" href="#/events" aria-label="GoSiem: eventos">
+<!-- iconos: trazo de 1.75 sobre 24 px, se pintan con <svg class="icon"><use href="#i-..."/></svg> (tambien desde el JS) -->
+<svg width="0" height="0" class="hidden" aria-hidden="true">
+    <symbol id="i-events" viewBox="0 0 24 24"><polyline points="3 12 7 12 10 4 14 20 17 12 21 12"/></symbol>
+    <symbol id="i-projects" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-downloads" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></symbol>
+    <symbol id="i-docs" viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M8 8h7"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="m10 16-4-4 4-4"/><path d="M6 12h10"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-agents" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="i-monitors" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-worker" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L3.5 9"/><path d="M3.5 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20.5 15"/><path d="M20.5 20v-5h-5"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.2 6.2a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="M12 8v4.5"/><path d="M12 15.5h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-os-linux" viewBox="0 0 24 24"><path d="M12 2.5c-2.6 0-4 2.2-4 5 0 1.3-.4 2.4-1.3 3.6C5.4 12.8 4.5 14.8 4.5 17c0 2.6 3.2 4.5 7.5 4.5s7.5-1.9 7.5-4.5c0-2.2-.9-4.2-2.2-5.9-.9-1.2-1.3-2.3-1.3-3.6 0-2.8-1.4-5-4-5z"/><path d="M9.3 12.5c-.8 1.2-1.3 2.6-1.3 4 0 1.9 1.8 3 4 3s4-1.1 4-3c0-1.4-.5-2.8-1.3-4"/><circle cx="10.4" cy="7" r=".7" fill="currentColor"/><circle cx="13.6" cy="7" r=".7" fill="currentColor"/><path d="M10.8 9.1 12 10.3l1.2-1.2z" fill="currentColor"/></symbol>
+    <symbol id="i-os-macos" viewBox="0 0 24 24"><path d="M12 7.6c-1.2-1-2.6-1.4-4-1.2-2.4.3-4 2.5-4 5.5 0 4.4 3 9.1 5.3 9.1 1 0 1.6-.6 2.7-.6s1.7.6 2.7.6c2.3 0 5.3-4.7 5.3-9.1 0-3-1.6-5.2-4-5.5-1.4-.2-2.8.2-4 1.2z"/><path d="M12 7.6c0-2.3 1.3-4.1 3.6-4.6 0 2.3-1.4 4.1-3.6 4.6z"/></symbol>
+    <symbol id="i-os-windows" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></symbol>
+</svg>
+
+<!-- maqueta tipo Oscar: carril de iconos + menu lateral + barra superior + contenido. Sin sesion (NavigationView quita
+     is-signed-in) solo se ve la entrada; estrecho, carril y menu son un cajon (LayoutView, is-menu-open) -->
+<div id="div-app" class="app">
+
+    <!-- carril: una pantalla por icono (los mismos data-screen que el menu), tema y salir -->
+    <aside class="rail" aria-label="Accesos">
+        <a class="rail-brand" href="#/events" aria-label="GoSiem: eventos">
             <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#202020"/><path d="M4.5 18.5h5l2.5-6 4 11 3.5-13.5 2.5 8.5h2" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="18.5" r="2.6" fill="#ff682c"/></svg>
-            <span class="brand-name">GoSiem</span>
         </a>
-        <!-- menu: solo con sesion (NavigationView.show). Eventos primero: es lo del dia a dia (y la pantalla de entrada) -->
-        <nav id="nav-screens" class="nav hidden" aria-label="Pantallas">
-            <a href="#/events" data-screen="events"><span class="nav-number">1</span>Eventos</a>
-            <a href="#/projects" data-screen="dashboard"><span class="nav-number">2</span>Proyectos</a>
-            <a href="#/downloads" data-screen="downloads"><span class="nav-number">3</span>Descargas</a>
+        <nav class="rail-nav" aria-label="Pantallas (iconos)">
+            <a class="rail-link" href="#/events" data-screen="events" title="Eventos"><svg class="icon"><use href="#i-events"/></svg><span class="sr-only">Eventos</span></a>
+            <a class="rail-link" href="#/projects" data-screen="dashboard" title="Proyectos"><svg class="icon"><use href="#i-projects"/></svg><span class="sr-only">Proyectos</span></a>
+            <a class="rail-link" href="#/downloads" data-screen="downloads" title="Descargas"><svg class="icon"><use href="#i-downloads"/></svg><span class="sr-only">Descargas</span></a>
+            <a class="rail-link" href="#/docs" data-screen="docs" title="Documentación"><svg class="icon"><use href="#i-docs"/></svg><span class="sr-only">Documentación</span></a>
         </nav>
-        <div class="topbar-session">
-            <span id="span-refresh-info" class="refresh-info"></span>
+        <div class="rail-foot">
+            <button id="button-theme" type="button" class="rail-button" title="Tema"><svg class="icon"><use href="#i-theme"/></svg><span class="sr-only">Cambiar tema</span></button>
             <span id="div-session" class="hidden">
-                <button id="button-log-out" type="button" class="button button-dark">Salir</button>
+                <button id="button-log-out" type="button" class="rail-button" title="Salir"><svg class="icon"><use href="#i-logout"/></svg><span class="sr-only">Salir</span></button>
             </span>
         </div>
-    </header>
+    </aside>
+
+    <!-- menu lateral: secciones con rotulo; el submenu de Proyectos (MenuView) actua sobre el proyecto del desplegable
+         con acciones ?do= que se ejecutan una vez tras pintar (RunMenuActionController) -->
+    <aside id="aside-sidenav" class="sidenav" aria-label="Menú">
+        <div class="sidenav-head">
+            <a class="brand" href="#/events">
+                <span class="brand-name">GoSiem</span>
+                <span class="brand-sub">Consola de seguridad</span>
+            </a>
+            <button id="button-sidenav-collapse" type="button" class="icon-button" title="Plegar el menú"><svg class="icon icon-sm"><use href="#i-collapse"/></svg><span class="sr-only">Plegar el menú</span></button>
+        </div>
+        <nav id="nav-screens" class="sidenav-nav hidden" aria-label="Pantallas">
+            <p class="nav-section">Vigilancia</p>
+            <a class="nav-link" href="#/events" data-screen="events"><svg class="icon"><use href="#i-events"/></svg>Eventos</a>
+
+            <!-- un solo nivel: el selector (debajo de Crear proyecto) decide a que proyecto van las altas de agente y monitor;
+                 Agentes y Monitores listan los de todos los proyectos -->
+            <p class="nav-section">Gestión</p>
+            <div id="div-nav-projects" class="nav-group">
+                <a class="nav-link" href="#/projects" data-screen="dashboard" data-menu-action="projects"><svg class="icon"><use href="#i-projects"/></svg>Proyectos</a>
+                <a class="nav-link is-create" href="#/projects?do=create-project" data-menu-action="create-project">Crear proyecto</a>
+                <!-- selector de proyecto con buscador (MenuView): lista A->Z, nunca autoseleccionado -->
+                <div class="nav-project">
+                    <details id="details-nav-project" class="picker" aria-label="Proyecto de Agentes y Monitores">
+                        <summary id="summary-nav-project" class="picker-summary"></summary>
+                        <div class="picker-pop">
+                            <label for="input-nav-project-search" class="sr-only">Buscar proyecto</label>
+                            <input id="input-nav-project-search" type="search" autocomplete="off">
+                            <ul id="ul-nav-projects" class="picker-list"></ul>
+                        </div>
+                    </details>
+                </div>
+                <a class="nav-link" href="#/agents" data-screen="agents"><svg class="icon"><use href="#i-agents"/></svg>Agentes (binary)</a>
+                <a class="nav-link is-create" href="#/projects?do=pick-project" data-menu-action="create-agent">Crear agente</a>
+                <a class="nav-link" href="#/monitors" data-screen="monitors"><svg class="icon"><use href="#i-monitors"/></svg>Monitores</a>
+                <a class="nav-link is-create" href="#/projects?do=pick-project" data-menu-action="create-monitor">Crear monitor</a>
+                <a class="nav-link" href="#/cves" data-screen="cve-list"><svg class="icon"><use href="#i-shield"/></svg>Vulnerabilidades (CVE)</a>
+            </div>
+
+            <p class="nav-section">Instalación</p>
+            <a class="nav-link" href="#/downloads" data-screen="downloads"><svg class="icon"><use href="#i-downloads"/></svg>Descargas</a>
+            <a class="nav-link" href="#/docs" data-screen="docs"><svg class="icon"><use href="#i-docs"/></svg>Documentación</a>
+        </nav>
+        <!-- version del backend al pie (MenuView, del dashboard) -->
+        <div class="sidenav-foot">
+            <strong id="strong-app-version">GoSiem</strong>
+            <span id="span-app-env"></span>
+        </div>
+    </aside>
 
     <main class="content">
-
-        <!-- visible hasta que cargan los modulos (main.js lo oculta): la primera vez, sin cache, son ~130 ficheros -->
-        <p id="p-app-loading" class="app-loading">Cargando el panel…</p>
-
-        <!-- migas de pan de la pantalla visible: solo con sesion (NavigationView.renderBreadcrumbs) -->
-        <nav id="nav-breadcrumbs" class="breadcrumbs hidden"></nav>
-
-        <!-- entrada: token del dashboard (AuthView) -->
-        <section id="section-auth" class="auth hidden">
-            <p class="auth-brand">
-                <svg class="auth-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#202020"/><path d="M4.5 18.5h5l2.5-6 4 11 3.5-13.5 2.5 8.5h2" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="18.5" r="2.6" fill="#ff682c"/></svg>
-                <span>GoSiem</span>
-            </p>
-            <h1>1 - acceso</h1>
-            <p class="muted">Token del dashboard: <code>APP_DASHBOARD_TOKEN</code> del <code>.env</code> del backend.</p>
-            <p id="p-auth-message" class="notice hidden"></p>
-            <form id="form-log-in" class="form-row">
-                <label for="input-dashboard-token" class="sr-only">Token</label>
-                <input id="input-dashboard-token" type="password" autocomplete="off" placeholder="token">
-                <button type="submit" class="button button-primary">Entrar</button>
-            </form>
-            <p id="p-auth-errors" class="error hidden"></p>
-        </section>
-
-        <!-- portada: servidor (DashboardView) + tabla de proyectos con filtros (ProjectsTableView) y su formulario
-             plegable de alta / edicion (ProjectFormView). Sin cabecera editorial: arranca en "1 - servidor", como el
-             detalle de un proyecto -->
-        <section id="section-dashboard" data-screen="dashboard" class="screen hidden">
-            <p id="p-dashboard-errors" class="error hidden"></p>
-            <h1>1 - servidor</h1>
-            <div id="div-dashboard-server"></div>
-
-            <h1>2 - proyectos <span id="span-projects-count" class="muted"></span></h1>
-            <p id="p-projects-message" class="notice hidden"></p>
-            <!-- tras borrar un proyecto (ProjectDeletedView): donde desinstalar sus clientes; se queda hasta "Entendido" -->
-            <div id="div-project-deleted" class="notice notice-block hidden" role="status"></div>
-            <p id="p-projects-errors" class="error hidden"></p>
-
-            <!-- plegado al entrar (patron task-js): el mismo para editar, con el uuid oculto; Ctrl+Enter guarda -->
-            <details id="details-project-form" class="panel form-panel">
-                <summary id="summary-project-form">Nuevo proyecto</summary>
-                <form id="form-project" class="form-grid">
-                    <input id="hidden-project-uuid" type="hidden" value="">
-                    <div class="field field-full">
-                        <label for="input-project-name">Nombre <span class="muted">(letras, dígitos, espacios y . _ -)</span></label>
-                        <input id="input-project-name" type="text" maxlength="100" autocomplete="off" placeholder="Mi app" required>
-                    </div>
-                    <div class="field field-full">
-                        <label for="textarea-project-description">Descripción <span class="muted">(opcional)</span></label>
-                        <textarea id="textarea-project-description" maxlength="500" rows="3" placeholder="producción"></textarea>
-                    </div>
-                    <div class="field field-actions field-full">
-                        <button id="button-project-submit" type="submit" class="button button-primary">Crear proyecto</button>
-                        <button id="button-project-cancel" type="button" class="button hidden">Cancelar edición</button>
-                        <span class="muted hint">Ctrl+Enter guarda</span>
-                    </div>
-                    <p id="p-project-form-errors" class="error field-full hidden"></p>
-                </form>
+        <!-- barra superior: menu (estrecho), Crear, refresco -->
+        <header class="topbar">
+            <button id="button-menu-open" type="button" class="icon-button topbar-menu" aria-label="Abrir el menú" title="Mostrar el menú"><svg class="icon icon-sm"><use href="#i-menu"/></svg></button>
+            <details id="details-create-menu" class="create-menu">
+                <summary class="button button-soft"><svg class="icon icon-sm"><use href="#i-plus"/></svg><span class="button-label">Crear</span><svg class="icon icon-sm"><use href="#i-chevron-down"/></svg></summary>
+                <div class="create-menu-list">
+                    <a href="#/projects?do=create-project" data-menu-action="create-project"><svg class="icon icon-sm"><use href="#i-projects"/></svg>Proyecto</a>
+                    <a href="#/projects?do=pick-project" data-menu-action="create-agent"><svg class="icon icon-sm"><use href="#i-agents"/></svg>Agente</a>
+                    <a href="#/projects?do=pick-project" data-menu-action="create-monitor"><svg class="icon icon-sm"><use href="#i-monitors"/></svg>Monitor</a>
+                </div>
             </details>
-
-            <form id="form-projects-filters" class="toolbar">
-                <label for="input-filter-project-text" class="sr-only">Buscar</label>
-                <input id="input-filter-project-text" type="search" class="toolbar-search" autocomplete="off" placeholder="Id, uuid, nombre o descripción">
-                <label for="select-filter-project-health" class="sr-only">Salud</label>
-                <select id="select-filter-project-health"></select>
-                <button id="button-clear-projects-filters" type="button" class="button">Limpiar filtros</button>
-            </form>
-
-            <p id="p-projects-empty" class="empty hidden"></p>
-            <div id="div-projects-table" class="table-wrap hidden">
-                <table class="table table-crud">
-                    <thead>
-                        <tr>
-                            <th class="num">ID</th>
-                            <th>UUID</th>
-                            <th>Proyecto</th>
-                            <th class="num">Warnings 24 h</th>
-                            <th class="num">Errores 24 h</th>
-                            <th class="num">Críticos 24 h</th>
-                            <th class="row-actions">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody-projects"></tbody>
-                </table>
+            <span class="topbar-spacer"></span>
+            <div class="topbar-session">
+                <span id="span-refresh-info" class="refresh-info"></span>
             </div>
-        </section>
+        </header>
 
-        <!-- detalle de un proyecto: cabecera (ProjectDetailView), tabla de agentes con filtros (AgentsTableView) y su
-             formulario plegable de alta / edicion (AgentFormView) y monitores (MonitorsView). "Borrar proyecto" abre el
-             modal #dialog-project-delete (ProjectDeleteDialogView) -->
-        <section id="section-project" data-screen="projects" class="screen hidden">
-            <p id="p-project-errors" class="error hidden"></p>
-            <div id="div-project-body">
-                <div id="div-project-header"></div>
-                <p class="project-head-actions">
-                    <a id="a-project-events" class="link-action" href="#/events">ver sus eventos</a>
-                    <button id="button-project-delete-open" type="button" class="button button-small button-danger-fill">Borrar proyecto</button>
+        <div class="page">
+            <!-- visible hasta que cargan los modulos (main.js lo oculta): la primera vez, sin cache, son ~140 ficheros -->
+            <p id="p-app-loading" class="app-loading">Cargando el panel…</p>
+
+            <!-- cabecera de la pantalla: titulo (la ultima miga) y migas (NavigationView.renderBreadcrumbs) -->
+            <div class="page-head">
+                <h1 id="h1-page-title"></h1>
+                <nav id="nav-breadcrumbs" class="breadcrumbs hidden"></nav>
+            </div>
+
+            <!-- entrada: token del dashboard (AuthView) -->
+            <section id="section-auth" class="auth hidden">
+                <p class="auth-brand">
+                    <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#202020"/><path d="M4.5 18.5h5l2.5-6 4 11 3.5-13.5 2.5 8.5h2" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25.5" cy="18.5" r="2.6" fill="#ff682c"/></svg>
+                    <span class="brand"><span class="brand-name">GoSiem</span><span class="brand-sub">Consola de seguridad</span></span>
                 </p>
-
-                <h1>2 - agentes <span id="span-agents-count" class="muted"></span></h1>
-                <p id="p-agents-message" class="notice hidden"></p>
-                <p id="p-agents-errors" class="error hidden"></p>
-
-                <!-- plegado al entrar (patron task-js): el mismo para editar, con el uuid oculto; Ctrl+Enter guarda -->
-                <details id="details-agent-form" class="panel form-panel">
-                    <summary id="summary-agent-form">Nuevo agente</summary>
-                    <form id="form-agent" class="form-grid">
-                        <input id="hidden-agent-uuid" type="hidden" value="">
-                        <div class="field">
-                            <label for="input-agent-name">Nombre <span class="muted">(3 a 100: letras, dígitos, . _ -)</span></label>
-                            <input id="input-agent-name" type="text" maxlength="100" autocomplete="off" placeholder="web-01" required>
-                        </div>
-                        <div class="field">
-                            <label for="input-agent-heartbeat">Latido cada (s) <span class="muted">(10 a 86400)</span></label>
-                            <input id="input-agent-heartbeat" type="number" min="10" max="86400" step="1" value="30">
-                        </div>
-                        <div id="div-agent-field-enabled" class="field field-check hidden">
-                            <label><input id="checkbox-agent-enabled" type="checkbox" checked> Activo
-                                <span class="muted">(desactivado, su token no vale)</span></label>
-                        </div>
-                        <div class="field field-actions field-full">
-                            <button id="button-agent-submit" type="submit" class="button button-primary">Crear agente</button>
-                            <button id="button-agent-cancel" type="button" class="button hidden">Cancelar edición</button>
-                            <span class="muted hint">Ctrl+Enter guarda</span>
-                        </div>
-                        <p id="p-agent-form-errors" class="error field-full hidden"></p>
-                    </form>
-                </details>
-                <div id="div-agent-token" class="panel panel-once hidden">
-                    <div id="div-agent-token-content"></div>
-                    <button id="button-agent-token-hide" type="button" class="button button-small">Ya lo he copiado: ocultar</button>
-                </div>
-
-                <form id="form-agents-filters" class="toolbar">
-                    <label for="input-filter-agent-text" class="sr-only">Buscar</label>
-                    <input id="input-filter-agent-text" type="search" class="toolbar-search" autocomplete="off" placeholder="Id, uuid, nombre, host, ip o versión">
-                    <label for="select-filter-agent-status" class="sr-only">Estado</label>
-                    <select id="select-filter-agent-status"></select>
-                    <button id="button-clear-agents-filters" type="button" class="button">Limpiar filtros</button>
+                <h1>Acceso</h1>
+                <p class="muted">Token del dashboard: <code>APP_DASHBOARD_TOKEN</code> del <code>.env</code> del backend.</p>
+                <p id="p-auth-message" class="notice hidden"></p>
+                <form id="form-log-in" class="form-row">
+                    <label for="input-dashboard-token" class="sr-only">Token</label>
+                    <input id="input-dashboard-token" type="password" autocomplete="off" placeholder="token">
+                    <button type="submit" class="button button-primary">Entrar</button>
                 </form>
+                <p id="p-auth-errors" class="error hidden"></p>
+            </section>
 
-                <p id="p-agents-empty" class="empty hidden"></p>
-                <div id="div-agents-table" class="table-wrap hidden">
-                    <table class="table table-crud">
-                        <thead>
-                            <tr>
-                                <th class="num">ID</th>
-                                <th>UUID</th>
-                                <th>Agente</th>
-                                <th class="num">Warnings 24 h</th>
-                                <th class="num">Errores 24 h</th>
-                                <th class="num">Críticos 24 h</th>
-                                <th class="row-actions">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tbody-agents"></tbody>
-                    </table>
+            <!-- portada de Proyectos: servidor (DashboardView) + tabla de proyectos con filtros (ProjectsTableView) y su
+                 formulario plegable de alta / edicion (ProjectFormView) -->
+            <section id="section-dashboard" data-screen="dashboard" class="screen hidden">
+                <p id="p-dashboard-errors" class="error hidden"></p>
+                <!-- tarjetas sueltas sobre el fondo, como las de cifras de Oscar -->
+                <div class="section-head">
+                    <h2>1 - servidor</h2>
+                    <p class="card-sub">Cola de ingesta, base de datos, retención, worker y versión.</p>
                 </div>
+                <div id="div-dashboard-server" class="section-stats"></div>
 
-                <h1>3 - monitores <span class="muted">(recursos a vigilar)</span></h1>
-                <p class="muted">Lo que se crea aquí lo descargan solos los agentes en menos de un minuto: no hay que tocar los servidores.
-                    Un monitor de un agente se crea desde su fila («Crear monitor»); aquí, los que vigilan lo mismo en todos.</p>
-                <div class="toolbar">
-                    <button id="button-monitor-create-all" type="button" class="button button-primary">Crear monitor para todos los agentes</button>
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>2 - proyectos <span id="span-projects-count" class="muted"></span></h2>
+                            <p class="card-sub">Cada proyecto agrupa sus agentes, sus monitores y sus eventos.</p>
+                        </div>
+                        <div class="card-actions">
+                            <button id="button-project-new" type="button" class="button button-create"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Crear proyecto</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p id="p-projects-message" class="notice hidden"></p>
+                        <!-- tras borrar un proyecto (ProjectDeletedView): donde desinstalar sus clientes; se queda hasta "Entendido" -->
+                        <div id="div-project-deleted" class="notice notice-block hidden" role="status"></div>
+                        <p id="p-projects-errors" class="error hidden"></p>
+
+                        <form id="form-projects-filters" class="toolbar">
+                            <label for="input-filter-project-text" class="sr-only">Buscar</label>
+                            <input id="input-filter-project-text" type="search" class="toolbar-search" autocomplete="off" placeholder="Id, uuid, nombre o descripción">
+                            <label for="select-filter-project-health" class="sr-only">Salud</label>
+                            <select id="select-filter-project-health"></select>
+                            <button id="button-clear-projects-filters" type="button" class="button">Limpiar filtros</button>
+                        </form>
+
+                        <p id="p-projects-empty" class="empty hidden"></p>
+                        <div id="div-projects-table" class="table-wrap hidden">
+                            <table class="table table-crud">
+                                <thead>
+                                    <tr>
+                                        <th class="num">ID</th>
+                                        <th>UUID</th>
+                                        <th>Proyecto</th>
+                                        <th class="num">Warnings 24 h</th>
+                                        <th class="num">Errores 24 h</th>
+                                        <th class="num">Críticos 24 h</th>
+                                        <th class="row-actions">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-projects"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-                <p id="p-monitors-message" class="notice hidden"></p>
-                <p id="p-monitors-errors" class="error hidden"></p>
-                <div id="div-monitors-table"></div>
+            </section>
 
-                <!-- alta y edicion de un monitor (MonitorsView), modal nativo como en task-js: Esc o Cancelar cierran. El
-                     ambito lo fija desde donde se abre (fila de un agente o "todos") y no se cambia. -->
-                <dialog id="dialog-monitor" class="dialog" aria-labelledby="h2-monitor-form">
-                <h2 id="h2-monitor-form">Nuevo monitor</h2>
-                <form id="form-monitor" class="form-grid">
-                    <input id="hidden-monitor-uuid" type="hidden" value="">
-                    <input id="hidden-monitor-agent-uuid" type="hidden" value="">
-                    <div class="field">
-                        <label for="select-monitor-type">Tipo</label>
-                        <select id="select-monitor-type"></select>
-                    </div>
-                    <div class="field">
-                        <label for="input-monitor-name">Nombre <span class="muted">(letras, dígitos, . _ -)</span></label>
-                        <input id="input-monitor-name" type="text" maxlength="100" autocomplete="off" placeholder="disco-raiz">
-                    </div>
-                    <div class="field">
-                        <span class="label">Ámbito</span>
-                        <strong id="strong-monitor-scope" class="field-value"></strong>
-                    </div>
-                    <div class="field field-check">
-                        <label><input id="checkbox-monitor-enabled" type="checkbox" checked> Activo</label>
-                    </div>
-
-                    <!-- intervalo: metricas y connections; umbrales: solo metricas -->
-                    <div id="div-monitor-interval-fields" class="field-full form-grid">
-                        <div class="field">
-                            <label for="input-monitor-interval">Medir cada (s)</label>
-                            <input id="input-monitor-interval" type="number" min="10" max="86400" step="1" value="60">
+            <!-- detalle de un proyecto: cabecera (ProjectDetailView), agentes con filtros (AgentsTableView) y su formulario
+                 plegable (AgentFormView) y monitores (MonitorsView). "Borrar proyecto" abre #dialog-project-delete -->
+            <section id="section-project" data-screen="projects" class="screen hidden">
+                <p id="p-project-errors" class="error hidden"></p>
+                <div id="div-project-body">
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <h2>1 - proyecto</h2>
+                                <p class="card-sub">Nombre y descripción; sus eventos, en el visor.</p>
+                            </div>
                         </div>
-                        <div id="div-monitor-field-warning" class="field">
-                            <label for="input-monitor-warning">Umbral warning (<span id="span-monitor-threshold-unit">%</span>)</label>
-                            <input id="input-monitor-warning" type="text" inputmode="decimal" autocomplete="off" placeholder="vacío = sin umbral">
-                        </div>
-                        <div id="div-monitor-field-critical" class="field">
-                            <label for="input-monitor-critical">Umbral critical</label>
-                            <input id="input-monitor-critical" type="text" inputmode="decimal" autocomplete="off" placeholder="vacío = sin umbral">
+                        <div class="card-body project-head">
+                            <div id="div-project-header"></div>
+                            <p class="project-head-actions">
+                                <a id="a-project-events" class="button button-soft button-small" href="#/events">Ver sus eventos</a>
+                                <button id="button-project-delete-open" type="button" class="button button-small button-danger-fill"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg>Borrar proyecto</button>
+                            </p>
                         </div>
                     </div>
 
-                    <div id="div-monitor-field-connections" class="field-full form-grid">
-                        <div class="field field-check">
-                            <label><input id="checkbox-monitor-loopback" type="checkbox"> Incluir loopback <span class="muted">(127.0.0.1, ::1)</span></label>
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <h2 id="h2-agents">2 - agentes <span id="span-agents-count" class="muted"></span></h2>
+                                <p class="card-sub">Un agente por servidor: manda latidos, métricas y líneas de log.</p>
+                            </div>
+                            <div class="card-actions">
+                                <button id="button-agent-new" type="button" class="button button-create"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Crear agente</button>
+                            </div>
                         </div>
-                        <div class="field">
-                            <label for="input-monitor-ignore-processes">Procesos a ignorar <span class="muted">(separados por comas)</span></label>
-                            <input id="input-monitor-ignore-processes" type="text" autocomplete="off" placeholder="sshd, chronyd">
-                        </div>
-                        <div class="field">
-                            <label for="input-monitor-ignore-ports">Puertos a ignorar <span class="muted">(separados por comas)</span></label>
-                            <input id="input-monitor-ignore-ports" type="text" inputmode="numeric" autocomplete="off" placeholder="53, 123">
+                        <div class="card-body">
+                            <p id="p-agents-message" class="notice hidden"></p>
+                            <p id="p-agents-errors" class="error hidden"></p>
+
+                            <div id="div-agent-token" class="panel panel-once hidden">
+                                <div id="div-agent-token-content"></div>
+                                <button id="button-agent-token-hide" type="button" class="button button-small">Ya lo he copiado: ocultar</button>
+                            </div>
+
+                            <form id="form-agents-filters" class="toolbar">
+                                <label for="input-filter-agent-text" class="sr-only">Buscar</label>
+                                <input id="input-filter-agent-text" type="search" class="toolbar-search" autocomplete="off" placeholder="Id, uuid, nombre, host, ip, versión o ruta">
+                                <label for="select-filter-agent-status" class="sr-only">Estado</label>
+                                <select id="select-filter-agent-status"></select>
+                                <button id="button-clear-agents-filters" type="button" class="button">Limpiar filtros</button>
+                            </form>
+
+                            <p id="p-agents-empty" class="empty hidden"></p>
+                            <div id="div-agents-table" class="table-wrap hidden">
+                                <table class="table table-crud">
+                                    <thead>
+                                        <tr>
+                                            <th class="num">ID</th>
+                                            <th>UUID</th>
+                                            <th>Agente</th>
+                                            <th class="num">Warnings 24 h</th>
+                                            <th class="num">Errores 24 h</th>
+                                            <th class="num">Críticos 24 h</th>
+                                            <th class="row-actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-agents"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
-                    <div id="div-monitor-field-path" class="field field-wide">
-                        <label for="input-monitor-path">Ruta <span class="muted">(en el servidor del agente)</span></label>
-                        <input id="input-monitor-path" type="text" autocomplete="off" placeholder="/">
-                    </div>
-                    <div id="div-monitor-field-interface" class="field">
-                        <label for="input-monitor-interface">Interfaz <span class="muted">(vacío = todas menos lo)</span></label>
-                        <input id="input-monitor-interface" type="text" autocomplete="off" placeholder="eth0">
-                    </div>
-                    <div id="div-monitor-field-pattern" class="field-full form-grid">
-                        <div class="field">
-                            <label for="input-monitor-pattern">Ficheros <span class="muted">(glob del nombre)</span></label>
-                            <input id="input-monitor-pattern" type="text" autocomplete="off" placeholder="*.log">
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <h2 id="h2-monitors">3 - monitores <span class="muted">(recursos a vigilar)</span></h2>
+                                <p class="card-sub">Los agentes los descargan solos en menos de un minuto: no hay que tocar los servidores.
+                                    Uno de un agente se crea desde su fila («Crear monitor»); aquí, los que vigilan lo mismo en todos.</p>
+                            </div>
+                            <div class="card-actions">
+                                <button id="button-monitor-create-all" type="button" class="button button-primary button-small"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Crear monitor para todos los agentes</button>
+                            </div>
                         </div>
-                        <div class="field field-check">
-                            <label><input id="checkbox-monitor-recursive" type="checkbox"> Incluir subcarpetas</label>
+                        <div class="card-body">
+                            <p id="p-monitors-message" class="notice hidden"></p>
+                            <p id="p-monitors-errors" class="error hidden"></p>
+                            <!-- filtros de la tabla (MonitorsView, en el front): texto, ambito, tipo y activo -->
+                            <form id="form-monitors-filters" class="toolbar hidden">
+                                <label for="input-filter-monitor-text" class="sr-only">Buscar monitor</label>
+                                <input id="input-filter-monitor-text" type="search" class="toolbar-search" autocomplete="off" placeholder="Uuid, nombre, configuración o agente">
+                                <label for="select-filter-monitor-scope" class="sr-only">Ámbito</label>
+                                <select id="select-filter-monitor-scope"></select>
+                                <label for="select-filter-monitor-type" class="sr-only">Tipo</label>
+                                <select id="select-filter-monitor-type"></select>
+                                <label for="select-filter-monitor-enabled" class="sr-only">Activo</label>
+                                <select id="select-filter-monitor-enabled"></select>
+                                <button id="button-clear-monitors-filters" type="button" class="button">Limpiar filtros</button>
+                            </form>
+                            <div id="div-monitors-table"></div>
                         </div>
                     </div>
-                    <div id="div-monitor-field-match" class="field-full form-grid">
-                        <div class="field field-wide">
-                            <label for="input-monitor-match">Líneas que casan con <span class="muted">(expresión regular)</span></label>
-                            <input id="input-monitor-match" type="text" autocomplete="off" placeholder="failed password|invalid user">
-                        </div>
-                        <div class="field">
-                            <label for="select-monitor-severity">Gravedad de esas líneas</label>
-                            <select id="select-monitor-severity"></select>
-                        </div>
-                    </div>
+                </div>
+            </section>
 
-                    <p id="p-monitor-duplicate" class="error field-full hidden" role="status"></p>
-                    <div class="field field-actions field-full">
-                        <button id="button-monitor-submit" type="submit" class="button button-primary">Crear monitor</button>
-                        <button id="button-monitor-cancel" type="button" class="button">Cancelar</button>
-                    </div>
-                    <p id="p-monitor-form-errors" class="error field-full hidden"></p>
-                </form>
-                </dialog>
-
-            </div>
-        </section>
-
-        <!-- borrar un proyecto (ProjectDeleteDialogView): modal nativo, lo abren "Borrar" de la tabla de la portada y el
-             boton rojo del detalle. Fuera de las secciones: sirve en las dos pantallas -->
-        <dialog id="dialog-project-delete" class="dialog dialog-narrow" aria-labelledby="h2-project-delete">
-            <h2 id="h2-project-delete">Borrar proyecto</h2>
-            <form id="form-project-delete" class="form-grid">
-                <p class="field-full">Se borran el proyecto <strong id="span-project-delete-name"></strong>, sus agentes, sus
-                    monitores y todos sus eventos. No se puede deshacer. Sus clientes siguen instalados en sus servidores:
-                    al terminar se dice dónde desinstalarlos.</p>
+            <!-- alta y edicion de un proyecto (ProjectFormView): modal nativo como el de monitores; Ctrl+Enter guarda -->
+            <dialog id="dialog-project" class="dialog dialog-narrow" aria-labelledby="h2-project-form">
+            <div class="dialog-head"><h2 id="h2-project-form">Crear proyecto</h2><button id="button-project-close" type="button" class="dialog-close" aria-label="Cerrar" title="Cerrar">×</button></div>
+            <form id="form-project" class="form-grid">
+                <input id="hidden-project-uuid" type="hidden" value="">
                 <div class="field field-full">
-                    <label for="input-project-delete-name">Para confirmar, escribe su nombre</label>
-                    <input id="input-project-delete-name" type="text" autocomplete="off" placeholder="nombre del proyecto">
+                    <label for="input-project-name">Nombre <span class="req" aria-hidden="true">*</span> <span class="muted">(letras, dígitos, espacios y . _ -)</span></label>
+                    <input id="input-project-name" type="text" maxlength="100" autocomplete="off" placeholder="Mi app" required>
+                </div>
+                <div class="field field-full">
+                    <label for="textarea-project-description">Descripción <span class="muted">(opcional)</span></label>
+                    <textarea id="textarea-project-description" maxlength="500" rows="3" placeholder="producción"></textarea>
                 </div>
                 <div class="field field-actions field-full">
-                    <button id="button-project-delete" type="submit" class="button button-danger-fill" disabled>Borrar proyecto</button>
-                    <button id="button-project-delete-cancel" type="button" class="button">Cancelar</button>
+                    <button id="button-project-submit" type="submit" class="button button-primary">Crear proyecto</button>
+                    <button id="button-project-cancel" type="button" class="button">Cancelar</button>
+                    <span class="muted hint">Ctrl+Enter guarda</span>
                 </div>
-                <p id="p-project-delete-errors" class="error field-full hidden"></p>
+                <p id="p-project-form-errors" class="error field-full hidden"></p>
             </form>
-        </dialog>
-
-        <!-- visor de eventos tipo Discover (EventsView): la pantalla de entrada. Sin cabecera editorial: arranca en la
-             consulta, con los filtros multiples Proyecto -> Agente -> Monitor encadenados (casillas en un <details>) -->
-        <section id="section-events" data-screen="events" class="screen hidden">
-            <h1>1 - consulta</h1>
-            <div class="toolbar toolbar-scope">
-                <details id="details-events-project" class="multi-select" aria-label="Proyectos">
-                    <summary></summary>
-                    <div class="multi-select-options"></div>
-                </details>
-                <details id="details-events-agent" class="multi-select" aria-label="Agentes">
-                    <summary></summary>
-                    <div class="multi-select-options"></div>
-                </details>
-                <details id="details-events-monitor" class="multi-select" aria-label="Monitores">
-                    <summary></summary>
-                    <div class="multi-select-options"></div>
-                </details>
-            </div>
-            <div class="toolbar">
-                <form id="form-events-query" class="toolbar-query">
-                    <label for="input-events-search" class="sr-only">Texto en el mensaje</label>
-                    <input id="input-events-search" type="search" autocomplete="off" placeholder="Texto en el mensaje (Enter para buscar)">
-                    <button type="submit" class="button button-primary">Buscar</button>
-                </form>
-                <label for="select-events-range" class="sr-only">Rango de tiempo</label>
-                <select id="select-events-range"></select>
-                <label for="select-events-refresh" class="sr-only">Auto-refresco</label>
-                <select id="select-events-refresh"></select>
-            </div>
-            <form id="form-events-custom-range" class="toolbar toolbar-range hidden">
-                <label for="input-events-from">Desde (UTC)</label>
-                <input id="input-events-from" type="text" class="mono" autocomplete="off" placeholder="YYYY-MM-DD HH:MM:SS">
-                <label for="input-events-to">Hasta (UTC)</label>
-                <input id="input-events-to" type="text" class="mono" autocomplete="off" placeholder="YYYY-MM-DD HH:MM:SS">
-                <button type="submit" class="button">Aplicar rango</button>
-                <p id="p-events-range-errors" class="error hidden"></p>
+            </dialog>
+            <!-- alta y edicion de un agente (AgentFormView): modal nativo; el token del alta se enseña despues en el detalle -->
+            <dialog id="dialog-agent" class="dialog" aria-labelledby="h2-agent-form">
+            <div class="dialog-head"><h2 id="h2-agent-form">Crear agente</h2><button id="button-agent-close" type="button" class="dialog-close" aria-label="Cerrar" title="Cerrar">×</button></div>
+            <form id="form-agent" class="form-grid">
+                <input id="hidden-agent-uuid" type="hidden" value="">
+                <!-- solo en el alta: el proyecto del agente (por defecto, el que se esta viendo) -->
+                <div id="div-agent-field-project" class="field">
+                    <label for="select-agent-project">Proyecto <span class="req" aria-hidden="true">*</span></label>
+                    <select id="select-agent-project" required></select>
+                </div>
+                <div class="field">
+                    <label for="input-agent-name">Nombre <span class="req" aria-hidden="true">*</span> <span class="muted">(3 a 100: minúsculas, dígitos, . _ -)</span></label>
+                    <input id="input-agent-name" type="text" maxlength="100" autocomplete="off" placeholder="web-01" required>
+                </div>
+                <div class="field">
+                    <label for="input-agent-heartbeat">Latido cada (s) <span class="req" aria-hidden="true">*</span> <span class="muted">(10 a 86400)</span></label>
+                    <input id="input-agent-heartbeat" type="number" min="10" max="86400" step="1" value="30">
+                </div>
+                <div id="div-agent-field-enabled" class="field field-check hidden">
+                    <label><input id="checkbox-agent-enabled" type="checkbox" checked> Activo
+                        <span class="muted">(desactivado, su token no vale)</span></label>
+                </div>
+                <div class="field field-actions field-full">
+                    <button id="button-agent-submit" type="submit" class="button button-primary">Crear agente</button>
+                    <button id="button-agent-cancel" type="button" class="button">Cancelar</button>
+                    <span class="muted hint">Ctrl+Enter guarda</span>
+                </div>
+                <p id="p-agent-form-errors" class="error field-full hidden"></p>
             </form>
-            <p class="range-info mono"><span id="span-events-range-info"></span></p>
-            <div id="div-events-pills" class="pills"></div>
-
-            <div class="histogram panel">
-                <div id="div-events-histogram"></div>
-                <p id="p-events-histogram-info" class="histogram-info mono"></p>
-            </div>
-
-            <div class="discover">
-                <aside class="discover-fields">
-                    <h1>2 - campos</h1>
-                    <div id="div-events-facets"></div>
-                </aside>
-                <div class="discover-results">
-                    <h1>3 - eventos</h1>
-                    <p id="p-events-errors" class="error hidden"></p>
-                    <!-- paginador de enlaces (EventsView): arriba para no tener que bajar la pagina entera, y repetido abajo -->
-                    <nav id="nav-events-pager-top" class="pager pager-top" aria-label="Páginas de eventos (arriba)"></nav>
-                    <div id="div-events-table" class="events-table" aria-busy="false"></div>
-                    <nav id="nav-events-pager-bottom" class="pager" aria-label="Páginas de eventos (abajo)"></nav>
+            </dialog>
+            <!-- alta y edicion de un monitor (MonitorsView), modal nativo como en task-js: Esc o Cancelar cierran. El
+                 ambito lo fija desde donde se abre (fila de un agente o "todos") y no se cambia. Fuera de las secciones: el
+                 alta para todos tambien se abre desde la lista de proyectos (menu, sin proyecto elegido) -->
+            <dialog id="dialog-monitor" class="dialog" aria-labelledby="h2-monitor-form">
+            <div class="dialog-head"><h2 id="h2-monitor-form">Crear monitor</h2><button id="button-monitor-close" type="button" class="dialog-close" aria-label="Cerrar" title="Cerrar">×</button></div>
+            <form id="form-monitor" class="form-grid">
+                <input id="hidden-monitor-uuid" type="hidden" value="">
+                <input id="hidden-monitor-agent-uuid" type="hidden" value="">
+                <!-- solo en el alta para todos los agentes: el proyecto (por defecto, el que se esta viendo); va primero -->
+                <div id="div-monitor-field-project" class="field">
+                    <label for="select-monitor-project">Proyecto <span class="req" aria-hidden="true">*</span></label>
+                    <select id="select-monitor-project" required></select>
                 </div>
-            </div>
-        </section>
-
-        <!-- descargas: asistente de instalacion de un agente en 3 pasos (DownloadsView) -->
-        <section id="section-downloads" data-screen="downloads" class="screen hidden">
-            <header class="page-head">
-                <p class="display">Un agente nuevo, <em>en tres pasos</em>.</p>
-            </header>
-            <p class="lede">Instalar un agente en un servidor. En el servidor solo van el binario y un <code>.env</code> con la
-                dirección del panel y el token del agente: lo que vigila (monitores del proyecto) lo descarga solo.</p>
-            <p id="p-downloads-errors" class="error hidden"></p>
-            <div id="div-downloads-origin"></div>
-
-            <h1>1 - sistema del servidor</h1>
-            <div id="div-downloads-os" class="segmented" role="radiogroup" aria-label="Sistema del servidor"></div>
-
-            <h1>2 - agente</h1>
-            <div class="segmented" role="radiogroup" aria-label="Agente">
-                <button id="button-downloads-agent-new" type="button" class="segment" role="radio" aria-checked="true" data-agent-mode="new">Crear uno nuevo</button>
-                <button id="button-downloads-agent-existing" type="button" class="segment" role="radio" aria-checked="false" data-agent-mode="existing">Ya tengo su token</button>
-            </div>
-            <div class="panel wizard-panel">
-                <form id="form-downloads-agent" class="form-grid">
+                <div class="field">
+                    <label for="select-monitor-type">Tipo <span class="req" aria-hidden="true">*</span></label>
+                    <select id="select-monitor-type"></select>
+                </div>
+                <div class="field">
+                    <label for="input-monitor-name">Nombre <span class="req" aria-hidden="true">*</span> <span class="muted">(letras, dígitos, . _ -)</span></label>
+                    <input id="input-monitor-name" type="text" maxlength="100" autocomplete="off" placeholder="disco-raiz">
+                </div>
+                <div class="field">
+                    <span class="label">Ámbito</span>
+                    <strong id="strong-monitor-scope" class="field-value"></strong>
+                </div>
+                <div class="field field-check">
+                    <label><input id="checkbox-monitor-enabled" type="checkbox" checked> Activo</label>
+                </div>
+            
+                <!-- intervalo: metricas, connections e infra_versions; umbrales: solo metricas -->
+                <div id="div-monitor-interval-fields" class="field-full form-grid">
                     <div class="field">
-                        <label for="select-downloads-project">Proyecto</label>
-                        <select id="select-downloads-project"></select>
+                        <label for="input-monitor-interval">Medir cada (s) <span class="req" aria-hidden="true">*</span></label>
+                        <input id="input-monitor-interval" type="number" min="10" max="86400" step="1" value="60">
+                    </div>
+                    <div id="div-monitor-field-warning" class="field">
+                        <label for="input-monitor-warning">Umbral warning (<span id="span-monitor-threshold-unit">%</span>)</label>
+                        <input id="input-monitor-warning" type="text" inputmode="decimal" autocomplete="off" placeholder="vacío = sin umbral">
+                    </div>
+                    <div id="div-monitor-field-critical" class="field">
+                        <label for="input-monitor-critical">Umbral critical</label>
+                        <input id="input-monitor-critical" type="text" inputmode="decimal" autocomplete="off" placeholder="vacío = sin umbral">
+                    </div>
+                </div>
+            
+                <div id="div-monitor-field-connections" class="field-full form-grid">
+                    <div class="field field-check field-check-help">
+                        <label><input id="checkbox-monitor-loopback" type="checkbox"> Incluir loopback <span class="muted">(127.0.0.1, ::1)</span></label>
+                        <span class="help-tip">
+                            <button type="button" class="help-tip-button" aria-label="Qué es loopback y cuándo vigilarlo" aria-describedby="span-tip-loopback">?</button>
+                            <span id="span-tip-loopback" role="tooltip" class="help-tip-text">
+                                <strong>Loopback</strong> es el tráfico de la máquina consigo misma (127.0.0.1, ::1): un servicio que habla con
+                                otro del mismo host, como la app con su base de datos local o un proxy con su backend. No sale a la red y hace
+                                mucho ruido, por eso se ignora por defecto.
+                                <span class="help-tip-title">Cuándo activarlo</span>
+                                <span class="help-tip-list">
+                                    <span>1. Para saber qué procesos usan un servicio local (quién se conecta a la BD o a Redis).</span>
+                                    <span>2. Al investigar un incidente: un túnel (<code>ssh -L</code>, un proxy) o un malware pueden reenviar tráfico por 127.0.0.1 y así no se ve en la red.</span>
+                                    <span>3. Si un servicio escucha solo en local, para confirmar que nadie inesperado lo usa.</span>
+                                </span>
+                            </span>
+                        </span>
                     </div>
                     <div class="field">
-                        <label for="input-downloads-agent-name">Nombre del agente <span class="muted">(el del servidor)</span></label>
-                        <input id="input-downloads-agent-name" type="text" maxlength="100" autocomplete="off" placeholder="web-01">
+                        <label for="input-monitor-ignore-processes">Procesos a ignorar <span class="muted">(separados por comas)</span></label>
+                        <input id="input-monitor-ignore-processes" type="text" autocomplete="off" placeholder="sshd, chronyd">
                     </div>
-                    <div class="field field-actions">
-                        <button id="button-downloads-agent-create" type="submit" class="button button-primary">Crear agente</button>
+                    <div class="field">
+                        <span class="label-with-help">
+                        <label for="input-monitor-ignore-ports">Puertos a ignorar <span class="muted">(separados por comas)</span></label>
+                        <span class="help-tip help-tip-end">
+                            <button type="button" class="help-tip-button" aria-label="Puertos más usados y sus servicios" aria-describedby="span-tip-ports">?</button>
+                            <span id="span-tip-ports" role="tooltip" class="help-tip-text help-tip-wide">
+                                <span class="help-tip-title">Puertos más usados</span>
+                                <span class="help-ports">
+                                    <span>20, 21</span><span>FTP</span><span>3306</span><span>MySQL, MariaDB</span>
+                                    <span>22</span><span>SSH, SFTP</span><span>3389</span><span>RDP (escritorio remoto)</span>
+                                    <span>23</span><span>Telnet</span><span>5432</span><span>PostgreSQL</span>
+                                    <span>25, 465, 587</span><span>SMTP (correo saliente)</span><span>5672</span><span>RabbitMQ</span>
+                                    <span>53</span><span>DNS</span><span>5900</span><span>VNC</span>
+                                    <span>67, 68</span><span>DHCP</span><span>6379</span><span>Redis</span>
+                                    <span>80</span><span>HTTP</span><span>8080, 8443</span><span>HTTP / HTTPS alternativos</span>
+                                    <span>110, 995</span><span>POP3</span><span>9200</span><span>Elasticsearch</span>
+                                    <span>123</span><span>NTP (hora)</span><span>11211</span><span>Memcached</span>
+                                    <span>143, 993</span><span>IMAP</span><span>27017</span><span>MongoDB</span>
+                                    <span>161</span><span>SNMP</span><span>1433</span><span>SQL Server</span>
+                                    <span>389, 636</span><span>LDAP</span><span>1521</span><span>Oracle</span>
+                                    <span>443</span><span>HTTPS</span><span>2375, 2376</span><span>API de Docker</span>
+                                    <span>445</span><span>SMB (carpetas de Windows)</span><span>2049</span><span>NFS</span>
+                                </span>
+                                Ignora solo el ruido conocido, como DNS (53) o NTP (123). Nunca ignores SSH (22), RDP (3389) ni la API de Docker
+                                (2375): son de los más atacados.
+                            </span>
+                        </span>
+                        </span>
+                        <input id="input-monitor-ignore-ports" type="text" inputmode="numeric" autocomplete="off" placeholder="53, 123">
                     </div>
-                    <p id="p-downloads-agent-errors" class="error field-full hidden"></p>
+                </div>
+            
+                <div id="div-monitor-field-infra" class="field-full form-grid">
+                    <div class="field field-check">
+                        <label><input id="checkbox-monitor-docker" type="checkbox" checked> Contenedores <span class="muted">(Docker: imagen y versión)</span></label>
+                    </div>
+                    <div class="field field-check">
+                        <label><input id="checkbox-monitor-native" type="checkbox" checked> Servicios nativos <span class="muted">(los que escuchan un puerto: <code>--version</code>)</span></label>
+                    </div>
+                </div>
+            
+                <div id="div-monitor-field-path" class="field field-wide">
+                    <label for="input-monitor-path">Ruta <span class="req" aria-hidden="true">*</span> <span class="muted">(en el servidor del agente)</span></label>
+                    <input id="input-monitor-path" type="text" autocomplete="off" placeholder="/">
+                </div>
+                <div id="div-monitor-field-interface" class="field">
+                    <label for="input-monitor-interface">Interfaz <span class="muted">(vacío = todas menos lo)</span></label>
+                    <input id="input-monitor-interface" type="text" autocomplete="off" placeholder="eth0">
+                </div>
+                <div id="div-monitor-field-pattern" class="field-full form-grid">
+                    <div class="field">
+                        <label for="input-monitor-pattern">Ficheros <span class="muted">(glob del nombre)</span></label>
+                        <input id="input-monitor-pattern" type="text" autocomplete="off" placeholder="*.log">
+                    </div>
+                    <div class="field field-check">
+                        <label><input id="checkbox-monitor-recursive" type="checkbox"> Incluir subcarpetas</label>
+                    </div>
+                </div>
+                <div id="div-monitor-field-match" class="field-full form-grid">
+                    <div class="field field-wide">
+                        <label for="input-monitor-match">Líneas que casan con <span class="req" aria-hidden="true">*</span> <span class="muted">(expresión regular)</span></label>
+                        <input id="input-monitor-match" type="text" autocomplete="off" placeholder="failed password|invalid user">
+                    </div>
+                    <div class="field">
+                        <label for="select-monitor-severity">Gravedad de esas líneas</label>
+                        <select id="select-monitor-severity"></select>
+                    </div>
+                </div>
+            
+                <p id="p-monitor-duplicate" class="error field-full hidden" role="status"></p>
+                <div class="field field-actions field-full">
+                    <button id="button-monitor-submit" type="submit" class="button button-primary">Crear monitor</button>
+                    <button id="button-monitor-cancel" type="button" class="button">Cancelar</button>
+                </div>
+                <p id="p-monitor-form-errors" class="error field-full hidden"></p>
+            </form>
+            </dialog>
+            <!-- borrar un proyecto (ProjectDeleteDialogView): modal nativo, lo abren "Borrar" de la tabla de la portada y el
+                 boton rojo del detalle. Fuera de las secciones: sirve en las dos pantallas -->
+            <dialog id="dialog-project-delete" class="dialog dialog-narrow" aria-labelledby="h2-project-delete">
+                <div class="dialog-head"><h2 id="h2-project-delete">Borrar proyecto</h2><button id="button-project-delete-close" type="button" class="dialog-close" aria-label="Cerrar" title="Cerrar">×</button></div>
+                <form id="form-project-delete" class="form-grid">
+                    <p class="field-full delete-project-name-line"><strong id="span-project-delete-name" class="delete-project-name"></strong></p>
+                    <p class="field-full">Se borran el proyecto, sus agentes, sus monitores y todos sus eventos.
+                        <strong>No se puede deshacer.</strong> Sus clientes siguen instalados en sus servidores: aquí debajo, dónde
+                        están; al borrar se dan los comandos para quitarlos.</p>
+                    <!-- donde esta instalado cada cliente (ProjectDeleteDialogView.renderInstalledClients) -->
+                    <div id="div-project-delete-clients" class="field-full"></div>
+                    <div class="field field-full">
+                        <label for="input-project-delete-name">Para confirmar, escribe su nombre</label>
+                        <input id="input-project-delete-name" type="text" autocomplete="off" placeholder="nombre del proyecto">
+                    </div>
+                    <div class="field field-actions field-full">
+                        <button id="button-project-delete" type="submit" class="button button-danger-fill" disabled><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg>Borrar proyecto</button>
+                        <button id="button-project-delete-cancel" type="button" class="button">Cancelar</button>
+                    </div>
+                    <p id="p-project-delete-errors" class="error field-full hidden"></p>
                 </form>
-                <div id="div-downloads-agent-existing" class="field hidden">
-                    <label for="input-downloads-token">Token del agente <span class="muted">(solo en esta página: no se guarda ni se envía)</span></label>
-                    <input id="input-downloads-token" type="password" autocomplete="off" placeholder="pega aquí el token">
+            </dialog>
+
+            <!-- visor de eventos tipo Discover (EventsView): la pantalla de entrada. Filtros multiples Proyecto -> Agente ->
+                 Monitor encadenados (casillas en un <details>) -->
+            <section id="section-events" data-screen="events" class="screen hidden">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>1 - consulta</h2>
+                            <p class="card-sub">Ámbito, texto, rango de tiempo y auto-refresco; las barras filtran por su tramo.</p>
+                        </div>
+                        <div class="card-actions">
+                            <label for="select-events-range" class="sr-only">Rango de tiempo</label>
+                            <select id="select-events-range"></select>
+                            <label for="select-events-refresh" class="sr-only">Auto-refresco</label>
+                            <select id="select-events-refresh"></select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="toolbar toolbar-scope">
+                            <details id="details-events-project" class="multi-select" aria-label="Proyectos">
+                                <summary></summary>
+                                <div class="multi-select-options"></div>
+                            </details>
+                            <details id="details-events-agent" class="multi-select" aria-label="Agentes">
+                                <summary></summary>
+                                <div class="multi-select-options"></div>
+                            </details>
+                            <details id="details-events-monitor" class="multi-select" aria-label="Monitores">
+                                <summary></summary>
+                                <div class="multi-select-options"></div>
+                            </details>
+                            <form id="form-events-query" class="toolbar-query">
+                                <label for="input-events-search" class="sr-only">Texto en el mensaje</label>
+                                <input id="input-events-search" type="search" autocomplete="off" placeholder="Texto en el mensaje (Enter para buscar)">
+                                <button type="submit" class="button button-primary">Buscar</button>
+                            </form>
+                        </div>
+                        <form id="form-events-custom-range" class="toolbar toolbar-range hidden">
+                            <label for="input-events-from">Desde (UTC)</label>
+                            <input id="input-events-from" type="text" class="mono" autocomplete="off" placeholder="YYYY-MM-DD HH:MM:SS">
+                            <label for="input-events-to">Hasta (UTC)</label>
+                            <input id="input-events-to" type="text" class="mono" autocomplete="off" placeholder="YYYY-MM-DD HH:MM:SS">
+                            <button type="submit" class="button">Aplicar rango</button>
+                            <p id="p-events-range-errors" class="error hidden"></p>
+                        </form>
+                        <p class="range-info mono"><span id="span-events-range-info"></span></p>
+                        <div id="div-events-pills" class="pills"></div>
+
+                        <div class="histogram">
+                            <div id="div-events-histogram"></div>
+                            <p id="p-events-histogram-info" class="histogram-info mono"></p>
+                        </div>
+                    </div>
                 </div>
-                <div id="div-downloads-token-status" class="token-status"></div>
-            </div>
 
-            <h1>3 - instalar</h1>
-            <div id="div-downloads-install"></div>
-        </section>
+                <div class="discover">
+                    <aside class="card discover-fields">
+                        <div class="card-head"><h2>2 - campos</h2></div>
+                        <div class="card-body">
+                            <div id="div-events-facets"></div>
+                        </div>
+                    </aside>
+                    <div class="card discover-results">
+                        <div class="card-head"><h2>3 - eventos</h2></div>
+                        <div class="card-body">
+                            <p id="p-events-errors" class="error hidden"></p>
+                            <!-- paginador de enlaces (EventsView): arriba para no tener que bajar la pagina entera, y repetido abajo -->
+                            <nav id="nav-events-pager-top" class="pager pager-top" aria-label="Páginas de eventos (arriba)"></nav>
+                            <div id="div-events-table" class="events-table" aria-busy="false"></div>
+                            <nav id="nav-events-pager-bottom" class="pager" aria-label="Páginas de eventos (abajo)"></nav>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
+            <!-- agentes de todos los proyectos (AgentsListView): solo lectura y Crear agente; editar y borrar, en el detalle de su proyecto -->
+            <section id="section-agents" data-screen="agents" class="screen hidden">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>1 - agentes <span id="span-all-agents-count" class="muted"></span></h2>
+                            <p class="card-sub">Un agente es el ejecutable que instalas en cada host que quieres analizar: vigila lo que le
+                                configures con sus monitores (métricas, logs, carpetas, comandos) y envía esos eventos a GoSiem junto con un
+                                latido que dice si sigue vivo. Aquí ves los de todos los proyectos; para editarlos, borrarlos o crearles
+                                monitores, entra en su proyecto.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button button-create" href="#/projects?do=pick-project" data-menu-action="create-agent"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Crear agente</a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p id="p-all-agents-errors" class="error hidden"></p>
+                        <form id="form-all-agents-filters" class="toolbar">
+                            <label for="input-filter-all-agent-text" class="sr-only">Buscar</label>
+                            <input id="input-filter-all-agent-text" type="search" class="toolbar-search" autocomplete="off" placeholder="Id, uuid, nombre, proyecto, host, ip, versión o ruta">
+                            <label for="select-filter-all-agent-status" class="sr-only">Estado</label>
+                            <select id="select-filter-all-agent-status"></select>
+                            <button id="button-clear-all-agents-filters" type="button" class="button">Limpiar filtros</button>
+                        </form>
+                        <p id="p-all-agents-empty" class="empty hidden"></p>
+                        <div id="div-all-agents-table" class="table-wrap hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- monitores de todos los proyectos (MonitorsListView): solo lectura y Crear monitor; editar y borrar, en su proyecto -->
+            <section id="section-monitors" data-screen="monitors" class="screen hidden">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>1 - monitores <span id="span-all-monitors-count" class="muted"></span></h2>
+                            <p class="card-sub">Lo que vigilan los agentes, de todos los proyectos. Para editarlos o borrarlos, entra en su
+                                proyecto.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button button-create" href="#/projects?do=pick-project" data-menu-action="create-monitor"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Crear monitor</a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p id="p-all-monitors-errors" class="error hidden"></p>
+                        <form id="form-all-monitors-filters" class="toolbar">
+                            <label for="input-filter-all-monitor-text" class="sr-only">Buscar</label>
+                            <input id="input-filter-all-monitor-text" type="search" class="toolbar-search" autocomplete="off" placeholder="Uuid, nombre, proyecto, configuración o agente">
+                            <label for="select-filter-all-monitor-type" class="sr-only">Tipo</label>
+                            <select id="select-filter-all-monitor-type"></select>
+                            <label for="select-filter-all-monitor-enabled" class="sr-only">Activo</label>
+                            <select id="select-filter-all-monitor-enabled"></select>
+                            <button id="button-clear-all-monitors-filters" type="button" class="button">Limpiar filtros</button>
+                        </form>
+                        <p id="p-all-monitors-empty" class="empty hidden"></p>
+                        <div id="div-all-monitors-table" class="table-wrap hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- vulnerabilidades (CvesView): todas las piezas de infra de todos los agentes con sus CVE; las comprueba el
+                 backend cada 4 h (OSV + EPSS + KEV + endoflife) -->
+            <section id="section-cve-list" data-screen="cve-list" class="screen hidden">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>1 - vulnerabilidades <span id="span-cves-count" class="muted"></span></h2>
+                            <p class="card-sub">Las versiones de tu infra (lo que inventaría el monitor «Versiones de infra») y las CVE
+                                conocidas de cada una: qué hay que actualizar y a qué versión.</p>
+                            <p id="p-cves-checked" class="card-sub"></p>
+                            <p id="p-cves-summary" class="card-sub"></p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p id="p-cves-errors" class="error hidden"></p>
+                        <form id="form-cves-filters" class="toolbar">
+                            <label for="input-filter-cve-text" class="sr-only">Buscar</label>
+                            <input id="input-filter-cve-text" type="search" class="toolbar-search" autocomplete="off" placeholder="Agente, host, aplicación, versión o CVE">
+                            <label for="select-filter-cve-severity" class="sr-only">Gravedad</label>
+                            <select id="select-filter-cve-severity"></select>
+                            <label class="toolbar-check"><input id="checkbox-filter-cve-only-with-cves" type="checkbox"> Solo con CVE</label>
+                            <label class="toolbar-check"><input id="checkbox-filter-cve-only-exposed" type="checkbox"> Solo lo expuesto</label>
+                            <button id="button-clear-cves-filters" type="button" class="button">Limpiar filtros</button>
+                        </form>
+                        <p id="p-cves-empty" class="empty hidden"></p>
+                        <div id="div-cves-table" class="table-wrap hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ficha de una CVE (CveDetailView): #/cves/<cve_id> -->
+            <section id="section-cves" data-screen="cves" class="screen hidden">
+                <p id="p-cve-errors" class="error hidden"></p>
+                <div id="div-cve-detail"></div>
+            </section>
+
+            <!-- descargas: asistente de instalacion de un agente en 2 pasos (DownloadsView): el agente y, con el sistema del
+                 servidor elegido dentro, instalarlo -->
+            <section id="section-downloads" data-screen="downloads" class="screen hidden">
+                <p id="p-downloads-errors" class="error hidden"></p>
+                <div id="div-downloads-origin"></div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>1 - agente</h2>
+                            <p class="card-sub">El agente es el binario que envía las métricas según la monitorización que le hayas configurado
+                                en el panel. Para funcionar necesita, junto al binario, un archivo <code>.env</code> con la dirección del panel y el
+                                token que se genera al crear el agente. Lo que vigila (los monitores del proyecto) lo descarga solo.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="code-block downloads-env-example">
+                            <div class="code-head"><span>.env (ejemplo)</span></div>
+                            <pre><code>APP_SIEM_ENDPOINT_URL=https://siem.tu-dominio.com/api/v1/ingest-batches
+APP_SIEM_API_TOKEN=&lt;el token que da el panel al crear el agente&gt;</code></pre>
+                        </div>
+                        <div class="tabs" role="radiogroup" aria-label="Agente">
+                            <button id="button-downloads-agent-new" type="button" class="tab" role="radio" aria-checked="true" data-agent-mode="new">Crear uno nuevo</button>
+                            <button id="button-downloads-agent-existing" type="button" class="tab" role="radio" aria-checked="false" data-agent-mode="existing">Ya tengo su token</button>
+                        </div>
+                        <div class="wizard-panel">
+                            <!-- el alta va en el modal de agente de todo el panel (AgentFormView); su token vuelve aqui -->
+                            <div id="div-downloads-agent-new" class="field field-actions">
+                                <button id="button-downloads-agent-create" type="button" class="button button-primary"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Crear agente</button>
+                                <span class="muted">Al crearlo, su token entra solo en los comandos del paso 2.</span>
+                            </div>
+                            <div id="div-downloads-agent-existing" class="field hidden">
+                                <label for="input-downloads-token">Token del agente <span class="muted">(solo en esta página: no se guarda ni se envía)</span></label>
+                                <input id="input-downloads-token" type="password" autocomplete="off" placeholder="pega aquí el token">
+                            </div>
+                            <div id="div-downloads-token-status" class="token-status"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>2 - instalar</h2>
+                            <p class="card-sub">Elige el sistema del servidor: los comandos ya llevan la dirección del panel y el token.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="div-downloads-os" class="tabs" role="radiogroup" aria-label="Sistema del servidor"></div>
+                        <div id="div-downloads-install"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- documentacion (ShowDocsController): fija, sin pedir nada a la API -->
+            <section id="section-docs" data-screen="docs" class="screen hidden">
+                <div class="card docs">
+                    <div class="card-head">
+                        <div>
+                            <h2>1 - qué es GoSiem</h2>
+                            <p class="card-sub">Un SIEM básico: reúne en un panel lo que pasa en tus servidores.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p>En cada servidor corre un <strong>agente</strong> (<code>gosiem-client</code>) que manda al backend latidos,
+                            métricas (CPU, memoria, disco, GPU, red), líneas de log y cambios en las conexiones de red. El backend las
+                            encola, las guarda como <strong>eventos</strong> con su gravedad y las enseña aquí. Qué vigila cada agente
+                            no se toca en el servidor: son los <strong>monitores</strong>, que se crean en el panel y el agente descarga
+                            solo.</p>
+                        <ol class="docs-map">
+                            <li><strong>Agente</strong>Lee métricas, logs y conexiones en el servidor.</li>
+                            <li class="is-backend"><strong>Ingesta</strong>Recibe los lotes por HTTP con el token del agente.</li>
+                            <li class="is-backend"><strong>Cola y worker</strong>Los lotes se procesan en segundo plano.</li>
+                            <li class="is-backend"><strong>Base de datos</strong>Eventos con gravedad, retención por días.</li>
+                            <li><strong>Panel</strong>Visor de eventos, proyectos, agentes y monitores.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="card docs">
+                    <div class="card-head">
+                        <div>
+                            <h2>2 - caso de uso: vigilar un servidor nuevo</h2>
+                            <p class="card-sub">De cero a ver sus eventos, en cinco pasos.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <ol>
+                            <li><strong>Crea el proyecto</strong> en <a href="#/projects?do=create-project">Proyectos › Crear proyecto</a>
+                                (p. ej. «tienda», producción).</li>
+                            <li><strong>Crea el agente e instálalo</strong> desde <a href="#/downloads">Descargas</a>: eliges el proyecto,
+                                le das el nombre del servidor y copias el comando de una línea de su sistema. Su token solo se ve
+                                una vez.</li>
+                            <li><strong>Crea los monitores</strong> en el proyecto (menú › Crear monitor): para todos sus agentes o, desde
+                                la fila de uno, solo para ese. Ejemplos: disco <code>/</code> con umbral 80/90 %, patrón de log
+                                <code>failed password</code> en <code>/var/log/auth.log</code>, conexiones de red.</li>
+                            <li><strong>Comprueba que llega</strong>: en la tabla de agentes pasa a «online» al primer latido y en su
+                                detalle se ve el estado de cada monitor.</li>
+                            <li><strong>Revisa los eventos</strong> en <a href="#/events">Eventos</a>: filtra por proyecto, agente o
+                                monitor, por texto o por gravedad desde los campos de la izquierda.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="card docs">
+                    <div class="card-head">
+                        <div>
+                            <h2>3 - monitores</h2>
+                            <p class="card-sub">Qué puede vigilar un agente.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead><tr><th>Tipo</th><th>Qué manda</th><th>Sistemas</th></tr></thead>
+                                <tbody>
+                                    <tr><td>CPU, memoria, disco, GPU</td><td>Un % de uso cada intervalo; warning y critical al pasar sus umbrales.</td><td>Linux</td></tr>
+                                    <tr><td>Red</td><td>Entrada y salida en Mbit/s de una interfaz o de todas.</td><td>Linux</td></tr>
+                                    <tr><td>Carpeta</td><td>Todas las líneas nuevas de los ficheros que casan con el glob.</td><td>Linux, Windows, macOS</td></tr>
+                                    <tr><td>Patrón de log</td><td>Solo las líneas que casan con la expresión regular, con la gravedad elegida.</td><td>Linux, Windows, macOS</td></tr>
+                                    <tr><td>Conexiones de red</td><td>Lo que abre y cierra cada proceso (cada 30 s), sin umbrales.</td><td>Linux</td></tr>
+                                    <tr><td>Versiones de infra</td><td>Inventario de lo que corre en el host (contenedores y servicios nativos: nginx, php, mariadb, redis, traefik…) con su versión y si está expuesto fuera; avisa cuando algo expuesto aparece, cambia de versión o desaparece (cada 6 h), sin umbrales.</td><td>Linux</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card docs">
+                    <div class="card-head">
+                        <div>
+                            <h2>4 - gravedades</h2>
+                            <p class="card-sub">De menos a más; las de la portada cuentan las últimas 24 h.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <ol>
+                            <li><span class="badge badge-debug">debug</span> ruido útil para depurar: conexiones salientes, cierres.</li>
+                            <li><span class="badge badge-info">info</span> algo que conviene saber: un puerto nuevo en escucha, una entrada desde fuera, una versión nueva de algo expuesto.</li>
+                            <li><span class="badge badge-warning">warning</span> un umbral de aviso superado o un monitor que no se puede leer.</li>
+                            <li><span class="badge badge-error">error</span> algo ha fallado y hay que mirarlo.</li>
+                            <li><span class="badge badge-critical">critical</span> umbral crítico: actuar ya.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="card docs">
+                    <div class="card-head">
+                        <div>
+                            <h2>5 - vulnerabilidades (CVE)</h2>
+                            <p class="card-sub">Qué versiones de tu infra tienen CVE conocidas y a cuál hay que actualizar.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <ol>
+                            <li>Hace falta un monitor <strong>Versiones de infra</strong> en los agentes: inventaría el sistema, los
+                                contenedores y los servicios que escuchan, marcando lo que se ve desde fuera.</li>
+                            <li>El backend cruza cada aplicación y versión con <a href="https://osv.dev" target="_blank" rel="noopener noreferrer">OSV</a>
+                                cada 4 h (<code>APP_CVE_CHECK_INTERVAL_SECONDS</code>). Solo envía el nombre de la aplicación y su versión.</li>
+                            <li>De cada CVE se guarda su gravedad (CVSS), la probabilidad de que se explote en 30 días
+                                (<a href="https://www.first.org/epss/" target="_blank" rel="noopener noreferrer">EPSS</a>), si ya se está
+                                explotando (<a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">KEV de CISA</a>)
+                                y la versión que la arregla. Si la versión ya no tiene soporte, se avisa con
+                                <a href="https://endoflife.date" target="_blank" rel="noopener noreferrer">endoflife.date</a>.</li>
+                            <li>Prioridad: primero lo <strong>expuesto</strong> y lo marcado como <span class="badge badge-critical">explotada</span>;
+                                después, de más a menos CVSS y EPSS.</li>
+                            <li>Una aplicación instalada con el gestor de paquetes de la distribución puede estar parcheada sin cambiar de
+                                versión: confírmalo con el aviso de seguridad de la distribución antes de dar la CVE por buena.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer">
+            <span>GoSiem · SIEM básico en Go</span>
+            <span>Fechas en UTC</span>
+        </footer>
     </main>
 </div>
 </body>

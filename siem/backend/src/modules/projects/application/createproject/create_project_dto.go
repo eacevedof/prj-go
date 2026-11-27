@@ -1,6 +1,9 @@
 package createproject
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 type CreateProjectDto struct {
     application.AbstractInputDto
@@ -11,8 +14,8 @@ type CreateProjectDto struct {
 func CreateProjectDtoFromPrimitives(primitives map[string]any) *CreateProjectDto {
     return &CreateProjectDto{
         AbstractInputDto:   application.NewAbstractInputDto(primitives),
-        projectName:        application.GetTrimmedString(primitives, "projectName"),
-        projectDescription: application.GetTrimmedString(primitives, "projectDescription"),
+        projectName:        sharedservices.GetTrimmedString(primitives, "projectName"),
+        projectDescription: sharedservices.GetTrimmedString(primitives, "projectDescription"),
     }
 }
 

@@ -64,7 +64,7 @@ export class ProjectDetailView {
     #getHeaderHtml(project) {
         const h = this.#htmler;
         return `
-            <h1>1 - ${h.getEscaped(project[DashboardKeyEnum.PROJECT_NAME])}</h1>
+            <p class="project-name">${h.getEscaped(project[DashboardKeyEnum.PROJECT_NAME])}</p>
             <p class="muted">${h.getEscaped(project[DashboardKeyEnum.PROJECT_DESCRIPTION])}</p>`;
     }
 }

@@ -5,14 +5,14 @@ import (
     "slices"
     "time"
 
-    "siem-backend/src/modules/shared/application"
+    sharedenums "siem-backend/src/modules/shared/domain/enums"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/events/domain/enums"
     "siem-backend/src/modules/events/domain/entities"
 )
 
 const (
-    dateTimeFormat       = "2006-01-02 15:04:05"
     EMPTY_COMMAND_OUTPUT = "(no output)"
 )
 
@@ -30,17 +30,17 @@ func EventNormalizerGetInstance() *EventNormalizer {
 // GetEventEntityOrNil nil si el evento no tiene un event_type conocido, source_name o mensaje (salvo un comando sin
 // salida, que se anota con EMPTY_COMMAND_OUTPUT).
 func (n *EventNormalizer) GetEventEntityOrNil(rawEvent map[string]any, projectId int, agentId int, receivedAt string) *entities.EventEntity {
-    eventType := application.GetTrimmedString(rawEvent, enums.EventsKeyEnum.EVENT_TYPE)
+    eventType := sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.EVENT_TYPE)
     if !slices.Contains(enums.EventTypeEnum.VALUES, eventType) {
         return nil
     }
 
-    sourceName := application.GetTrimmedString(rawEvent, enums.EventsKeyEnum.SOURCE_NAME)
+    sourceName := sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.SOURCE_NAME)
     if sourceName == "" || len([]rune(sourceName)) > enums.EventsLimitEnum.SOURCE_NAME_MAX_LENGTH {
         return nil
     }
 
-    message := n.getTruncated(application.GetTrimmedString(rawEvent, enums.EventsKeyEnum.MESSAGE), enums.EventsLimitEnum.MESSAGE_MAX_LENGTH)
+    message := n.getTruncated(sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.MESSAGE), enums.EventsLimitEnum.MESSAGE_MAX_LENGTH)
     if message == "" && eventType == enums.EventTypeEnum.COMMAND_RESULT {
         message = EMPTY_COMMAND_OUTPUT
     }
@@ -49,21 +49,21 @@ func (n *EventNormalizer) GetEventEntityOrNil(rawEvent map[string]any, projectId
     }
 
     attributes := n.getAttributesOrNil(rawEvent[enums.EventsKeyEnum.ATTRIBUTES])
-    exitCode := application.GetInt(rawEvent, enums.EventsKeyEnum.EXIT_CODE)
+    exitCode := sharedservices.GetInt(rawEvent, enums.EventsKeyEnum.EXIT_CODE)
     return entities.EventEntityFromPrimitives(map[string]any{
         enums.EventsKeyEnum.PROJECT_ID:  projectId,
         enums.EventsKeyEnum.AGENT_ID:    agentId,
         enums.EventsKeyEnum.EVENT_TYPE:  eventType,
-        enums.EventsKeyEnum.SEVERITY:    n.eventSeverityResolver.GetSeverity(eventType, message, exitCode, application.GetTrimmedString(rawEvent, enums.EventsKeyEnum.SEVERITY), attributes),
+        enums.EventsKeyEnum.SEVERITY:    n.eventSeverityResolver.GetSeverity(eventType, message, exitCode, sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.SEVERITY), attributes),
         enums.EventsKeyEnum.MESSAGE:     message,
         enums.EventsKeyEnum.SOURCE_TYPE: enums.SourceTypeByEventType[eventType],
         enums.EventsKeyEnum.SOURCE_NAME: sourceName,
-        enums.EventsKeyEnum.FILE_PATH:   n.getTruncated(application.GetTrimmedString(rawEvent, enums.EventsKeyEnum.FILE_PATH), enums.EventsLimitEnum.FILE_PATH_MAX_LENGTH),
+        enums.EventsKeyEnum.FILE_PATH:   n.getTruncated(sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.FILE_PATH), enums.EventsLimitEnum.FILE_PATH_MAX_LENGTH),
         enums.EventsKeyEnum.EXIT_CODE:   exitCode,
-        enums.EventsKeyEnum.DURATION_MS: max(0, application.GetInt(rawEvent, enums.EventsKeyEnum.DURATION_MS)),
+        enums.EventsKeyEnum.DURATION_MS: max(0, sharedservices.GetInt(rawEvent, enums.EventsKeyEnum.DURATION_MS)),
         enums.EventsKeyEnum.ATTRIBUTES:  n.getAttributesJson(attributes),
         enums.EventsKeyEnum.MONITOR_UUID: n.getMonitorUuid(attributes),
-        enums.EventsKeyEnum.OCCURRED_AT: n.getOccurredAtOrReceivedAt(application.GetTrimmedString(rawEvent, enums.EventsKeyEnum.OCCURRED_AT), receivedAt),
+        enums.EventsKeyEnum.OCCURRED_AT: n.getOccurredAtOrReceivedAt(sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.OCCURRED_AT), receivedAt),
         enums.EventsKeyEnum.RECEIVED_AT: receivedAt,
     })
 }
@@ -94,11 +94,11 @@ func (n *EventNormalizer) getAttributesJson(attributes map[string]any) string {
 
 // getOccurredAtOrReceivedAt la hora del cliente si es una fecha valida y no viene del futuro (reloj descolocado).
 func (n *EventNormalizer) getOccurredAtOrReceivedAt(occurredAt string, receivedAt string) string {
-    occurredTime, err := time.Parse(dateTimeFormat, occurredAt)
+    occurredTime, err := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, occurredAt)
     if err != nil {
         return receivedAt
     }
-    receivedTime, err := time.Parse(dateTimeFormat, receivedAt)
+    receivedTime, err := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, receivedAt)
     if err == nil && occurredTime.After(receivedTime.Add(time.Duration(enums.EventsLimitEnum.OCCURRED_AT_MAX_AHEAD_MINUTES) * time.Minute)) {
         return receivedAt
     }
@@ -116,7 +116,7 @@ func (n *EventNormalizer) getTruncated(text string, maxLength int) string {
 // getMonitorUuid attributes.monitor_uuid (lo pone el agente en los eventos de un monitor) para su columna; uno que no
 // cabe en ella (no es un uuid de monitor) se ignora.
 func (n *EventNormalizer) getMonitorUuid(attributes map[string]any) string {
-    monitorUuid := application.GetTrimmedString(attributes, enums.MonitorAttributeEnum.MONITOR_UUID)
+    monitorUuid := sharedservices.GetTrimmedString(attributes, enums.MonitorAttributeEnum.MONITOR_UUID)
     if len(monitorUuid) > enums.EventsLimitEnum.MONITOR_UUID_MAX_LENGTH {
         return ""
     }

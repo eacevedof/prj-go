@@ -1,7 +1,7 @@
 package getdashboard
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/datetimer"
     "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
 
@@ -13,9 +13,9 @@ import (
     agentsservices "siem-backend/src/modules/agents/domain/services"
     agentsrepositories "siem-backend/src/modules/agents/infrastructure/repositories"
 
-    eventsenums "siem-backend/src/modules/events/domain/enums"
-
     ingestenums "siem-backend/src/modules/ingest/domain/enums"
+
+    eventsenums "siem-backend/src/modules/events/domain/enums"
 
     "siem-backend/src/modules/dashboard/domain/enums"
     "siem-backend/src/modules/dashboard/domain/services"
@@ -34,6 +34,7 @@ type GetDashboardService struct {
     agentStatusResolver             *agentsservices.AgentStatusResolver
     projectHealthResolver           *services.ProjectHealthResolver
     eventsStatsCounter              *services.EventsStatsCounter
+    agentSummaryBuilder             *services.AgentSummaryBuilder
 
     getDashboardDto *GetDashboardDto
     nowDt           string
@@ -49,6 +50,7 @@ func GetDashboardServiceGetInstance() *GetDashboardService {
         agentStatusResolver:             agentsservices.AgentStatusResolverGetInstance(),
         projectHealthResolver:           services.ProjectHealthResolverGetInstance(),
         eventsStatsCounter:              services.EventsStatsCounterGetInstance(),
+        agentSummaryBuilder:             services.AgentSummaryBuilderGetInstance(),
     }
 }
 
@@ -111,13 +113,13 @@ func (s *GetDashboardService) getServer() (map[string]any, error) {
         enums.DashboardKeyEnum.QUEUE_OLDEST_PENDING_AT: "",
     }
     for _, queueStats := range queueStatsByStatus {
-        switch application.ToString(queueStats[enums.DashboardKeyEnum.QUEUE_STATUS]) {
+        switch sharedservices.ToString(queueStats[enums.DashboardKeyEnum.QUEUE_STATUS]) {
         case ingestenums.QueueStatusEnum.PENDING:
-            server[enums.DashboardKeyEnum.QUEUE_PENDING_BATCHES] = application.ToInt(queueStats[enums.DashboardKeyEnum.N_BATCHES])
-            server[enums.DashboardKeyEnum.QUEUE_PENDING_EVENTS] = application.ToInt(queueStats[enums.DashboardKeyEnum.N_EVENTS])
-            server[enums.DashboardKeyEnum.QUEUE_OLDEST_PENDING_AT] = application.ToString(queueStats[enums.DashboardKeyEnum.OLDEST_RECEIVED_AT])
+            server[enums.DashboardKeyEnum.QUEUE_PENDING_BATCHES] = sharedservices.ToInt(queueStats[enums.DashboardKeyEnum.N_BATCHES])
+            server[enums.DashboardKeyEnum.QUEUE_PENDING_EVENTS] = sharedservices.ToInt(queueStats[enums.DashboardKeyEnum.N_EVENTS])
+            server[enums.DashboardKeyEnum.QUEUE_OLDEST_PENDING_AT] = sharedservices.ToString(queueStats[enums.DashboardKeyEnum.OLDEST_RECEIVED_AT])
         case ingestenums.QueueStatusEnum.FAILED:
-            server[enums.DashboardKeyEnum.QUEUE_FAILED_BATCHES] = application.ToInt(queueStats[enums.DashboardKeyEnum.N_BATCHES])
+            server[enums.DashboardKeyEnum.QUEUE_FAILED_BATCHES] = sharedservices.ToInt(queueStats[enums.DashboardKeyEnum.N_BATCHES])
         }
     }
     return server, nil
@@ -196,9 +198,5 @@ func (s *GetDashboardService) getEventsCountBySeverity(projectId int) (map[strin
     if err != nil {
         return nil, err
     }
-    eventsCountBySeverity := map[string]int{}
-    for _, severityStats := range eventsStats {
-        eventsCountBySeverity[application.ToString(severityStats[eventsenums.EventsKeyEnum.SEVERITY])] = application.ToInt(severityStats[enums.DashboardKeyEnum.N_EVENTS])
-    }
-    return eventsCountBySeverity, nil
+    return s.agentSummaryBuilder.GetEventsCountBySeverity(eventsStats), nil
 }

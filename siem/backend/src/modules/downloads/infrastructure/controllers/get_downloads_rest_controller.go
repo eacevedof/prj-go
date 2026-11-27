@@ -1,7 +1,7 @@
 package controllers
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
@@ -25,7 +25,7 @@ func (c *GetDownloadsRestController) Invoke() *httpresponder.HttpResponder {
         return c.RespondError(err, "GetDownloadsRestController.Invoke")
     }
     getDownloadsResultDto, err := getdownloads.GetDownloadsServiceGetInstance().Invoke(
-        getdownloads.GetDownloadsDtoFromPrimitives(application.MergePrimitives(c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives)),
+        getdownloads.GetDownloadsDtoFromPrimitives(sharedservices.MergePrimitives(c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives)),
     )
     if err != nil {
         return c.RespondError(err, "GetDownloadsRestController.Invoke")

@@ -3,11 +3,12 @@ package collectcontainerstats
 import (
     "time"
 
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
     "siem-client/src/modules/docker/domain/enums"
     "siem-client/src/modules/docker/domain/services"
     "siem-client/src/modules/docker/infrastructure/repositories"
     "siem-client/src/modules/docker/infrastructure/traits"
-    "siem-client/src/modules/shared/application"
 )
 
 // CollectContainerStatsService cada stats_interval_seconds, una muestra de cpu, memoria y red de cada contenedor en
@@ -46,20 +47,26 @@ func (s *CollectContainerStatsService) Invoke(collectContainerStatsDto *CollectC
         return nil, err
     }
     now := time.Now().UTC()
-    lastRunUnix := int64(application.GetInt(statsState, enums.DockerStateKeyEnum.LAST_RUN_UNIX))
+    lastRunUnix := int64(sharedservices.GetInt(statsState, enums.DockerStateKeyEnum.LAST_RUN_UNIX))
     isDue := collectContainerStatsDto.IsForced() || now.Unix()-lastRunUnix >= int64(dockerConfigEntity.GetStatsIntervalSeconds())
     if !isDue {
         return CollectContainerStatsResultDtoFromPrimitives(map[string]any{"isNotDue": 1}), nil
     }
 
     socketPath := dockerConfigEntity.GetSocketPath()
-    containerEntities, err := s.containersReaderSocketRepository.GetAllContainerEntities(socketPath)
+    containerEntities, skippedContainerIds, err := s.containersReaderSocketRepository.GetAllContainerEntities(socketPath)
     if err != nil {
         return nil, s.GetDockerUnavailableException(socketPath, err)
     }
 
     previousCpuById, _ := statsState[enums.DockerStateKeyEnum.CPU_BY_CONTAINER_ID].(map[string]any)
     nextCpuById := map[string]any{}
+    // un contenedor que no se ha dejado inspeccionar conserva su ultima cpu, para el delta de la pasada siguiente
+    for _, containerId := range skippedContainerIds {
+        if previousCpu, isKnown := previousCpuById[containerId]; isKnown {
+            nextCpuById[containerId] = previousCpu
+        }
+    }
     events := []map[string]any{}
     for _, containerEntity := range containerEntities {
         if !containerEntity.IsRunning() {

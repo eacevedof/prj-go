@@ -1,6 +1,9 @@
 package enqueueingestbatch
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 // EnqueueIngestBatchDto un lote del siem-client. eventsJson es el array "events" del body ya serializado (el dto solo
 // lleva primitivos) y eventsCount cuantos trae (-1 si "events" no era un array). La ip del host es la de la peticion
@@ -20,14 +23,14 @@ type EnqueueIngestBatchDto struct {
 func EnqueueIngestBatchDtoFromPrimitives(primitives map[string]any) *EnqueueIngestBatchDto {
     return &EnqueueIngestBatchDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
-        authAgentId:      application.GetInt(primitives, "authAgentId"),
-        batchUuid:        application.GetTrimmedString(primitives, "batchUuid"),
-        hostName:         application.GetTrimmedString(primitives, "hostName"),
-        hostOs:           application.GetTrimmedString(primitives, "hostOs"),
-        clientVersion:    application.GetTrimmedString(primitives, "clientVersion"),
-        clientPath:       application.GetTrimmedString(primitives, "clientPath"),
-        eventsJson:       application.GetTrimmedString(primitives, "eventsJson"),
-        eventsCount:      application.GetInt(primitives, "eventsCount"),
+        authAgentId:      sharedservices.GetInt(primitives, "authAgentId"),
+        batchUuid:        sharedservices.GetTrimmedString(primitives, "batchUuid"),
+        hostName:         sharedservices.GetTrimmedString(primitives, "hostName"),
+        hostOs:           sharedservices.GetTrimmedString(primitives, "hostOs"),
+        clientVersion:    sharedservices.GetTrimmedString(primitives, "clientVersion"),
+        clientPath:       sharedservices.GetTrimmedString(primitives, "clientPath"),
+        eventsJson:       sharedservices.GetTrimmedString(primitives, "eventsJson"),
+        eventsCount:      sharedservices.GetInt(primitives, "eventsCount"),
     }
 }
 

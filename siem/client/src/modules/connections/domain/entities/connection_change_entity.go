@@ -1,7 +1,7 @@
 package entities
 
 import (
-    "siem-client/src/modules/shared/application"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     "siem-client/src/modules/connections/domain/enums"
 )
@@ -26,9 +26,9 @@ func ConnectionChangeEntityFromPrimitives(primitives map[string]any) *Connection
     }
     isInitial, _ := primitives[enums.NetConnectionAttributeEnum.IS_INITIAL].(bool)
     return &ConnectionChangeEntity{
-        action:               application.GetTrimmedString(primitives, enums.NetConnectionAttributeEnum.ACTION),
+        action:               sharedservices.GetTrimmedString(primitives, enums.NetConnectionAttributeEnum.ACTION),
         connectionPrimitives: connectionPrimitives,
-        durationSeconds:      max(0, application.GetInt(primitives, enums.NetConnectionAttributeEnum.DURATION_SECONDS)),
+        durationSeconds:      max(0, sharedservices.GetInt(primitives, enums.NetConnectionAttributeEnum.DURATION_SECONDS)),
         isInitial:            isInitial,
     }
 }

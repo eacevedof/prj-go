@@ -3,7 +3,7 @@ package repositories
 import (
     "fmt"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
 
     "siem-backend/src/modules/projects/domain/entities"
@@ -55,7 +55,7 @@ func (r *ProjectsReaderSqliteRepository) DoesProjectNameExist(projectName string
     if err != nil || len(rows) == 0 {
         return false, err
     }
-    return application.ToInt(rows[0]["n_rows"]) > 0, nil
+    return sharedservices.ToInt(rows[0]["n_rows"]) > 0, nil
 }
 
 // DoesProjectNameExistInOtherProject al editar: el nombre lo tiene otro proyecto que no es excludedProjectId.
@@ -73,7 +73,7 @@ func (r *ProjectsReaderSqliteRepository) DoesProjectNameExistInOtherProject(proj
     if err != nil || len(rows) == 0 {
         return false, err
     }
-    return application.ToInt(rows[0]["n_rows"]) > 0, nil
+    return sharedservices.ToInt(rows[0]["n_rows"]) > 0, nil
 }
 
 func (r *ProjectsReaderSqliteRepository) getFirstProjectEntity(rows []map[string]any, err error) (*entities.ProjectEntity, error) {

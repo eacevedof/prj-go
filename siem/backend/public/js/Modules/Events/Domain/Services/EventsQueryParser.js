@@ -8,12 +8,16 @@ import { TIME_RANGE_SECONDS, TimeRangeEnum } from "/js/Modules/Events/Domain/Enu
 
 const UTC_DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const VALUES_SEPARATOR = ",";
+// una columna es un campo del evento (severity, project...) o un attribute (attributes.product)
+const COLUMN_PATTERN = /^[a-z_]+(\.[A-Za-z0-9_.-]+)?$/;
+const MAX_COLUMNS = 20;
 
 /**
  * El estado del visor de eventos vive entero en el hash (#/events?range=24h&severity=error,critical&not_source_name=x)
  * para poder guardar o compartir la url. Este servicio lo traduce en los dos sentidos y lo transforma (añadir, quitar
  * o invertir un filtro) sin tocar el original. Estado:
- *   {search, range, from, to, include: {campo: [valores]}, exclude: {campo: [valores]}, page, refresh}
+ *   {search, range, from, to, include: {campo: [valores]}, exclude: {campo: [valores]}, page, refresh, columns}
+ * columns = las columnas elegidas del listado en su orden ([] = las de siempre).
  * range y from/to son excluyentes: con un atajo (range) from y to van vacios; con rango a medida, range va vacio.
  * Funciones puras: sin DOM ni reloj.
  */
@@ -40,6 +44,7 @@ export class EventsQueryParser {
             exclude: {},
             page: Math.max(EventsPaginationEnum.FIRST_PAGE, Math.trunc(Number(query[EventsKeyEnum.PAGE])) || EventsPaginationEnum.FIRST_PAGE),
             refresh: EVENTS_REFRESH_VALUES.includes(query[EventsKeyEnum.REFRESH]) ? query[EventsKeyEnum.REFRESH] : EventsRefreshEnum.DEFAULT,
+            columns: this.#getColumns(query[EventsKeyEnum.COLUMNS]),
         };
 
         const range = String(query[EventsKeyEnum.RANGE] ?? "");
@@ -81,6 +86,7 @@ export class EventsQueryParser {
         });
         if (state.page > EventsPaginationEnum.FIRST_PAGE) query[EventsKeyEnum.PAGE] = String(state.page);
         if (state.refresh !== EventsRefreshEnum.DEFAULT) query[EventsKeyEnum.REFRESH] = state.refresh;
+        if (state.columns?.length) query[EventsKeyEnum.COLUMNS] = state.columns.join(VALUES_SEPARATOR);
         return query;
     }
 
@@ -206,6 +212,48 @@ export class EventsQueryParser {
     }
 
     /**
+     * Añade la columna al final o, si ya estaba, la quita. La pagina no cambia (solo cambia lo que se ve).
+     * @param {Object} state
+     * @param {string} column
+     * @returns {Object} estado nuevo
+     */
+    getStateWithColumnToggled(state, column) {
+        const nextState = this.#getCopy(state);
+        if (nextState.columns.includes(column)) {
+            nextState.columns = nextState.columns.filter((current) => current !== column);
+            return nextState;
+        }
+        nextState.columns = this.#getColumns([...nextState.columns, column].join(VALUES_SEPARATOR));
+        return nextState;
+    }
+
+    /**
+     * Mueve una columna un puesto (-1 izquierda, 1 derecha); en el borde no hace nada.
+     * @param {Object} state
+     * @param {string} column
+     * @param {number} offset
+     * @returns {Object} estado nuevo
+     */
+    getStateWithColumnMoved(state, column, offset) {
+        const nextState = this.#getCopy(state);
+        const index = nextState.columns.indexOf(column);
+        const nextIndex = index + Math.sign(offset);
+        if (index < 0 || nextIndex < 0 || nextIndex >= nextState.columns.length) return nextState;
+        [nextState.columns[index], nextState.columns[nextIndex]] = [nextState.columns[nextIndex], nextState.columns[index]];
+        return nextState;
+    }
+
+    /**
+     * @param {Object} state
+     * @returns {Object} estado nuevo con las columnas de siempre
+     */
+    getStateWithoutColumns(state) {
+        const nextState = this.#getCopy(state);
+        nextState.columns = [];
+        return nextState;
+    }
+
+    /**
      * @param {string} utcDateTime
      * @returns {boolean} "YYYY-MM-DD HH:MM:SS"
      */
@@ -218,8 +266,13 @@ export class EventsQueryParser {
         return [...new Set(values)];
     }
 
+    // columnas validas, sin repetir y como mucho MAX_COLUMNS
+    #getColumns(rawColumns) {
+        return this.#getValues(rawColumns).filter((column) => COLUMN_PATTERN.test(column)).slice(0, MAX_COLUMNS);
+    }
+
     #getCopy(state) {
-        const copy = { ...state, include: {}, exclude: {} };
+        const copy = { ...state, include: {}, exclude: {}, columns: [...(state.columns ?? [])] };
         EVENT_FILTER_FIELDS.forEach((field) => {
             copy.include[field] = [...(state.include?.[field] ?? [])];
             copy.exclude[field] = [...(state.exclude?.[field] ?? [])];

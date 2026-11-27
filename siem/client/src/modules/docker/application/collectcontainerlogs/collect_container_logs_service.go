@@ -53,7 +53,7 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
         return nil, err
     }
     socketPath := dockerConfigEntity.GetSocketPath()
-    containerEntities, err := s.containersReaderSocketRepository.GetAllContainerEntities(socketPath)
+    containerEntities, skippedContainerIds, err := s.containersReaderSocketRepository.GetAllContainerEntities(socketPath)
     if err != nil {
         return nil, s.GetDockerUnavailableException(socketPath, err)
     }
@@ -61,6 +61,12 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
     isInitialized := logsState[enums.DockerStateKeyEnum.IS_INITIALIZED] == true
     lastTsById, _ := logsState[enums.DockerStateKeyEnum.LAST_TS_BY_CONTAINER_ID].(map[string]any)
     nextLastTsById := map[string]any{}
+    // un contenedor que no se ha dejado inspeccionar conserva su cursor: sin el, la pasada siguiente repetiria lineas
+    for _, containerId := range skippedContainerIds {
+        if lastTs, hasCursor := lastTsById[containerId]; hasCursor {
+            nextLastTsById[containerId] = lastTs
+        }
+    }
     selfContainerIdPrefix := s.getSelfContainerIdPrefix()
     now := time.Now().UTC()
     events := []map[string]any{}

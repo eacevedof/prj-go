@@ -7,6 +7,7 @@ import (
     "siem-backend/src/modules/shared/infrastructure/components/datetimer"
     "siem-backend/src/modules/shared/infrastructure/components/token"
     "siem-backend/src/modules/shared/infrastructure/components/uuid"
+    "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
     "siem-backend/src/modules/shared/infrastructure/traits"
     sharedexceptions "siem-backend/src/modules/shared/infrastructure/exceptions"
 
@@ -31,6 +32,7 @@ type CreateAgentService struct {
     projectsReaderSqliteRepository *projectsrepositories.ProjectsReaderSqliteRepository
     agentsReaderSqliteRepository   *repositories.AgentsReaderSqliteRepository
     agentsWriterSqliteRepository   *repositories.AgentsWriterSqliteRepository
+    environmentReaderRawRepository *configuration.EnvironmentReaderRawRepository
 
     createAgentDto *CreateAgentDto
     projectEntity  *projectsentities.ProjectEntity
@@ -44,6 +46,7 @@ func CreateAgentServiceGetInstance() *CreateAgentService {
         projectsReaderSqliteRepository: projectsrepositories.ProjectsReaderSqliteRepositoryGetInstance(),
         agentsReaderSqliteRepository:   repositories.AgentsReaderSqliteRepositoryGetInstance(),
         agentsWriterSqliteRepository:   repositories.AgentsWriterSqliteRepositoryGetInstance(),
+        environmentReaderRawRepository: configuration.GetInstance(),
     }
 }
 
@@ -81,8 +84,9 @@ func (s *CreateAgentService) Invoke(createAgentDto *CreateAgentDto) (*CreateAgen
         return nil, err
     }
     return CreateAgentResultDtoFromPrimitives(map[string]any{
-        "agent":    entities.ToPrimitivesOrEmpty(agentEntity),
-        "apiToken": apiToken,
+        "agent":       entities.ToPrimitivesOrEmpty(agentEntity),
+        "apiToken":    apiToken,
+        "endpointUrl": s.environmentReaderRawRepository.GetIngestEndpointUrl(),
     }), nil
 }
 

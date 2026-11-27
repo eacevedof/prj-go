@@ -1,6 +1,6 @@
 package collecthostmetrics
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 type CollectHostMetricsDto struct {
     // true = muestrea todos los monitores ya, toque o no (./console metrics-collect --force=1)
@@ -8,7 +8,7 @@ type CollectHostMetricsDto struct {
 }
 
 func CollectHostMetricsDtoFromPrimitives(primitives map[string]any) *CollectHostMetricsDto {
-    return &CollectHostMetricsDto{isForced: application.GetInt(primitives, "isForced") == 1}
+    return &CollectHostMetricsDto{isForced: sharedservices.GetInt(primitives, "isForced") == 1}
 }
 
 func (d *CollectHostMetricsDto) IsForced() bool {

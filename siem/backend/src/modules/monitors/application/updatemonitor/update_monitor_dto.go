@@ -1,6 +1,7 @@
 package updatemonitor
 
 import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/application"
 
     "siem-backend/src/modules/monitors/application/monitorinput"
@@ -17,7 +18,7 @@ func UpdateMonitorDtoFromPrimitives(primitives map[string]any) *UpdateMonitorDto
     return &UpdateMonitorDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
         MonitorInput:     monitorinput.MonitorInputFromPrimitives(primitives),
-        monitorUuid:      application.GetTrimmedString(primitives, "monitorUuid"),
+        monitorUuid:      sharedservices.GetTrimmedString(primitives, "monitorUuid"),
     }
 }
 

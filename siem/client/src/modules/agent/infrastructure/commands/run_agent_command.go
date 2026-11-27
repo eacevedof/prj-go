@@ -10,8 +10,10 @@ import (
     "syscall"
     "time"
 
-    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
+    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
     sharedexceptions "siem-client/src/modules/shared/infrastructure/exceptions"
 
     "siem-client/src/modules/agentconfig/application/checkagentconfig"
@@ -31,12 +33,15 @@ import (
     "siem-client/src/modules/docker/application/collectdaemonevents"
     dockerexceptions "siem-client/src/modules/docker/domain/exceptions"
 
+    "siem-client/src/modules/infraversions/application/collectinfraversions"
+
     "siem-client/src/modules/shipper/application/sendspooledevents"
     shipperexceptions "siem-client/src/modules/shipper/domain/exceptions"
+
+    "siem-client/src/modules/agent/domain/enums"
 )
 
 const (
-    dateTimeFormat = "2006-01-02 15:04:05"
     // cada cuanto se pide al backend la config remota (los monitores del panel)
     remoteConfigSyncInterval = 60 * time.Second
     stepRemoteMonitors       = "config-monitors"
@@ -46,7 +51,8 @@ const (
 //   - al arrancar y cada 60 s: baja del backend su config remota (los monitores que se crean en el panel).
 //   - cada collect_interval_seconds: lineas nuevas de las carpetas vigiladas + comandos a los que les toca + metricas
 //     del host a las que les toca (cpu, memoria, disco, gpu, red) + conexiones de red que abren o cierran (si el
-//     panel tiene un monitor connections para este agente; solo Linux) + Docker
+//     panel tiene un monitor connections para este agente; solo Linux) + inventario de versiones de infra (si el panel
+//     tiene un monitor infra_versions; solo Linux) + Docker
 //     (estados, eventos del daemon, recursos si tocan, logs) -> spool.
 //   - cada send_interval_seconds: spool -> backend (o el latido si no hay nada).
 //
@@ -80,16 +86,17 @@ func (c *RunAgentCommand) Run() {
     }
 
     environment := configuration.GetInstance()
-    c.printLine(c.GetBlue(fmt.Sprintf(
-        "%s v%s -> %s · %d watchers, %d commands, %d metrics, connections %s, docker %s, remote config %s · collect every %d s, send every %d s",
+    c.printLine(c.GetBlue(sharedservices.Tr(
+        enums.AgentMessageEnum.STARTED_X_X_X_X_X_X_X_X_X_X_X_X,
         environment.GetAppName(), environment.GetAppVersion(), checkAgentConfigResultDto.GetEndpointUrl(),
         checkAgentConfigResultDto.GetWatchersCount(), checkAgentConfigResultDto.GetCommandsCount(),
         checkAgentConfigResultDto.GetMetricMonitorsCount(), c.getOnOff(checkAgentConfigResultDto.IsConnectionsEnabled()),
+        c.getOnOff(checkAgentConfigResultDto.IsInfraVersionsEnabled()),
         c.getOnOff(checkAgentConfigResultDto.IsDockerEnabled()),
         c.getOnOff(checkAgentConfigResultDto.IsRemoteConfigEnabled()),
         checkAgentConfigResultDto.GetCollectIntervalSeconds(), checkAgentConfigResultDto.GetSendIntervalSeconds(),
     )))
-    c.printStepWarningIfChanged(stepRemoteMonitors, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), " · "))
+    c.printStepWarningIfChanged(stepRemoteMonitors, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), enums.AgentMessageEnum.PARTS_SEPARATOR))
 
     stopContext, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
     defer stop()
@@ -112,6 +119,7 @@ func (c *RunAgentCommand) Run() {
             c.runDueCommands()
             c.collectHostMetrics()
             c.collectConnectionChanges()
+            c.collectInfraVersions()
             c.collectDocker()
             nextCollectAt = now.Add(collectInterval)
         }
@@ -122,7 +130,7 @@ func (c *RunAgentCommand) Run() {
 
         select {
         case <-stopContext.Done():
-            c.printLine("stop signal received: bye (pending events stay in the spool)")
+            c.printLine(enums.AgentMessageEnum.STOP_SIGNAL_RECEIVED)
             return
         case <-ticker.C:
         }
@@ -144,11 +152,11 @@ func (c *RunAgentCommand) syncRemoteConfig() {
         return
     }
     if c.lastErrorByStep[step] != "" {
-        c.printLine(c.GetGreen(step + ": remote config reachable again"))
+        c.printLine(c.GetGreen(sharedservices.Tr(enums.AgentMessageEnum.X_REMOTE_CONFIG_REACHABLE_AGAIN, step)))
     }
     c.lastErrorByStep[step] = ""
     if syncRemoteConfigResultDto.IsChanged() {
-        c.printLine(fmt.Sprintf("%s: remote config updated, %d monitors", step, syncRemoteConfigResultDto.GetMonitors()))
+        c.printLine(sharedservices.Tr(enums.AgentMessageEnum.X_REMOTE_CONFIG_UPDATED_X, step, syncRemoteConfigResultDto.GetMonitors()))
     }
 }
 
@@ -161,7 +169,7 @@ func (c *RunAgentCommand) printRemoteMonitorsWarnings() {
     if err != nil {
         return
     }
-    c.printStepWarningIfChanged(stepRemoteMonitors, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), " · "))
+    c.printStepWarningIfChanged(stepRemoteMonitors, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), enums.AgentMessageEnum.PARTS_SEPARATOR))
 }
 
 func (c *RunAgentCommand) collectHostMetrics() {
@@ -175,7 +183,7 @@ func (c *RunAgentCommand) collectHostMetrics() {
     }
     c.lastErrorByStep[step] = ""
     if collectHostMetricsResultDto.GetSampledMonitors() > 0 || collectHostMetricsResultDto.GetUnavailableMonitors() > 0 {
-        c.printLine(fmt.Sprintf("%s: %d sampled, %d not available", step,
+        c.printLine(sharedservices.Tr(enums.AgentMessageEnum.X_X_SAMPLED_X_NOT_AVAILABLE, step,
             collectHostMetricsResultDto.GetSampledMonitors(), collectHostMetricsResultDto.GetUnavailableMonitors()))
     }
 }
@@ -194,20 +202,57 @@ func (c *RunAgentCommand) collectConnectionChanges() {
     }
     c.lastErrorByStep[step] = ""
     if collectConnectionChangesResultDto.IsUnavailable() {
-        c.printLine(c.GetYellow(step + ": not available on this system (warned to the backend once)"))
+        c.printLine(c.GetYellow(sharedservices.Tr(enums.AgentMessageEnum.X_NOT_AVAILABLE_ON_THIS_SYSTEM, step)))
     }
     if !collectConnectionChangesResultDto.IsSampled() {
         return
     }
     unreadableWarning := ""
     if unreadableProcesses := collectConnectionChangesResultDto.GetUnreadableProcesses(); unreadableProcesses > 0 {
-        unreadableWarning = fmt.Sprintf("%d processes could not be read: their sockets show process ? (run as root)", unreadableProcesses)
+        unreadableWarning = sharedservices.Tr(enums.AgentMessageEnum.X_UNREADABLE_PROCESSES_SOCKETS, unreadableProcesses)
     }
     c.printStepWarningIfChanged(stepUnreadable, unreadableWarning)
     if collectConnectionChangesResultDto.GetOpened() > 0 || collectConnectionChangesResultDto.GetClosed() > 0 {
-        c.printLine(fmt.Sprintf("%s: %d opened, %d closed · %d watched", step,
+        c.printLine(sharedservices.Tr(enums.AgentMessageEnum.X_X_OPENED_X_CLOSED_X_WATCHED, step,
             collectConnectionChangesResultDto.GetOpened(), collectConnectionChangesResultDto.GetClosed(),
             collectConnectionChangesResultDto.GetConnections()))
+    }
+}
+
+// collectInfraVersions el monitor infra_versions del panel: sin el no hace nada (y olvida el inventario). Docker sin
+// respuesta, los procesos que no se han podido leer y los fallos parciales de la pasada (warnings) se avisan cuando
+// cambian, no en cada pasada.
+func (c *RunAgentCommand) collectInfraVersions() {
+    const step = "infra-versions-collect"
+    const stepDocker = "infra-versions-docker"
+    const stepUnreadable = "infra-versions-processes"
+    const stepWarnings = "infra-versions-warnings"
+    collectInfraVersionsResultDto, err := collectinfraversions.CollectInfraVersionsServiceGetInstance().Invoke(
+        collectinfraversions.CollectInfraVersionsDtoFromPrimitives(map[string]any{"agentPid": os.Getpid()}),
+    )
+    if err != nil {
+        c.printStepError(step, err)
+        return
+    }
+    c.lastErrorByStep[step] = ""
+    if collectInfraVersionsResultDto.IsUnavailable() {
+        c.printLine(c.GetYellow(sharedservices.Tr(enums.AgentMessageEnum.X_NOT_AVAILABLE_ON_THIS_SYSTEM, step)))
+    }
+    if !collectInfraVersionsResultDto.IsSampled() {
+        return
+    }
+    c.printStepWarningIfChanged(stepDocker, collectInfraVersionsResultDto.GetDockerWarning())
+    unreadableWarning := ""
+    if unreadableProcesses := collectInfraVersionsResultDto.GetUnreadableProcesses(); unreadableProcesses > 0 {
+        unreadableWarning = sharedservices.Tr(enums.AgentMessageEnum.X_UNREADABLE_PROCESSES_LISTENING_PROGRAMS, unreadableProcesses)
+    }
+    c.printStepWarningIfChanged(stepUnreadable, unreadableWarning)
+    c.printStepWarningIfChanged(stepWarnings, strings.Join(collectInfraVersionsResultDto.GetWarnings(), enums.AgentMessageEnum.PARTS_SEPARATOR))
+    if collectInfraVersionsResultDto.GetDetected()+collectInfraVersionsResultDto.GetChanged()+collectInfraVersionsResultDto.GetRemoved() > 0 {
+        c.printLine(sharedservices.Tr(enums.AgentMessageEnum.X_X_DETECTED_X_CHANGED_X_REMOVED_X_X, step,
+            collectInfraVersionsResultDto.GetDetected(), collectInfraVersionsResultDto.GetChanged(),
+            collectInfraVersionsResultDto.GetRemoved(), collectInfraVersionsResultDto.GetComponentsCount(),
+            collectInfraVersionsResultDto.GetExposedComponentsCount()))
     }
 }
 
@@ -223,14 +268,14 @@ func (c *RunAgentCommand) collectFileLines() {
 
     problems := []string{}
     if missingFolders := collectFileLinesResultDto.GetMissingFolders(); len(missingFolders) > 0 {
-        problems = append(problems, "missing folders: "+strings.Join(missingFolders, ", "))
+        problems = append(problems, sharedservices.Tr(enums.AgentMessageEnum.MISSING_FOLDERS_X, strings.Join(missingFolders, enums.AgentMessageEnum.LIST_SEPARATOR)))
     }
     if unreadableFiles := collectFileLinesResultDto.GetUnreadableFiles(); len(unreadableFiles) > 0 {
-        problems = append(problems, "unreadable files: "+strings.Join(unreadableFiles, ", "))
+        problems = append(problems, sharedservices.Tr(enums.AgentMessageEnum.UNREADABLE_FILES_X, strings.Join(unreadableFiles, enums.AgentMessageEnum.LIST_SEPARATOR)))
     }
-    c.printStepWarningIfChanged(step, strings.Join(problems, " · "))
+    c.printStepWarningIfChanged(step, strings.Join(problems, enums.AgentMessageEnum.PARTS_SEPARATOR))
     if collectFileLinesResultDto.GetLinesCollected() > 0 {
-        c.printLine(fmt.Sprintf("%s: %d lines from %d files", step,
+        c.printLine(sharedservices.Tr(enums.AgentMessageEnum.X_X_LINES_FROM_X_FILES, step,
             collectFileLinesResultDto.GetLinesCollected(), collectFileLinesResultDto.GetFilesRead()))
     }
 }
@@ -246,7 +291,7 @@ func (c *RunAgentCommand) runDueCommands() {
     }
     c.lastErrorByStep[step] = ""
     if runDueCommandsResultDto.GetRanCommands() > 0 {
-        c.printLine(fmt.Sprintf("%s: %d ran, %d with exit code != 0", step,
+        c.printLine(sharedservices.Tr(enums.AgentMessageEnum.X_X_RAN_X_FAILED, step,
             runDueCommandsResultDto.GetRanCommands(), runDueCommandsResultDto.GetFailedCommands()))
     }
 }
@@ -288,7 +333,7 @@ func (c *RunAgentCommand) collectDocker() {
     }
 
     if c.lastErrorByStep[step] != "" {
-        c.printLine(c.GetGreen(step + ": docker reachable again"))
+        c.printLine(c.GetGreen(sharedservices.Tr(enums.AgentMessageEnum.X_DOCKER_REACHABLE_AGAIN, step)))
     }
     c.lastErrorByStep[step] = ""
     changes := collectContainerStatesResultDto.GetChanges()
@@ -298,7 +343,7 @@ func (c *RunAgentCommand) collectDocker() {
     if changes+daemonEvents+sampledContainers+logLines == 0 {
         return
     }
-    c.printLine(fmt.Sprintf("%s: %d containers (%d running) · %d changes · %d daemon events · %d stats · %d log lines", step,
+    c.printLine(sharedservices.Tr(enums.AgentMessageEnum.X_DOCKER_SUMMARY_X_X_X_X_X_X, step,
         collectContainerStatesResultDto.GetContainers(), collectContainerStatesResultDto.GetRunningContainers(),
         changes, daemonEvents, sampledContainers, logLines))
 }
@@ -313,12 +358,12 @@ func (c *RunAgentCommand) sendSpooledEvents() {
         return
     }
     if c.lastErrorByStep[step] != "" {
-        c.printLine(c.GetGreen(step + ": backend reachable again"))
+        c.printLine(c.GetGreen(sharedservices.Tr(enums.AgentMessageEnum.X_BACKEND_REACHABLE_AGAIN, step)))
     }
     c.lastErrorByStep[step] = ""
 
     if sendSpooledEventsResultDto.GetSentBatches() > 0 || sendSpooledEventsResultDto.GetRejectedBatches() > 0 || sendSpooledEventsResultDto.GetDroppedBatches() > 0 {
-        c.printLine(fmt.Sprintf("%s: %d events in %d batches sent · %d rejected · %d dropped · %d pending", step,
+        c.printLine(sharedservices.Tr(enums.AgentMessageEnum.X_X_EVENTS_IN_X_BATCHES_X_X_X, step,
             sendSpooledEventsResultDto.GetSentEvents(), sendSpooledEventsResultDto.GetSentBatches(),
             sendSpooledEventsResultDto.GetRejectedBatches(), sendSpooledEventsResultDto.GetDroppedBatches(),
             sendSpooledEventsResultDto.GetPendingBatches()))
@@ -341,7 +386,7 @@ func (c *RunAgentCommand) printStepError(step string, err error) {
     }
     c.lastErrorByStep[step] = err.Error()
     c.LogWarning(err.Error(), "RunAgentCommand."+step)
-    c.printLine(c.GetRed(step + ": " + err.Error()))
+    c.printLine(c.GetRed(sharedservices.Tr(enums.AgentMessageEnum.X_X, step, err.Error())))
 }
 
 func (c *RunAgentCommand) printStepWarningIfChanged(step string, warning string) {
@@ -351,17 +396,17 @@ func (c *RunAgentCommand) printStepWarningIfChanged(step string, warning string)
     c.lastErrorByStep[step] = warning
     if warning != "" {
         c.LogWarning(warning, "RunAgentCommand."+step)
-        c.printLine(c.GetYellow(step + ": " + warning))
+        c.printLine(c.GetYellow(sharedservices.Tr(enums.AgentMessageEnum.X_X, step, warning)))
     }
 }
 
 func (c *RunAgentCommand) printLine(line string) {
-    fmt.Printf("[%s] %s\n", time.Now().UTC().Format(dateTimeFormat), line)
+    fmt.Println(sharedservices.Tr(enums.AgentMessageEnum.CONSOLE_LINE_X_X, time.Now().UTC().Format(sharedenums.DateTimeFormatEnum.CONSOLE_DATE_TIME), line))
 }
 
 func (c *RunAgentCommand) getOnOff(isOn bool) string {
     if isOn {
-        return "on"
+        return enums.AgentMessageEnum.ON
     }
-    return "off"
+    return enums.AgentMessageEnum.OFF
 }

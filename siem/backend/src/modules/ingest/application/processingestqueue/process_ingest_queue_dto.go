@@ -1,6 +1,7 @@
 package processingestqueue
 
 import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/application"
 
     "siem-backend/src/modules/ingest/domain/enums"
@@ -14,8 +15,8 @@ type ProcessIngestQueueDto struct {
 func ProcessIngestQueueDtoFromPrimitives(primitives map[string]any) *ProcessIngestQueueDto {
     maxBatches := enums.IngestLimitEnum.MAX_BATCHES_DEFAULT
     // "" (opcion de consola sin pasar) cuenta como ausente
-    if application.GetTrimmedString(primitives, "maxBatches") != "" {
-        maxBatches = application.GetInt(primitives, "maxBatches")
+    if sharedservices.GetTrimmedString(primitives, "maxBatches") != "" {
+        maxBatches = sharedservices.GetInt(primitives, "maxBatches")
     }
     return &ProcessIngestQueueDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),

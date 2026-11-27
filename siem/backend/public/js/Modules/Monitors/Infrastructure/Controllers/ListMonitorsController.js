@@ -7,6 +7,7 @@ import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscri
 
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
 
+import { MonitorsEventEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsEventEnum.js";
 import { MonitorsMessageEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsMessageEnum.js";
 import { ListMonitorsDto } from "/js/Modules/Monitors/Application/ListMonitors/ListMonitorsDto.js";
 import { ListMonitorsService } from "/js/Modules/Monitors/Application/ListMonitors/ListMonitorsService.js";
@@ -60,6 +61,7 @@ export class ListMonitorsController {
                 })
             );
             this.#monitorsView.renderMonitors(listMonitorsResultDto.getMonitors());
+            this.#dispatcher.dispatch(MonitorsEventEnum.MONITORS_LISTED, { monitors: listMonitorsResultDto.getMonitors() });
         }
         catch (error) {
             if (error instanceof MonitorsException && error.getCode() === HttpCodeEnum.UNAUTHORIZED) {

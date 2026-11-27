@@ -3,8 +3,9 @@ package entities
 import (
     "strings"
 
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
     "siem-client/src/modules/docker/domain/enums"
-    "siem-client/src/modules/shared/application"
 )
 
 const SHORT_ID_LENGTH = 12
@@ -26,22 +27,22 @@ type ContainerEntity struct {
 
 // ContainerEntityFromInspect el JSON de inspect ya decodificado (numeros como float64).
 func ContainerEntityFromInspect(inspect map[string]any) *ContainerEntity {
-    state, _ := inspect["State"].(map[string]any)
-    health, _ := state["Health"].(map[string]any)
-    containerConfig, _ := inspect["Config"].(map[string]any)
-    isOomKilled, _ := state["OOMKilled"].(bool)
-    isTty, _ := containerConfig["Tty"].(bool)
+    state, _ := inspect[enums.DockerInspectKeyEnum.STATE].(map[string]any)
+    health, _ := state[enums.DockerInspectKeyEnum.HEALTH].(map[string]any)
+    containerConfig, _ := inspect[enums.DockerInspectKeyEnum.CONFIG].(map[string]any)
+    isOomKilled, _ := state[enums.DockerInspectKeyEnum.OOM_KILLED].(bool)
+    isTty, _ := containerConfig[enums.DockerInspectKeyEnum.TTY].(bool)
     return &ContainerEntity{
-        id:           application.GetTrimmedString(inspect, "Id"),
-        name:         strings.TrimPrefix(application.GetTrimmedString(inspect, "Name"), "/"),
-        image:        application.GetTrimmedString(containerConfig, "Image"),
-        status:       application.GetTrimmedString(state, "Status"),
-        health:       application.GetTrimmedString(health, "Status"),
-        exitCode:     application.GetInt(state, "ExitCode"),
+        id:           sharedservices.GetTrimmedString(inspect, enums.DockerInspectKeyEnum.ID),
+        name:         strings.TrimPrefix(sharedservices.GetTrimmedString(inspect, enums.DockerInspectKeyEnum.NAME), enums.INSPECT_NAME_PREFIX),
+        image:        sharedservices.GetTrimmedString(containerConfig, enums.DockerInspectKeyEnum.IMAGE),
+        status:       sharedservices.GetTrimmedString(state, enums.DockerInspectKeyEnum.STATUS),
+        health:       sharedservices.GetTrimmedString(health, enums.DockerInspectKeyEnum.STATUS),
+        exitCode:     sharedservices.GetInt(state, enums.DockerInspectKeyEnum.EXIT_CODE),
         isOomKilled:  isOomKilled,
-        restartCount: application.GetInt(inspect, "RestartCount"),
+        restartCount: sharedservices.GetInt(inspect, enums.DockerInspectKeyEnum.RESTART_COUNT),
         isTty:        isTty,
-        finishedAt:   application.GetTrimmedString(state, "FinishedAt"),
+        finishedAt:   sharedservices.GetTrimmedString(state, enums.DockerInspectKeyEnum.FINISHED_AT),
     }
 }
 
@@ -50,13 +51,13 @@ func ContainerEntityFromStatePrimitives(containerId string, primitives map[strin
     isOomKilled, _ := primitives[enums.DockerAttributeEnum.IS_OOM_KILLED].(bool)
     return &ContainerEntity{
         id:           containerId,
-        name:         application.GetTrimmedString(primitives, enums.DockerAttributeEnum.NAME),
-        image:        application.GetTrimmedString(primitives, enums.DockerAttributeEnum.IMAGE),
-        status:       application.GetTrimmedString(primitives, enums.DockerAttributeEnum.STATUS),
-        health:       application.GetTrimmedString(primitives, enums.DockerAttributeEnum.HEALTH),
-        exitCode:     application.GetInt(primitives, enums.DockerAttributeEnum.EXIT_CODE),
+        name:         sharedservices.GetTrimmedString(primitives, enums.DockerAttributeEnum.NAME),
+        image:        sharedservices.GetTrimmedString(primitives, enums.DockerAttributeEnum.IMAGE),
+        status:       sharedservices.GetTrimmedString(primitives, enums.DockerAttributeEnum.STATUS),
+        health:       sharedservices.GetTrimmedString(primitives, enums.DockerAttributeEnum.HEALTH),
+        exitCode:     sharedservices.GetInt(primitives, enums.DockerAttributeEnum.EXIT_CODE),
         isOomKilled:  isOomKilled,
-        restartCount: application.GetInt(primitives, enums.DockerAttributeEnum.RESTART_COUNT),
+        restartCount: sharedservices.GetInt(primitives, enums.DockerAttributeEnum.RESTART_COUNT),
     }
 }
 

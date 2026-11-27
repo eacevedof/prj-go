@@ -1,6 +1,7 @@
 package updateagent
 
 import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/application"
 
     "siem-backend/src/modules/agents/domain/entities"
@@ -18,17 +19,17 @@ type UpdateAgentDto struct {
 
 func UpdateAgentDtoFromPrimitives(primitives map[string]any) *UpdateAgentDto {
     heartbeatIntervalSeconds := entities.DEFAULT_HEARTBEAT_INTERVAL_SECONDS
-    if application.GetTrimmedString(primitives, "heartbeatIntervalSeconds") != "" {
-        heartbeatIntervalSeconds = application.GetInt(primitives, "heartbeatIntervalSeconds")
+    if sharedservices.GetTrimmedString(primitives, "heartbeatIntervalSeconds") != "" {
+        heartbeatIntervalSeconds = sharedservices.GetInt(primitives, "heartbeatIntervalSeconds")
     }
     isEnabled := true
     if rawIsEnabled, isSet := primitives["isEnabled"]; isSet && rawIsEnabled != nil {
-        isEnabled = application.ToInt(rawIsEnabled) == 1
+        isEnabled = sharedservices.ToInt(rawIsEnabled) == 1
     }
     return &UpdateAgentDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
-        agentUuid:                application.GetTrimmedString(primitives, "agentUuid"),
-        agentName:                application.GetTrimmedString(primitives, "agentName"),
+        agentUuid:                sharedservices.GetTrimmedString(primitives, "agentUuid"),
+        agentName:                sharedservices.GetTrimmedString(primitives, "agentName"),
         heartbeatIntervalSeconds: heartbeatIntervalSeconds,
         isEnabled:                isEnabled,
     }

@@ -1,14 +1,14 @@
 package monitorinput
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/monitors/domain/enums"
     "siem-backend/src/modules/monitors/domain/entities"
 )
 
 // MonitorInput los campos editables de un monitor, comunes al alta y a la edicion: los embeben CreateMonitorDto y
-// UpdateMonitorDto. Solo primitivos. is_enabled ausente = activo; interval_seconds ausente = 60 (connections, 30).
+// UpdateMonitorDto. Solo primitivos. is_enabled ausente = activo; interval_seconds ausente = 60 (connections, 30; infra_versions, 21600).
 type MonitorInput struct {
     agentUuid         string
     monitorType       string
@@ -23,23 +23,26 @@ type MonitorInput struct {
 func MonitorInputFromPrimitives(primitives map[string]any) MonitorInput {
     isEnabled := true
     if rawIsEnabled, isSet := primitives["isEnabled"]; isSet && rawIsEnabled != nil {
-        isEnabled = application.ToInt(rawIsEnabled) == 1
+        isEnabled = sharedservices.ToInt(rawIsEnabled) == 1
     }
     monitorConfig, _ := primitives["config"].(map[string]any)
     if monitorConfig == nil {
         monitorConfig = map[string]any{}
     }
-    monitorType := application.GetTrimmedString(primitives, "monitorType")
+    monitorType := sharedservices.GetTrimmedString(primitives, "monitorType")
     defaultIntervalSeconds := enums.MonitorFieldsLimitEnum.INTERVAL_SECONDS_DEFAULT
-    if monitorType == enums.MonitorTypeEnum.CONNECTIONS {
+    switch monitorType {
+    case enums.MonitorTypeEnum.CONNECTIONS:
         defaultIntervalSeconds = enums.MonitorFieldsLimitEnum.CONNECTIONS_INTERVAL_SECONDS_DEFAULT
+    case enums.MonitorTypeEnum.INFRA_VERSIONS:
+        defaultIntervalSeconds = enums.MonitorFieldsLimitEnum.INFRA_INTERVAL_SECONDS_DEFAULT
     }
     return MonitorInput{
-        agentUuid:         application.GetTrimmedString(primitives, "agentUuid"),
+        agentUuid:         sharedservices.GetTrimmedString(primitives, "agentUuid"),
         monitorType:       monitorType,
-        monitorName:       application.GetTrimmedString(primitives, "monitorName"),
+        monitorName:       sharedservices.GetTrimmedString(primitives, "monitorName"),
         isEnabled:         isEnabled,
-        intervalSeconds:   application.GetIntOrDefault(primitives, "intervalSeconds", defaultIntervalSeconds),
+        intervalSeconds:   sharedservices.GetIntOrDefault(primitives, "intervalSeconds", defaultIntervalSeconds),
         monitorConfig:     monitorConfig,
         warningThreshold:  entities.GetFloatOrNil(primitives["warningThreshold"]),
         criticalThreshold: entities.GetFloatOrNil(primitives["criticalThreshold"]),

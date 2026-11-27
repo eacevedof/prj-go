@@ -1,6 +1,6 @@
 package processingestqueue
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // ProcessIngestQueuePrimitives lo que imprime ./console ingest-queue-process (claves en este orden).
 type ProcessIngestQueuePrimitives struct {
@@ -19,10 +19,10 @@ type ProcessIngestQueueResultDto struct {
 
 func ProcessIngestQueueResultDtoFromPrimitives(primitives map[string]any) *ProcessIngestQueueResultDto {
     return &ProcessIngestQueueResultDto{
-        processedBatches: application.GetInt(primitives, "processedBatches"),
-        failedBatches:    application.GetInt(primitives, "failedBatches"),
-        insertedEvents:   application.GetInt(primitives, "insertedEvents"),
-        skippedEvents:    application.GetInt(primitives, "skippedEvents"),
+        processedBatches: sharedservices.GetInt(primitives, "processedBatches"),
+        failedBatches:    sharedservices.GetInt(primitives, "failedBatches"),
+        insertedEvents:   sharedservices.GetInt(primitives, "insertedEvents"),
+        skippedEvents:    sharedservices.GetInt(primitives, "skippedEvents"),
     }
 }
 

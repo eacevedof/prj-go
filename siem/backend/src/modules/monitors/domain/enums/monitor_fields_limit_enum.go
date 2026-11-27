@@ -24,6 +24,11 @@ var MonitorFieldsLimitEnum = struct {
     PORT_MAX                             int
     // separador de esas listas cuando llegan como texto ("sshd, nginx")
     LIST_SEPARATOR string
+
+    // infra_versions: el inventario de versiones cambia poco (por defecto cada 6 h); menos de 5 min no aporta y cuesta
+    // un inspect por contenedor y un --version por servicio nativo en cada pasada
+    INFRA_INTERVAL_SECONDS_DEFAULT int
+    INFRA_INTERVAL_SECONDS_MIN     int
 }{
     INTERVAL_SECONDS_DEFAULT: 60,
     INTERVAL_SECONDS_MIN:     10,
@@ -41,4 +46,7 @@ var MonitorFieldsLimitEnum = struct {
     PORT_MIN:                             1,
     PORT_MAX:                             65535,
     LIST_SEPARATOR:                       ",",
+
+    INFRA_INTERVAL_SECONDS_DEFAULT: 21600,
+    INFRA_INTERVAL_SECONDS_MIN:     300,
 }

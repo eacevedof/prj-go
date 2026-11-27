@@ -135,3 +135,78 @@ var DockerMessageEnum = struct {
 }{
     DOCKER_UNAVAILABLE_X_X: "Docker not reachable at {0}: {1} (mount the socket into the agent)",
 }
+
+// DockerApiPathEnum rutas de la API de Docker Engine que se piden por el socket (solo GET).
+var DockerApiPathEnum = struct {
+    RUNNING_CONTAINERS string
+    ALL_CONTAINERS     string
+    CONTAINERS_PREFIX  string
+    INSPECT_SUFFIX     string
+    STATS_SUFFIX       string
+    LOGS_SUFFIX        string
+    VERSION            string
+}{
+    RUNNING_CONTAINERS: "/containers/json",
+    ALL_CONTAINERS:     "/containers/json?all=1",
+    CONTAINERS_PREFIX:  "/containers/",
+    INSPECT_SUFFIX:     "/json",
+    STATS_SUFFIX:       "/stats?stream=false&one-shot=true",
+    LOGS_SUFFIX:        "/logs?",
+    VERSION:            "/version",
+}
+
+// DockerInspectKeyEnum claves del JSON de la API de Docker: el resumen de GET /containers/json, el inspect de
+// GET /containers/{id}/json y GET /version. Las usan este modulo e infraversions.
+var DockerInspectKeyEnum = struct {
+    ID               string
+    NAME             string
+    // los nombres de un contenedor en la lista (GET /containers/json: ["/cont-nginx"]); el inspect trae NAME
+    NAMES            string
+    STATE            string
+    STATUS           string
+    RUNNING          string
+    HEALTH           string
+    OOM_KILLED       string
+    EXIT_CODE        string
+    FINISHED_AT      string
+    RESTART_COUNT    string
+    CONFIG           string
+    IMAGE            string
+    ENV              string
+    LABELS           string
+    TTY              string
+    HOST_CONFIG      string
+    NETWORK_MODE     string
+    NETWORK_SETTINGS string
+    PORTS            string
+    HOST_IP          string
+    HOST_PORT        string
+    VERSION          string
+}{
+    ID:               "Id",
+    NAME:             "Name",
+    NAMES:            "Names",
+    STATE:            "State",
+    STATUS:           "Status",
+    RUNNING:          "Running",
+    HEALTH:           "Health",
+    OOM_KILLED:       "OOMKilled",
+    EXIT_CODE:        "ExitCode",
+    FINISHED_AT:      "FinishedAt",
+    RESTART_COUNT:    "RestartCount",
+    CONFIG:           "Config",
+    IMAGE:            "Image",
+    ENV:              "Env",
+    LABELS:           "Labels",
+    TTY:              "Tty",
+    HOST_CONFIG:      "HostConfig",
+    NETWORK_MODE:     "NetworkMode",
+    NETWORK_SETTINGS: "NetworkSettings",
+    PORTS:            "Ports",
+    HOST_IP:          "HostIp",
+    HOST_PORT:        "HostPort",
+    VERSION:          "Version",
+}
+
+// INSPECT_NAME_PREFIX el Name del inspect llega con una barra delante ("/cont-nginx").
+const INSPECT_NAME_PREFIX = "/"

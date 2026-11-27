@@ -1,8 +1,9 @@
-import { RouteHashEnum } from "/js/Modules/Shared/Domain/Enums/RouteHashEnum.js";
+import { IconEnum } from "/js/Modules/Shared/Domain/Enums/IconEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { Htmler } from "/js/Modules/Shared/Infrastructure/Components/Htmler.js";
 import { NumberFormatter } from "/js/Modules/Shared/Infrastructure/Components/NumberFormatter.js";
 import { TextFormatter } from "/js/Modules/Shared/Infrastructure/Components/TextFormatter.js";
+import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/NavigationView.js";
 
 import { ProjectHealthEnum } from "/js/Modules/Projects/Domain/Enums/ProjectHealthEnum.js";
 import { ProjectsEventEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsEventEnum.js";
@@ -24,7 +25,8 @@ const COUNT_CSS_ZERO = "count-zero";
 
 /**
  * Tabla de proyectos de la portada (patron task-js): filtros (texto y salud), una fila por proyecto con id, uuid,
- * nombre (y su descripcion debajo), warnings, errores y criticos de las ultimas 24 h, y acciones (editar, borrar).
+ * nombre (y su descripcion debajo), warnings, errores y criticos de las ultimas 24 h, y acciones ("Agentes y
+ * monitores", que abre su detalle; editar; borrar).
  * Borrar abre el modal que pide el nombre del proyecto (ProjectDeleteDialogView): se lleva agentes, monitores y eventos.
  * La tabla se repinta con cada auto-refresco; los filtros sobreviven (son estado de la vista).
  * Una sola instancia: guarda las referencias al DOM y los proyectos pintados.
@@ -37,6 +39,7 @@ export class ProjectsTableView {
     #htmler;
     #numberFormatter;
     #textFormatter;
+    #navigationView;
     #elements = {};
     #projectsByUuid = new Map();
     #textFilterTimeoutId = null;
@@ -46,6 +49,7 @@ export class ProjectsTableView {
         this.#htmler = Htmler.getInstance();
         this.#numberFormatter = NumberFormatter.getInstance();
         this.#textFormatter = TextFormatter.getInstance();
+        this.#navigationView = NavigationView.getInstance();
     }
 
     /**
@@ -192,10 +196,10 @@ export class ProjectsTableView {
         return `
 <tr>
     <td class="num row-id">${h.getEscaped(project[ProjectsKeyEnum.PROJECT_ID])}</td>
-    <td class="row-uuid"><span class="copyable"><code>${h.getEscaped(projectUuid)}</code>${h.getCopyButton(projectUuid)}</span></td>
+    <td class="row-uuid"><code>${h.getEscaped(projectUuid)}</code></td>
     <td class="row-main">
         <div class="row-main-head">
-            <a class="row-title project-link" href="${RouteHashEnum.PROJECTS}/${encodeURIComponent(projectUuid)}">${h.getEscaped(project[ProjectsKeyEnum.PROJECT_NAME])}</a>
+            <a class="row-title project-link" href="${h.getEscaped(this.#navigationView.getProjectDetailHash(projectUuid))}">${h.getEscaped(project[ProjectsKeyEnum.PROJECT_NAME])}</a>
             ${h.getBadge(project[ProjectsKeyEnum.PROJECT_HEALTH])}
         </div>
         ${this.#getHtmlProjectDescription(project[ProjectsKeyEnum.PROJECT_DESCRIPTION])}
@@ -237,7 +241,8 @@ export class ProjectsTableView {
     #getHtmlRowActions(projectUuid) {
         const h = this.#htmler;
         const escapedProjectUuid = h.getEscaped(projectUuid);
-        return `<button type="button" class="button button-small" data-action="${ACTION_EDIT}" data-project-uuid="${escapedProjectUuid}">${h.getEscaped(ProjectsTextEnum.EDIT)}</button>
-            <button type="button" class="button button-small button-danger" data-action="${ACTION_DELETE}" data-project-uuid="${escapedProjectUuid}">${h.getEscaped(ProjectsTextEnum.DELETE)}</button>`;
+        return `<a class="button button-small button-view" href="${h.getEscaped(this.#navigationView.getProjectDetailHash(projectUuid))}">${h.getEscaped(ProjectsTextEnum.AGENTS_AND_MONITORS)}${h.getIcon(IconEnum.ARROW_RIGHT)}</a>
+            <button type="button" class="button button-small button-edit" data-action="${ACTION_EDIT}" data-project-uuid="${escapedProjectUuid}">${h.getIcon(IconEnum.EDIT)}${h.getEscaped(ProjectsTextEnum.EDIT)}</button>
+            <button type="button" class="button button-small button-delete" data-action="${ACTION_DELETE}" data-project-uuid="${escapedProjectUuid}">${h.getIcon(IconEnum.TRASH)}${h.getEscaped(ProjectsTextEnum.DELETE)}</button>`;
     }
 }

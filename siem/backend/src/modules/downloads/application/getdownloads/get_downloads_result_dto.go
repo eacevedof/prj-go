@@ -1,6 +1,6 @@
 package getdownloads
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // DownloadPrimitives un binario del siem-client. url: publica (sin token), relativa al origen del panel.
 type DownloadPrimitives struct {
@@ -45,7 +45,7 @@ func GetDownloadsResultDtoFromPrimitives(primitives map[string]any) *GetDownload
         downloads = []DownloadPrimitives{}
     }
     return &GetDownloadsResultDto{
-        endpointUrl: application.GetTrimmedString(primitives, "endpointUrl"),
+        endpointUrl: sharedservices.GetTrimmedString(primitives, "endpointUrl"),
         downloads:   downloads,
         installers:  installers,
     }

@@ -1,7 +1,11 @@
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
+import { LoadLayoutPreferencesController } from "/js/Modules/Shared/Infrastructure/Controllers/LoadLayoutPreferencesController.js";
 import { RefreshScreenController } from "/js/Modules/Shared/Infrastructure/Controllers/RefreshScreenController.js";
+import { SaveLayoutPreferencesController } from "/js/Modules/Shared/Infrastructure/Controllers/SaveLayoutPreferencesController.js";
 import { CopyView } from "/js/Modules/Shared/Infrastructure/Views/CopyView.js";
+import { HelpTipView } from "/js/Modules/Shared/Infrastructure/Views/HelpTipView.js";
+import { LayoutView } from "/js/Modules/Shared/Infrastructure/Views/LayoutView.js";
 import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/NavigationView.js";
 
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
@@ -11,14 +15,10 @@ import { StartSessionController } from "/js/Modules/Session/Infrastructure/Contr
 import { AuthView } from "/js/Modules/Session/Infrastructure/Views/AuthView.js";
 import { SessionView } from "/js/Modules/Session/Infrastructure/Views/SessionView.js";
 
-import { GetDashboardController } from "/js/Modules/Dashboard/Infrastructure/Controllers/GetDashboardController.js";
-import { GetProjectDetailController } from "/js/Modules/Dashboard/Infrastructure/Controllers/GetProjectDetailController.js";
-import { DashboardView } from "/js/Modules/Dashboard/Infrastructure/Views/DashboardView.js";
-import { ProjectDetailView } from "/js/Modules/Dashboard/Infrastructure/Views/ProjectDetailView.js";
-
 import { CreateProjectController } from "/js/Modules/Projects/Infrastructure/Controllers/CreateProjectController.js";
 import { DeleteProjectController } from "/js/Modules/Projects/Infrastructure/Controllers/DeleteProjectController.js";
 import { FilterProjectsController } from "/js/Modules/Projects/Infrastructure/Controllers/FilterProjectsController.js";
+import { OpenDeleteProjectDialogController } from "/js/Modules/Projects/Infrastructure/Controllers/OpenDeleteProjectDialogController.js";
 import { UpdateProjectController } from "/js/Modules/Projects/Infrastructure/Controllers/UpdateProjectController.js";
 import { ProjectDeleteDialogView } from "/js/Modules/Projects/Infrastructure/Views/ProjectDeleteDialogView.js";
 import { ProjectDeletedView } from "/js/Modules/Projects/Infrastructure/Views/ProjectDeletedView.js";
@@ -28,22 +28,48 @@ import { ProjectsTableView } from "/js/Modules/Projects/Infrastructure/Views/Pro
 import { CreateAgentController } from "/js/Modules/Agents/Infrastructure/Controllers/CreateAgentController.js";
 import { DeleteAgentController } from "/js/Modules/Agents/Infrastructure/Controllers/DeleteAgentController.js";
 import { FilterAgentsController } from "/js/Modules/Agents/Infrastructure/Controllers/FilterAgentsController.js";
+import { FilterAllAgentsController } from "/js/Modules/Agents/Infrastructure/Controllers/FilterAllAgentsController.js";
+import { ListAllAgentsController } from "/js/Modules/Agents/Infrastructure/Controllers/ListAllAgentsController.js";
+import { RenewAgentTokenController } from "/js/Modules/Agents/Infrastructure/Controllers/RenewAgentTokenController.js";
 import { UpdateAgentController } from "/js/Modules/Agents/Infrastructure/Controllers/UpdateAgentController.js";
 import { AgentFormView } from "/js/Modules/Agents/Infrastructure/Views/AgentFormView.js";
+import { AgentsListView } from "/js/Modules/Agents/Infrastructure/Views/AgentsListView.js";
 import { AgentsTableView } from "/js/Modules/Agents/Infrastructure/Views/AgentsTableView.js";
 
 import { CreateMonitorController } from "/js/Modules/Monitors/Infrastructure/Controllers/CreateMonitorController.js";
 import { DeleteMonitorController } from "/js/Modules/Monitors/Infrastructure/Controllers/DeleteMonitorController.js";
+import { FilterAllMonitorsController } from "/js/Modules/Monitors/Infrastructure/Controllers/FilterAllMonitorsController.js";
+import { FilterMonitorsController } from "/js/Modules/Monitors/Infrastructure/Controllers/FilterMonitorsController.js";
+import { ListAllMonitorsController } from "/js/Modules/Monitors/Infrastructure/Controllers/ListAllMonitorsController.js";
 import { ListMonitorsController } from "/js/Modules/Monitors/Infrastructure/Controllers/ListMonitorsController.js";
 import { UpdateMonitorController } from "/js/Modules/Monitors/Infrastructure/Controllers/UpdateMonitorController.js";
+import { MonitorsListView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsListView.js";
 import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+
+import { FilterCvesController } from "/js/Modules/Cves/Infrastructure/Controllers/FilterCvesController.js";
+import { GetCveController } from "/js/Modules/Cves/Infrastructure/Controllers/GetCveController.js";
+import { ListCvesController } from "/js/Modules/Cves/Infrastructure/Controllers/ListCvesController.js";
+import { CveDetailView } from "/js/Modules/Cves/Infrastructure/Views/CveDetailView.js";
+import { CvesView } from "/js/Modules/Cves/Infrastructure/Views/CvesView.js";
 
 import { SearchEventsController } from "/js/Modules/Events/Infrastructure/Controllers/SearchEventsController.js";
 import { EventsView } from "/js/Modules/Events/Infrastructure/Views/EventsView.js";
 
+import { GetDashboardController } from "/js/Modules/Dashboard/Infrastructure/Controllers/GetDashboardController.js";
+import { GetProjectDetailController } from "/js/Modules/Dashboard/Infrastructure/Controllers/GetProjectDetailController.js";
+import { DashboardView } from "/js/Modules/Dashboard/Infrastructure/Views/DashboardView.js";
+import { ProjectDetailView } from "/js/Modules/Dashboard/Infrastructure/Views/ProjectDetailView.js";
+
 import { CreateInstallAgentController } from "/js/Modules/Downloads/Infrastructure/Controllers/CreateInstallAgentController.js";
 import { GetDownloadsController } from "/js/Modules/Downloads/Infrastructure/Controllers/GetDownloadsController.js";
 import { DownloadsView } from "/js/Modules/Downloads/Infrastructure/Views/DownloadsView.js";
+
+import { ChangeCurrentProjectController } from "/js/Modules/Menu/Infrastructure/Controllers/ChangeCurrentProjectController.js";
+import { LoadMenuController } from "/js/Modules/Menu/Infrastructure/Controllers/LoadMenuController.js";
+import { RunMenuActionController } from "/js/Modules/Menu/Infrastructure/Controllers/RunMenuActionController.js";
+import { MenuView } from "/js/Modules/Menu/Infrastructure/Views/MenuView.js";
+
+import { ShowDocsController } from "/js/Modules/Docs/Infrastructure/Controllers/ShowDocsController.js";
 
 const CSS_HIDDEN = "hidden";
 
@@ -55,19 +81,22 @@ const CSS_HIDDEN = "hidden";
 const start = async function () {
     document.getElementById("p-app-loading")?.classList.add(CSS_HIDDEN);
     [
-        NavigationView, CopyView, AuthView, SessionView,
-        DashboardView, ProjectDetailView, ProjectsTableView, ProjectFormView, ProjectDeleteDialogView, ProjectDeletedView, AgentsTableView, AgentFormView, MonitorsView,
+        NavigationView, LayoutView, CopyView, HelpTipView, AuthView, SessionView, MenuView,
+        DashboardView, ProjectDetailView, ProjectsTableView, ProjectFormView, ProjectDeleteDialogView, ProjectDeletedView, AgentsTableView, AgentsListView, AgentFormView, MonitorsView, MonitorsListView, CvesView, CveDetailView,
         EventsView, DownloadsView,
     ].forEach((view) => view.getInstance().init());
     [
-        RefreshScreenController,
+        LoadLayoutPreferencesController, SaveLayoutPreferencesController, RefreshScreenController, RunMenuActionController,
         LogInController, StartSessionController, LogOutController,
         GetDashboardController, GetProjectDetailController,
-        FilterProjectsController, CreateProjectController, UpdateProjectController, DeleteProjectController,
-        FilterAgentsController, CreateAgentController, UpdateAgentController, DeleteAgentController,
-        ListMonitorsController, CreateMonitorController, UpdateMonitorController, DeleteMonitorController,
+        FilterProjectsController, CreateProjectController, UpdateProjectController, OpenDeleteProjectDialogController, DeleteProjectController,
+        FilterAgentsController, ListAllAgentsController, FilterAllAgentsController, CreateAgentController, UpdateAgentController, DeleteAgentController, RenewAgentTokenController,
+        ListMonitorsController, ListAllMonitorsController, FilterAllMonitorsController, FilterMonitorsController, CreateMonitorController, UpdateMonitorController, DeleteMonitorController,
+        ListCvesController, FilterCvesController, GetCveController,
         SearchEventsController,
         GetDownloadsController, CreateInstallAgentController,
+        LoadMenuController, ChangeCurrentProjectController,
+        ShowDocsController,
     ].forEach((controller) => controller.getInstance().init());
 
     const dashboardToken = SessionStorer.getInstance().getDashboardToken();

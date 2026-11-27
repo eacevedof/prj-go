@@ -28,3 +28,15 @@ sync-develop: ## sync main into develop
     git reset --hard origin/main;
     git push -f;
     git checkout $(CURRENT_BRANCH);
+
+siem-up: ## levanta todo en local: backend (API + panel) y despues el agente (necesita la red siem-net) · make siem-up
+    $(MAKE) -C backend start
+    $(MAKE) -C client up
+
+siem-restart: ## reinicia backend y agente (recompilan: asi se aplican los cambios de codigo) · make siem-restart
+    $(MAKE) -C backend restart
+    $(MAKE) -C client restart
+
+siem-down: ## para el agente y despues el backend · make siem-down
+    $(MAKE) -C client down
+    $(MAKE) -C backend down

@@ -8,7 +8,7 @@ import (
     "siem-backend/src/core/boot"
     "siem-backend/src/core/config"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/devops/domain/enums"
     "siem-backend/src/modules/devops/infrastructure/repositories"
@@ -103,7 +103,7 @@ func (s *RunMigrationsService) loadFilesToBeRan() error {
     }
     var ranFilesNames []string
     for _, ranMigrationsFile := range ranMigrationsFiles {
-        ranFilesNames = append(ranFilesNames, application.ToString(ranMigrationsFile[enums.MigrationsEnum.MIGRATION_FILE]))
+        ranFilesNames = append(ranFilesNames, sharedservices.ToString(ranMigrationsFile[enums.MigrationsEnum.MIGRATION_FILE]))
     }
 
     for _, sqlFile := range s.sqlMigrationsFiles {

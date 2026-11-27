@@ -4,13 +4,15 @@ import (
     "maps"
     "time"
 
-    agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
-    collectorsenums "siem-client/src/modules/collectors/domain/enums"
-    "siem-client/src/modules/hostmetrics/domain/entities"
-    "siem-client/src/modules/hostmetrics/domain/enums"
-)
+    sharedenums "siem-client/src/modules/shared/domain/enums"
 
-const dateTimeFormat = "2006-01-02 15:04:05"
+    agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
+
+    collectorsenums "siem-client/src/modules/collectors/domain/enums"
+
+    "siem-client/src/modules/hostmetrics/domain/enums"
+    "siem-client/src/modules/hostmetrics/domain/entities"
+)
 
 // HostMetricEventBuilder monta el evento host_metric con el contrato del backend. source_name = nombre del monitor.
 // La gravedad no se manda: la decide el backend comparando attributes.value con los umbrales del monitor (que no
@@ -49,7 +51,7 @@ func (b *HostMetricEventBuilder) getEvent(remoteMonitorEntity *agentconfigentiti
         collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.HOST_METRIC_EVENT_TYPE,
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: remoteMonitorEntity.GetMonitorName(),
         collectorsenums.CollectorsKeyEnum.MESSAGE:     message,
-        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(dateTimeFormat),
+        collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
         collectorsenums.CollectorsKeyEnum.ATTRIBUTES:  attributes,
     }
 }

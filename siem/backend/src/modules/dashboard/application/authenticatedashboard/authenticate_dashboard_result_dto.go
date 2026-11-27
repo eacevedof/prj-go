@@ -1,6 +1,6 @@
 package authenticatedashboard
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 type AuthenticateDashboardResultDto struct {
     isDashboardAuthenticated bool
@@ -8,7 +8,7 @@ type AuthenticateDashboardResultDto struct {
 
 func AuthenticateDashboardResultDtoFromPrimitives(primitives map[string]any) *AuthenticateDashboardResultDto {
     return &AuthenticateDashboardResultDto{
-        isDashboardAuthenticated: application.GetInt(primitives, "isDashboardAuthenticated") == 1,
+        isDashboardAuthenticated: sharedservices.GetInt(primitives, "isDashboardAuthenticated") == 1,
     }
 }
 

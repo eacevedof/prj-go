@@ -1,6 +1,6 @@
 package collectdaemonevents
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // CollectDaemonEventsPrimitives lo que imprime docker-collect de esta parte.
 type CollectDaemonEventsPrimitives struct {
@@ -19,10 +19,10 @@ type CollectDaemonEventsResultDto struct {
 
 func CollectDaemonEventsResultDtoFromPrimitives(primitives map[string]any) *CollectDaemonEventsResultDto {
     return &CollectDaemonEventsResultDto{
-        isDisabled:     application.GetInt(primitives, "isDisabled") == 1,
-        daemonEvents:   application.GetInt(primitives, "daemonEvents"),
-        droppedEvents:  application.GetInt(primitives, "droppedEvents"),
-        spooledBatches: application.GetInt(primitives, "spooledBatches"),
+        isDisabled:     sharedservices.GetInt(primitives, "isDisabled") == 1,
+        daemonEvents:   sharedservices.GetInt(primitives, "daemonEvents"),
+        droppedEvents:  sharedservices.GetInt(primitives, "droppedEvents"),
+        spooledBatches: sharedservices.GetInt(primitives, "spooledBatches"),
     }
 }
 

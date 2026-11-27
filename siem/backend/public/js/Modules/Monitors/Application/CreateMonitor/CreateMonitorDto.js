@@ -1,14 +1,6 @@
-import {
-    INTERVAL_MONITOR_TYPES, METRIC_MONITOR_TYPES, MonitorDefaultEnum, MonitorListLimitEnum, MonitorTypeEnum,
-} from "/js/Modules/Monitors/Domain/Enums/MonitorTypeEnum.js";
-
-const PORT_PATTERN = /^\d+$/;
-
 /**
- * Entrada del caso de uso: los campos del formulario como primitivos (strings con trim, booleanos). De ellos sale el
- * monitor con el contrato de la API: la config propia de su tipo, el intervalo (60 s por defecto) y los umbrales
- * (vacio = null = sin umbral; NaN si no era un numero, para que el validador lo rechace). Los monitores de lineas no
- * llevan umbrales.
+ * Entrada del caso de uso: los campos del formulario como primitivos (strings con trim, booleanos). Pasarlos al
+ * contrato de la API (config de su tipo, intervalo y umbrales) lo hace el servicio con MonitorConfigResolver.
  */
 export class CreateMonitorDto {
 
@@ -21,7 +13,7 @@ export class CreateMonitorDto {
     #intervalSeconds;
     #warningThreshold;
     #criticalThreshold;
-    #config;
+    #configFields;
 
     /**
      * @param {Object} primitives
@@ -33,14 +25,23 @@ export class CreateMonitorDto {
         this.#monitorName = String(primitives.monitorName ?? "").trim();
         this.#agentUuid = String(primitives.agentUuid ?? "").trim();
         this.#isEnabled = primitives.isEnabled !== false;
-
-        const isMetric = METRIC_MONITOR_TYPES.includes(this.#monitorType);
-        const hasInterval = INTERVAL_MONITOR_TYPES.includes(this.#monitorType);
-        const rawInterval = String(primitives.intervalSeconds ?? "").trim();
-        this.#intervalSeconds = rawInterval === "" || !hasInterval ? this.#getDefaultIntervalSeconds() : Number(rawInterval);
-        this.#warningThreshold = isMetric ? this.#getThreshold(primitives.warningThreshold) : null;
-        this.#criticalThreshold = isMetric ? this.#getThreshold(primitives.criticalThreshold) : null;
-        this.#config = this.#getConfig(this.#monitorType, primitives);
+        this.#intervalSeconds = String(primitives.intervalSeconds ?? "").trim();
+        this.#warningThreshold = String(primitives.warningThreshold ?? "").trim();
+        this.#criticalThreshold = String(primitives.criticalThreshold ?? "").trim();
+        this.#configFields = Object.freeze({
+            path: String(primitives.path ?? "").trim(),
+            pattern: String(primitives.pattern ?? "").trim(),
+            isRecursive: primitives.isRecursive === true,
+            interface: String(primitives.interface ?? "").trim(),
+            match: String(primitives.match ?? "").trim(),
+            severity: String(primitives.severity ?? "").trim(),
+            isLoopbackIncluded: primitives.isLoopbackIncluded === true,
+            ignoreProcesses: String(primitives.ignoreProcesses ?? "").trim(),
+            ignorePorts: String(primitives.ignorePorts ?? "").trim(),
+            // sin marcar en el formulario = false; ausente (otro origen) = true, como en el backend
+            isDockerIncluded: primitives.isDockerIncluded !== false,
+            isNativeIncluded: primitives.isNativeIncluded !== false,
+        });
     }
 
     /**
@@ -49,61 +50,6 @@ export class CreateMonitorDto {
      */
     static fromPrimitives(primitives = {}) {
         return new CreateMonitorDto(primitives);
-    }
-
-    #getThreshold(rawThreshold) {
-        const text = String(rawThreshold ?? "").trim().replace(",", ".");
-        return text === "" ? null : Number(text);
-    }
-
-    #getDefaultIntervalSeconds() {
-        return this.#monitorType === MonitorTypeEnum.CONNECTIONS
-            ? MonitorDefaultEnum.CONNECTIONS_INTERVAL_SECONDS
-            : MonitorDefaultEnum.INTERVAL_SECONDS;
-    }
-
-    /**
-     * "sshd, nginx" → ["sshd", "nginx"]: recortados y sin vacios.
-     */
-    #getListItems(rawList) {
-        return String(rawList ?? "").split(MonitorListLimitEnum.SEPARATOR)
-            .map((item) => item.trim())
-            .filter((item) => item !== "");
-    }
-
-    /**
-     * Los que son un entero van como numero; lo demas, tal cual, para que el validador lo rechace.
-     */
-    #getPorts(rawPorts) {
-        return this.#getListItems(rawPorts).map((port) => (PORT_PATTERN.test(port) ? Number(port) : port));
-    }
-
-    #getConfig(monitorType, primitives) {
-        const path = String(primitives.path ?? "").trim();
-        const pattern = String(primitives.pattern ?? "").trim() || MonitorDefaultEnum.FILE_PATTERN;
-        const isRecursive = primitives.isRecursive === true;
-        switch (monitorType) {
-            case MonitorTypeEnum.DISK:
-                return { path: path || MonitorDefaultEnum.DISK_PATH };
-            case MonitorTypeEnum.NETWORK:
-                return { interface: String(primitives.interface ?? "").trim() };
-            case MonitorTypeEnum.FOLDER:
-                return { path, pattern, is_recursive: isRecursive };
-            case MonitorTypeEnum.LOG_PATTERN:
-                return {
-                    path, pattern, is_recursive: isRecursive,
-                    match: String(primitives.match ?? "").trim(),
-                    severity: String(primitives.severity ?? "").trim(),
-                };
-            case MonitorTypeEnum.CONNECTIONS:
-                return {
-                    is_loopback_included: primitives.isLoopbackIncluded === true,
-                    ignore_processes: this.#getListItems(primitives.ignoreProcesses),
-                    ignore_ports: this.#getPorts(primitives.ignorePorts),
-                };
-            default:
-                return {};
-        }
     }
 
     /**
@@ -135,46 +81,46 @@ export class CreateMonitorDto {
     }
 
     /**
-     * @returns {number}
+     * @returns {string} "" = todos los agentes del proyecto
+     */
+    getAgentUuid() {
+        return this.#agentUuid;
+    }
+
+    /**
+     * @returns {boolean}
+     */
+    isEnabled() {
+        return this.#isEnabled;
+    }
+
+    /**
+     * @returns {string} lo escrito ("" = vacio: el de por defecto de su tipo)
      */
     getIntervalSeconds() {
         return this.#intervalSeconds;
     }
 
     /**
-     * @returns {number|null}
+     * @returns {string} lo escrito ("" = sin umbral)
      */
     getWarningThreshold() {
         return this.#warningThreshold;
     }
 
     /**
-     * @returns {number|null}
+     * @returns {string} lo escrito ("" = sin umbral)
      */
     getCriticalThreshold() {
         return this.#criticalThreshold;
     }
 
     /**
-     * @returns {Object}
+     * @returns {{path: string, pattern: string, isRecursive: boolean, interface: string, match: string, severity: string,
+     *     isLoopbackIncluded: boolean, ignoreProcesses: string, ignorePorts: string, isDockerIncluded: boolean,
+     *     isNativeIncluded: boolean}} los campos de config del formulario (los de todos los tipos)
      */
-    getConfig() {
-        return this.#config;
-    }
-
-    /**
-     * @returns {Object} el cuerpo de POST / PUT de la API (claves snake_case)
-     */
-    getApiMonitor() {
-        return {
-            monitor_type: this.#monitorType,
-            monitor_name: this.#monitorName,
-            agent_uuid: this.#agentUuid,
-            is_enabled: this.#isEnabled,
-            interval_seconds: this.#intervalSeconds,
-            config: this.#config,
-            warning_threshold: this.#warningThreshold,
-            critical_threshold: this.#criticalThreshold,
-        };
+    getConfigFields() {
+        return this.#configFields;
     }
 }

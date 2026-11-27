@@ -1,12 +1,9 @@
 package entities
 
-import "path"
+import (
+    "path"
 
-const (
-    DEFAULT_DOCKER_SOCKET_PATH                  = "/var/run/docker.sock"
-    DEFAULT_DOCKER_STATS_INTERVAL_SECONDS       = 60
-    DEFAULT_DOCKER_LOGS_MAX_LINES_PER_CONTAINER = 200
-    DEFAULT_DOCKER_LOGS_INCLUDE_PATTERN         = "*"
+    "siem-client/src/modules/agentconfig/domain/enums"
 )
 
 // DockerConfigPrimitives el bloque "docker" de siem-client.json. Sin bloque o con is_enabled false no se vigila
@@ -41,16 +38,16 @@ type DockerConfigEntity struct {
 func DockerConfigEntityFromPrimitives(dockerConfigPrimitives DockerConfigPrimitives) *DockerConfigEntity {
     logsIncludePatterns := getTrimmedStrings(dockerConfigPrimitives.LogsIncludePatterns)
     if len(logsIncludePatterns) == 0 {
-        logsIncludePatterns = []string{DEFAULT_DOCKER_LOGS_INCLUDE_PATTERN}
+        logsIncludePatterns = []string{enums.AgentConfigDefaultEnum.DOCKER_LOGS_INCLUDE_PATTERN}
     }
     return &DockerConfigEntity{
         isEnabled:                dockerConfigPrimitives.IsEnabled,
-        socketPath:               getStringOrDefault(dockerConfigPrimitives.SocketPath, DEFAULT_DOCKER_SOCKET_PATH),
+        socketPath:               getStringOrDefault(dockerConfigPrimitives.SocketPath, enums.AgentConfigDefaultEnum.DOCKER_SOCKET_PATH),
         isStatsEnabled:           getBoolOrTrue(dockerConfigPrimitives.IsStatsEnabled),
-        statsIntervalSeconds:     getIntOrDefault(dockerConfigPrimitives.StatsIntervalSeconds, DEFAULT_DOCKER_STATS_INTERVAL_SECONDS),
+        statsIntervalSeconds:     getIntOrDefault(dockerConfigPrimitives.StatsIntervalSeconds, enums.AgentConfigDefaultEnum.DOCKER_STATS_INTERVAL_SECONDS),
         isEventsEnabled:          getBoolOrTrue(dockerConfigPrimitives.IsEventsEnabled),
         isLogsEnabled:            getBoolOrTrue(dockerConfigPrimitives.IsLogsEnabled),
-        logsMaxLinesPerContainer: getIntOrDefault(dockerConfigPrimitives.LogsMaxLinesPerContainer, DEFAULT_DOCKER_LOGS_MAX_LINES_PER_CONTAINER),
+        logsMaxLinesPerContainer: getIntOrDefault(dockerConfigPrimitives.LogsMaxLinesPerContainer, enums.AgentConfigDefaultEnum.DOCKER_LOGS_MAX_LINES_PER_CONTAINER),
         logsIncludePatterns:      logsIncludePatterns,
         logsExcludePatterns:      getTrimmedStrings(dockerConfigPrimitives.LogsExcludePatterns),
     }

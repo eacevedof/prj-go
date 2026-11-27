@@ -1,15 +1,12 @@
 package getprojectmonitors
 
 import (
-    "strings"
-
     "siem-backend/src/core/config"
-
-    "siem-backend/src/modules/shared/application"
 
     projectsrepositories "siem-backend/src/modules/projects/infrastructure/repositories"
 
     "siem-backend/src/modules/monitors/domain/enums"
+    "siem-backend/src/modules/monitors/domain/services"
     "siem-backend/src/modules/monitors/infrastructure/repositories"
     "siem-backend/src/modules/monitors/domain/exceptions"
 )
@@ -19,12 +16,14 @@ import (
 type GetProjectMonitorsService struct {
     projectsReaderSqliteRepository *projectsrepositories.ProjectsReaderSqliteRepository
     monitorsReaderSqliteRepository *repositories.MonitorsReaderSqliteRepository
+    monitorsWithStatesBuilder      *services.MonitorsWithStatesBuilder
 }
 
 func GetProjectMonitorsServiceGetInstance() *GetProjectMonitorsService {
     return &GetProjectMonitorsService{
         projectsReaderSqliteRepository: projectsrepositories.ProjectsReaderSqliteRepositoryGetInstance(),
         monitorsReaderSqliteRepository: repositories.MonitorsReaderSqliteRepositoryGetInstance(),
+        monitorsWithStatesBuilder:      services.MonitorsWithStatesBuilderGetInstance(),
     }
 }
 
@@ -42,38 +41,11 @@ func (s *GetProjectMonitorsService) Invoke(getProjectMonitorsDto *GetProjectMoni
     if err != nil {
         return nil, err
     }
-    statesByMonitorName, err := s.getStatesByMonitorName(projectEntity.GetId())
+    stateRows, err := s.monitorsReaderSqliteRepository.GetMonitorStatesByProjectId(projectEntity.GetId())
     if err != nil {
         return nil, err
     }
-
-    monitors := make([]MonitorWithStatesPrimitives, 0, len(monitorEntities))
-    for _, monitorEntity := range monitorEntities {
-        states := statesByMonitorName[strings.ToLower(monitorEntity.GetMonitorName())]
-        if states == nil {
-            states = []MonitorStatePrimitives{}
-        }
-        monitors = append(monitors, MonitorWithStatesPrimitives{MonitorPrimitives: monitorEntity.ToPrimitives(), States: states})
-    }
-    return GetProjectMonitorsResultDtoFromPrimitives(map[string]any{"monitors": monitors}), nil
-}
-
-// getStatesByMonitorName por nombre en minusculas: monitor_name es unico en el proyecto sin distinguir mayusculas.
-func (s *GetProjectMonitorsService) getStatesByMonitorName(projectId int) (map[string][]MonitorStatePrimitives, error) {
-    rows, err := s.monitorsReaderSqliteRepository.GetMonitorStatesByProjectId(projectId)
-    if err != nil {
-        return nil, err
-    }
-    statesByMonitorName := map[string][]MonitorStatePrimitives{}
-    for _, row := range rows {
-        monitorName := strings.ToLower(application.GetTrimmedString(row, enums.MonitorsKeyEnum.SOURCE_NAME))
-        statesByMonitorName[monitorName] = append(statesByMonitorName[monitorName], MonitorStatePrimitives{
-            AgentUuid:    application.GetTrimmedString(row, enums.MonitorsKeyEnum.AGENT_UUID),
-            AgentName:    application.GetTrimmedString(row, enums.MonitorsKeyEnum.AGENT_NAME),
-            LastEventAt:  application.GetTrimmedString(row, enums.MonitorsKeyEnum.LAST_EVENT_AT),
-            LastSeverity: application.GetTrimmedString(row, enums.MonitorsKeyEnum.LAST_SEVERITY),
-            LastMessage:  application.GetTrimmedString(row, enums.MonitorsKeyEnum.LAST_MESSAGE),
-        })
-    }
-    return statesByMonitorName, nil
+    return GetProjectMonitorsResultDtoFromPrimitives(map[string]any{
+        "monitors": s.monitorsWithStatesBuilder.GetMonitorsWithStates(monitorEntities, stateRows),
+    }), nil
 }

@@ -1,6 +1,6 @@
 package deleteproject
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // DeletedAgentPrimitives un agente del proyecto borrado: lo justo para saber donde quedo instalado su siem-client
 // (el borrado no lo desinstala; deja de ser aceptado, 401, y hay que quitarlo a mano de su host).
@@ -31,8 +31,8 @@ func DeleteProjectResultDtoFromPrimitives(primitives map[string]any) *DeleteProj
         agents = []DeletedAgentPrimitives{}
     }
     return &DeleteProjectResultDto{
-        projectUuid: application.GetTrimmedString(primitives, "projectUuid"),
-        projectName: application.GetTrimmedString(primitives, "projectName"),
+        projectUuid: sharedservices.GetTrimmedString(primitives, "projectUuid"),
+        projectName: sharedservices.GetTrimmedString(primitives, "projectName"),
         agents:      agents,
     }
 }

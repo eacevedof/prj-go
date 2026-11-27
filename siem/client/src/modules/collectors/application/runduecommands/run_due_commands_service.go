@@ -3,19 +3,20 @@ package runduecommands
 import (
     "time"
 
-    agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
-    agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
-    "siem-client/src/modules/collectors/domain/entities"
-    "siem-client/src/modules/collectors/domain/enums"
-    "siem-client/src/modules/collectors/domain/services"
-    "siem-client/src/modules/collectors/infrastructure/repositories"
-    "siem-client/src/modules/shared/application"
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/components/uuid"
     "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
-)
 
-const dateTimeFormat = "2006-01-02 15:04:05"
+    agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
+    agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
+
+    "siem-client/src/modules/collectors/domain/enums"
+    "siem-client/src/modules/collectors/domain/entities"
+    "siem-client/src/modules/collectors/domain/services"
+    "siem-client/src/modules/collectors/infrastructure/repositories"
+)
 
 // RunDueCommandsService lanza los comandos programados a los que les toca (han pasado interval_seconds desde la
 // ultima vez, o nunca se lanzaron) y deja su resultado en el spool como eventos command_result. Uno detras de otro:
@@ -65,7 +66,7 @@ func (s *RunDueCommandsService) Invoke(runDueCommandsDto *RunDueCommandsDto) (*R
     failedCommands := 0
     for _, scheduledCommandEntity := range agentConfigEntity.GetScheduledCommandEntities() {
         commandName := scheduledCommandEntity.GetName()
-        lastRunUnix := int64(application.ToInt(lastRunByCommandName[commandName]))
+        lastRunUnix := int64(sharedservices.ToInt(lastRunByCommandName[commandName]))
         nextLastRunByCommandName[commandName] = lastRunUnix
 
         now := time.Now().UTC()
@@ -73,7 +74,7 @@ func (s *RunDueCommandsService) Invoke(runDueCommandsDto *RunDueCommandsDto) (*R
             continue
         }
         event := s.getCommandResultEvent(scheduledCommandEntity, now)
-        if application.GetInt(event, enums.CollectorsKeyEnum.EXIT_CODE) != 0 {
+        if sharedservices.GetInt(event, enums.CollectorsKeyEnum.EXIT_CODE) != 0 {
             failedCommands++
         }
         events = append(events, event)
@@ -82,7 +83,7 @@ func (s *RunDueCommandsService) Invoke(runDueCommandsDto *RunDueCommandsDto) (*R
 
     spooledBatches := 0
     if len(events) > 0 {
-        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix("b-"), events); err != nil {
+        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix(sharedenums.SpoolEnum.BATCH_ID_PREFIX), events); err != nil {
             return nil, err
         }
         spooledBatches = 1
@@ -118,6 +119,6 @@ func (s *RunDueCommandsService) getCommandResultEvent(scheduledCommandEntity *ag
         })
     }
     return s.collectedEventBuilder.GetCommandResultEvent(
-        scheduledCommandEntity.GetName(), commandResultEntity, scheduledCommandEntity.GetTimeoutSeconds(), now.Format(dateTimeFormat),
+        scheduledCommandEntity.GetName(), commandResultEntity, scheduledCommandEntity.GetTimeoutSeconds(), now.Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
     )
 }

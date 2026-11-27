@@ -1,6 +1,6 @@
 package getagentconfig
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // AgentMonitorPrimitives lo que necesita el agente de un monitor. Los umbrales no viajan: la gravedad la decide el
 // backend.
@@ -30,7 +30,7 @@ func GetAgentConfigResultDtoFromPrimitives(primitives map[string]any) *GetAgentC
         monitors = []AgentMonitorPrimitives{}
     }
     return &GetAgentConfigResultDto{
-        configHash: application.GetTrimmedString(primitives, "configHash"),
+        configHash: sharedservices.GetTrimmedString(primitives, "configHash"),
         monitors:   monitors,
     }
 }

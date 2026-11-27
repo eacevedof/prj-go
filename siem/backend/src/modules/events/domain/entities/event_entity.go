@@ -1,7 +1,7 @@
 package entities
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/events/domain/enums"
 )
@@ -29,20 +29,20 @@ type EventEntity struct {
 
 func EventEntityFromPrimitives(primitives map[string]any) *EventEntity {
     return &EventEntity{
-        projectId:   application.GetInt(primitives, enums.EventsKeyEnum.PROJECT_ID),
-        agentId:     application.GetInt(primitives, enums.EventsKeyEnum.AGENT_ID),
-        eventType:   application.GetTrimmedString(primitives, enums.EventsKeyEnum.EVENT_TYPE),
-        severity:    application.GetTrimmedString(primitives, enums.EventsKeyEnum.SEVERITY),
-        message:     application.GetTrimmedString(primitives, enums.EventsKeyEnum.MESSAGE),
-        sourceType:  application.GetTrimmedString(primitives, enums.EventsKeyEnum.SOURCE_TYPE),
-        sourceName:  application.GetTrimmedString(primitives, enums.EventsKeyEnum.SOURCE_NAME),
-        filePath:    application.GetTrimmedString(primitives, enums.EventsKeyEnum.FILE_PATH),
-        exitCode:    application.GetInt(primitives, enums.EventsKeyEnum.EXIT_CODE),
-        durationMs:  application.GetInt(primitives, enums.EventsKeyEnum.DURATION_MS),
-        attributes:  application.GetTrimmedString(primitives, enums.EventsKeyEnum.ATTRIBUTES),
-        monitorUuid: application.GetTrimmedString(primitives, enums.EventsKeyEnum.MONITOR_UUID),
-        occurredAt:  application.GetTrimmedString(primitives, enums.EventsKeyEnum.OCCURRED_AT),
-        receivedAt:  application.GetTrimmedString(primitives, enums.EventsKeyEnum.RECEIVED_AT),
+        projectId:   sharedservices.GetInt(primitives, enums.EventsKeyEnum.PROJECT_ID),
+        agentId:     sharedservices.GetInt(primitives, enums.EventsKeyEnum.AGENT_ID),
+        eventType:   sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.EVENT_TYPE),
+        severity:    sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.SEVERITY),
+        message:     sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.MESSAGE),
+        sourceType:  sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.SOURCE_TYPE),
+        sourceName:  sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.SOURCE_NAME),
+        filePath:    sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.FILE_PATH),
+        exitCode:    sharedservices.GetInt(primitives, enums.EventsKeyEnum.EXIT_CODE),
+        durationMs:  sharedservices.GetInt(primitives, enums.EventsKeyEnum.DURATION_MS),
+        attributes:  sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.ATTRIBUTES),
+        monitorUuid: sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.MONITOR_UUID),
+        occurredAt:  sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.OCCURRED_AT),
+        receivedAt:  sharedservices.GetTrimmedString(primitives, enums.EventsKeyEnum.RECEIVED_AT),
     }
 }
 

@@ -3,9 +3,8 @@ package collectconnectionchanges
 import (
     "time"
 
-    "siem-client/src/core/config"
-
-    "siem-client/src/modules/shared/application"
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/components/uuid"
     "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
@@ -100,10 +99,10 @@ func (s *CollectConnectionChangesService) Invoke(collectConnectionChangesDto *Co
     }
 
     if !s.socketsReaderProcRepository.IsSupported() {
-        return s.getUnavailableResult(config.Tr(enums.ConnectionsMessageEnum.OS_X_IS_NOT_SUPPORTED, s.socketsReaderProcRepository.GetOsName()))
+        return s.getUnavailableResult(sharedservices.Tr(enums.ConnectionsMessageEnum.OS_X_IS_NOT_SUPPORTED, s.socketsReaderProcRepository.GetOsName()))
     }
     if err := s.tryToLoadConnectionEntities(); err != nil {
-        return s.getUnavailableResult(config.Tr(enums.ConnectionsMessageEnum.CANNOT_READ_SOCKETS_X, err.Error()))
+        return s.getUnavailableResult(sharedservices.Tr(enums.ConnectionsMessageEnum.CANNOT_READ_SOCKETS_X, err.Error()))
     }
 
     // nil = no hay foto anterior: lo que este abierto sale como estado de partida
@@ -153,7 +152,7 @@ func (s *CollectConnectionChangesService) loadConnectionsState() error {
     if err != nil {
         return err
     }
-    if application.GetTrimmedString(connectionsState, enums.ConnectionsStateEnum.MONITOR_UUID) != s.connectionsMonitorEntity.GetMonitorUuid() {
+    if sharedservices.GetTrimmedString(connectionsState, enums.ConnectionsStateEnum.MONITOR_UUID) != s.connectionsMonitorEntity.GetMonitorUuid() {
         connectionsState = map[string]any{}
     }
     s.connectionsState = connectionsState
@@ -162,7 +161,7 @@ func (s *CollectConnectionChangesService) loadConnectionsState() error {
 
 // isDue le toca por interval_seconds, es la primera pasada o se ha forzado (connections-collect --force=1).
 func (s *CollectConnectionChangesService) isDue() bool {
-    lastRunUnix := int64(application.GetInt(s.connectionsState, enums.ConnectionsStateEnum.LAST_RUN_UNIX))
+    lastRunUnix := int64(sharedservices.GetInt(s.connectionsState, enums.ConnectionsStateEnum.LAST_RUN_UNIX))
     return s.collectConnectionChangesDto.IsForced() || lastRunUnix == 0 ||
         s.now.Unix()-lastRunUnix >= int64(s.connectionsMonitorEntity.GetIntervalSeconds())
 }
@@ -225,7 +224,7 @@ func (s *CollectConnectionChangesService) getUnavailableResult(unavailableReason
 func (s *CollectConnectionChangesService) saveSpoolBatches(events []map[string]any) (int, error) {
     spooledBatches := 0
     for _, batchEvents := range s.eventsBatcher.GetBatches(events, s.agentConfigEntity.GetMaxEventsPerBatch()) {
-        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix("b-"), batchEvents); err != nil {
+        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix(sharedenums.SpoolEnum.BATCH_ID_PREFIX), batchEvents); err != nil {
             return 0, err
         }
         spooledBatches++

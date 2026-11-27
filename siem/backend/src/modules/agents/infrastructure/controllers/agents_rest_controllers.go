@@ -1,20 +1,15 @@
 package controllers
 
 import (
-    "strings"
-
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
-    "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
 
-    downloadsenums "siem-backend/src/modules/downloads/domain/enums"
-
     "siem-backend/src/modules/agents/domain/enums"
-    "siem-backend/src/modules/agents/domain/entities"
     "siem-backend/src/modules/agents/application/createagent"
     "siem-backend/src/modules/agents/application/deleteagent"
+    "siem-backend/src/modules/agents/application/renewagenttoken"
     "siem-backend/src/modules/agents/application/updateagent"
 )
 
@@ -36,7 +31,7 @@ func (c *CreateAgentRestController) Invoke(projectUuid string) *httpresponder.Ht
     }
     httpRequest := c.GetHttpRequest()
     createAgentResultDto, err := createagent.CreateAgentServiceGetInstance().Invoke(
-        createagent.CreateAgentDtoFromPrimitives(application.MergePrimitives(
+        createagent.CreateAgentDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(), dashboardAuthPrimitives,
             map[string]any{
                 "projectUuid":              projectUuid,
@@ -48,19 +43,33 @@ func (c *CreateAgentRestController) Invoke(projectUuid string) *httpresponder.Ht
     if err != nil {
         return c.RespondError(err, "CreateAgentRestController.Invoke")
     }
-    // endpoint_url: lo que el panel pone en el .env que se copia junto al token (la misma url que da /downloads)
-    return c.RespondCreated(createdAgentPrimitives{
-        AgentWithApiTokenPrimitives: createAgentResultDto.ToArray(),
-        EndpointUrl:                 strings.TrimRight(
-            configuration.GetInstance().GetBaseUrl(), downloadsenums.DownloadsConstantsEnum.URL_SEPARATOR,
-        ) + downloadsenums.DownloadsConstantsEnum.INGEST_PATH,
-    })
+    return c.RespondCreated(createAgentResultDto.ToArray())
 }
 
-// createdAgentPrimitives la respuesta del alta por REST: el agente, su api_token (una vez) y a donde tiene que enviar.
-type createdAgentPrimitives struct {
-    entities.AgentWithApiTokenPrimitives
-    EndpointUrl string `json:"endpoint_url"`
+// RenewAgentTokenRestController POST /api/v1/agents/:agent_uuid/token (Bearer del dashboard) -> 200 el agente + su
+// api_token NUEVO en claro (una vez). El anterior deja de valer: el token no se recupera, se renueva.
+type RenewAgentTokenRestController struct {
+    sharedcontrollers.AbstractRestController
+}
+
+func RenewAgentTokenRestControllerGetInstance(httpRequester *httprequester.HttpRequester) *RenewAgentTokenRestController {
+    return &RenewAgentTokenRestController{AbstractRestController: sharedcontrollers.NewAbstractRestController(httpRequester)}
+}
+
+func (c *RenewAgentTokenRestController) Invoke(agentUuid string) *httpresponder.HttpResponder {
+    dashboardAuthPrimitives, err := c.GetDashboardAuthOrFail()
+    if err != nil {
+        return c.RespondError(err, "RenewAgentTokenRestController.Invoke")
+    }
+    renewAgentTokenResultDto, err := renewagenttoken.RenewAgentTokenServiceGetInstance().Invoke(
+        renewagenttoken.RenewAgentTokenDtoFromPrimitives(sharedservices.MergePrimitives(
+            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"agentUuid": agentUuid},
+        )),
+    )
+    if err != nil {
+        return c.RespondError(err, "RenewAgentTokenRestController.Invoke")
+    }
+    return c.RespondOk(renewAgentTokenResultDto.ToArray())
 }
 
 // UpdateAgentRestController PUT /api/v1/agents/:agent_uuid (Bearer del dashboard)
@@ -80,7 +89,7 @@ func (c *UpdateAgentRestController) Invoke(agentUuid string) *httpresponder.Http
     }
     httpRequest := c.GetHttpRequest()
     updateAgentResultDto, err := updateagent.UpdateAgentServiceGetInstance().Invoke(
-        updateagent.UpdateAgentDtoFromPrimitives(application.MergePrimitives(
+        updateagent.UpdateAgentDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(), dashboardAuthPrimitives,
             map[string]any{
                 "agentUuid":                agentUuid,
@@ -111,7 +120,7 @@ func (c *DeleteAgentRestController) Invoke(agentUuid string) *httpresponder.Http
         return c.RespondError(err, "DeleteAgentRestController.Invoke")
     }
     deleteAgentResultDto, err := deleteagent.DeleteAgentServiceGetInstance().Invoke(
-        deleteagent.DeleteAgentDtoFromPrimitives(application.MergePrimitives(
+        deleteagent.DeleteAgentDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"agentUuid": agentUuid},
         )),
     )

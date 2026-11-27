@@ -4,7 +4,7 @@ import (
     "strconv"
     "strings"
 
-    "siem-client/src/core/config"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     "siem-client/src/modules/connections/domain/enums"
 )
@@ -54,7 +54,7 @@ func (e *ConnectionEntity) GetProcessLabel() string {
     if e.processEntity.IsUnknown() {
         return e.processEntity.GetName()
     }
-    return config.Tr(enums.ConnectionFormatEnum.PROCESS_LABEL, e.processEntity.GetName(), e.processEntity.GetPid())
+    return sharedservices.Tr(enums.ConnectionFormatEnum.PROCESS_LABEL, e.processEntity.GetName(), e.processEntity.GetPid())
 }
 
 // IsListening un socket en escucha (sus eventos son listen_opened / listen_closed).

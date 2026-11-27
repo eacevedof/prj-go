@@ -1,6 +1,7 @@
 package createmonitor
 
 import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/application"
 
     "siem-backend/src/modules/monitors/application/monitorinput"
@@ -17,7 +18,7 @@ func CreateMonitorDtoFromPrimitives(primitives map[string]any) *CreateMonitorDto
     return &CreateMonitorDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
         MonitorInput:     monitorinput.MonitorInputFromPrimitives(primitives),
-        projectUuid:      application.GetTrimmedString(primitives, "projectUuid"),
+        projectUuid:      sharedservices.GetTrimmedString(primitives, "projectUuid"),
     }
 }
 

@@ -23,6 +23,12 @@ var AgentConfigKeyEnum = struct {
     INTERVAL_SECONDS string
     TIMEOUT_SECONDS  string
 
+    // docker
+    STATS_INTERVAL_SECONDS       string
+    LOGS_MAX_LINES_PER_CONTAINER string
+    LOGS_INCLUDE                 string
+    LOGS_EXCLUDE                 string
+
     // config-check
     CONFIG_PATH   string
     ENDPOINT_URL  string
@@ -46,6 +52,11 @@ var AgentConfigKeyEnum = struct {
     COMMAND:          "command",
     INTERVAL_SECONDS: "interval_seconds",
     TIMEOUT_SECONDS:  "timeout_seconds",
+
+    STATS_INTERVAL_SECONDS:       "stats_interval_seconds",
+    LOGS_MAX_LINES_PER_CONTAINER: "logs_max_lines_per_container",
+    LOGS_INCLUDE:                 "logs_include",
+    LOGS_EXCLUDE:                 "logs_exclude",
 
     CONFIG_PATH:   "config_path",
     ENDPOINT_URL:  "endpoint_url",

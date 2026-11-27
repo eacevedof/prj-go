@@ -3,15 +3,13 @@ package getprojectdetail
 import (
     "siem-backend/src/core/config"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/datetimer"
 
     projectsentities "siem-backend/src/modules/projects/domain/entities"
     projectsrepositories "siem-backend/src/modules/projects/infrastructure/repositories"
 
-    agentsenums "siem-backend/src/modules/agents/domain/enums"
     agentsentities "siem-backend/src/modules/agents/domain/entities"
-    agentsservices "siem-backend/src/modules/agents/domain/services"
     agentsrepositories "siem-backend/src/modules/agents/infrastructure/repositories"
 
     eventsenums "siem-backend/src/modules/events/domain/enums"
@@ -31,8 +29,7 @@ type GetProjectDetailService struct {
     agentsReaderSqliteRepository    *agentsrepositories.AgentsReaderSqliteRepository
     sourcesReaderSqliteRepository   *eventsrepositories.SourcesReaderSqliteRepository
     dashboardReaderSqliteRepository *repositories.DashboardReaderSqliteRepository
-    agentStatusResolver             *agentsservices.AgentStatusResolver
-    eventsStatsCounter              *services.EventsStatsCounter
+    agentSummaryBuilder             *services.AgentSummaryBuilder
 
     getProjectDetailDto *GetProjectDetailDto
     projectEntity       *projectsentities.ProjectEntity
@@ -46,8 +43,7 @@ func GetProjectDetailServiceGetInstance() *GetProjectDetailService {
         agentsReaderSqliteRepository:    agentsrepositories.AgentsReaderSqliteRepositoryGetInstance(),
         sourcesReaderSqliteRepository:   eventsrepositories.SourcesReaderSqliteRepositoryGetInstance(),
         dashboardReaderSqliteRepository: repositories.DashboardReaderSqliteRepositoryGetInstance(),
-        agentStatusResolver:             agentsservices.AgentStatusResolverGetInstance(),
-        eventsStatsCounter:              services.EventsStatsCounterGetInstance(),
+        agentSummaryBuilder:             services.AgentSummaryBuilderGetInstance(),
     }
 }
 
@@ -114,7 +110,7 @@ func (s *GetProjectDetailService) getSourcesByAgentId() (map[int][]map[string]an
     }
     sourcesByAgentId := map[int][]map[string]any{}
     for _, source := range sources {
-        agentId := application.ToInt(source[eventsenums.EventsKeyEnum.AGENT_ID])
+        agentId := sharedservices.ToInt(source[eventsenums.EventsKeyEnum.AGENT_ID])
         delete(source, eventsenums.EventsKeyEnum.AGENT_ID)
         sourcesByAgentId[agentId] = append(sourcesByAgentId[agentId], source)
     }
@@ -128,33 +124,10 @@ func (s *GetProjectDetailService) getAgent(agentEntity *agentsentities.AgentEnti
     if err != nil {
         return nil, err
     }
-    eventsCountBySeverity := map[string]int{}
-    for _, severityStats := range eventsStats {
-        eventsCountBySeverity[application.ToString(severityStats[eventsenums.EventsKeyEnum.SEVERITY])] = application.ToInt(severityStats[enums.DashboardKeyEnum.N_EVENTS])
-    }
     if sources == nil {
         sources = []map[string]any{}
     }
-
-    return map[string]any{
-        enums.DashboardKeyEnum.AGENT_ID:      agentEntity.GetId(),
-        agentsenums.AgentsKeyEnum.AGENT_UUID: agentEntity.GetAgentUuid(),
-        agentsenums.AgentsKeyEnum.AGENT_NAME: agentEntity.GetAgentName(),
-        agentsenums.AgentsKeyEnum.AGENT_STATUS: s.agentStatusResolver.GetAgentStatus(
-            agentEntity.IsEnabled(), agentEntity.GetLastSeenAt(), agentEntity.GetHeartbeatIntervalSeconds(), s.nowDt,
-        ),
-        agentsenums.AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS: agentEntity.GetHeartbeatIntervalSeconds(),
-        agentsenums.AgentsKeyEnum.IS_ENABLED:                 agentEntity.IsEnabled(),
-        agentsenums.AgentsKeyEnum.HOST_NAME:                  agentEntity.GetHostName(),
-        agentsenums.AgentsKeyEnum.HOST_OS:                    agentEntity.GetHostOs(),
-        agentsenums.AgentsKeyEnum.HOST_IP:                    agentEntity.GetHostIp(),
-        agentsenums.AgentsKeyEnum.CLIENT_VERSION:             agentEntity.GetClientVersion(),
-        agentsenums.AgentsKeyEnum.CLIENT_PATH:                agentEntity.GetClientPath(),
-        agentsenums.AgentsKeyEnum.LAST_SEEN_AT:               agentEntity.GetLastSeenAt(),
-        enums.DashboardKeyEnum.EVENTS_24H:                    s.eventsStatsCounter.GetTotal(eventsCountBySeverity),
-        enums.DashboardKeyEnum.WARNINGS_24H:                  eventsCountBySeverity[eventsenums.EventSeverityEnum.WARNING],
-        enums.DashboardKeyEnum.ERRORS_24H:                    eventsCountBySeverity[eventsenums.EventSeverityEnum.ERROR],
-        enums.DashboardKeyEnum.CRITICALS_24H:                 eventsCountBySeverity[eventsenums.EventSeverityEnum.CRITICAL],
-        enums.DashboardKeyEnum.SOURCES:                       sources,
-    }, nil
+    agent := s.agentSummaryBuilder.GetAgentSummary(agentEntity, s.agentSummaryBuilder.GetEventsCountBySeverity(eventsStats), s.nowDt)
+    agent[enums.DashboardKeyEnum.SOURCES] = sources
+    return agent, nil
 }

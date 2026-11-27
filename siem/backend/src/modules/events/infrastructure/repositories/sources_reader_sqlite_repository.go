@@ -3,7 +3,7 @@ package repositories
 import (
     "fmt"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
 )
 
@@ -31,7 +31,7 @@ func (r *SourcesReaderSqliteRepository) GetSourceIdByAgentIdAndTypeAndName(agent
     if err != nil || len(rows) == 0 {
         return 0, err
     }
-    return application.ToInt(rows[0]["id"]), nil
+    return sharedservices.ToInt(rows[0]["id"]), nil
 }
 
 // GetSourcesByProjectId las sources de todos los agentes de un proyecto, con su ultimo estado.

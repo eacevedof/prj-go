@@ -3,12 +3,12 @@ package entities
 import (
     "encoding/json"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/monitors/domain/enums"
 )
 
-const MONITOR_UUID_PREFIX = "monitor-"
+const MONITOR_UUID_PREFIX = "mon-"
 
 // MonitorPrimitives un monitor tal como lo devuelve la API (claves en este orden). agent_uuid "" = todos los agentes
 // del proyecto. Un umbral null = sin umbral.
@@ -52,21 +52,21 @@ type MonitorEntity struct {
 // de un servicio (config como map, umbrales *float64).
 func MonitorEntityFromPrimitives(primitives map[string]any) *MonitorEntity {
     monitorEntity := &MonitorEntity{
-        id:                application.GetInt(primitives, enums.MonitorsKeyEnum.ID),
-        monitorUuid:       application.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_UUID),
-        projectId:         application.GetInt(primitives, enums.MonitorsKeyEnum.PROJECT_ID),
-        projectUuid:       application.GetTrimmedString(primitives, enums.MonitorsKeyEnum.PROJECT_UUID),
-        agentId:           application.GetInt(primitives, enums.MonitorsKeyEnum.AGENT_ID),
-        agentUuid:         application.GetTrimmedString(primitives, enums.MonitorsKeyEnum.AGENT_UUID),
-        agentName:         application.GetTrimmedString(primitives, enums.MonitorsKeyEnum.AGENT_NAME),
-        monitorType:       application.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_TYPE),
-        monitorName:       application.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_NAME),
-        isEnabled:         application.GetInt(primitives, enums.MonitorsKeyEnum.IS_ENABLED) == 1,
-        intervalSeconds:   application.GetInt(primitives, enums.MonitorsKeyEnum.INTERVAL_SECONDS),
+        id:                sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.ID),
+        monitorUuid:       sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_UUID),
+        projectId:         sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.PROJECT_ID),
+        projectUuid:       sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.PROJECT_UUID),
+        agentId:           sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.AGENT_ID),
+        agentUuid:         sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.AGENT_UUID),
+        agentName:         sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.AGENT_NAME),
+        monitorType:       sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_TYPE),
+        monitorName:       sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_NAME),
+        isEnabled:         sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.IS_ENABLED) == 1,
+        intervalSeconds:   sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.INTERVAL_SECONDS),
         warningThreshold:  GetFloatOrNil(primitives[enums.MonitorsKeyEnum.WARNING_THRESHOLD]),
         criticalThreshold: GetFloatOrNil(primitives[enums.MonitorsKeyEnum.CRITICAL_THRESHOLD]),
-        createdAt:         application.GetTrimmedString(primitives, enums.MonitorsKeyEnum.CREATED_AT),
-        updatedAt:         application.GetTrimmedString(primitives, enums.MonitorsKeyEnum.UPDATED_AT),
+        createdAt:         sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.CREATED_AT),
+        updatedAt:         sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.UPDATED_AT),
     }
     monitorEntity.loadConfig(primitives[enums.MonitorsKeyEnum.CONFIG])
     return monitorEntity

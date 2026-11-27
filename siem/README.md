@@ -49,7 +49,7 @@ client (por host)                          backend (uno)
 | 3 | `GET /api/v1/dashboard` | dashboard | servidor + semáforo por proyecto (con `project_id`, `project_uuid` y los contadores de 24 h) |
 | 4 | `POST /api/v1/projects` · `PUT` · `DELETE /api/v1/projects/:project_uuid` | dashboard | alta y edición (`{project_name, project_description}`; nombre único) y baja (en cascada; devuelve sus agentes con host y `client_path` para desinstalarlos) |
 | 5 | `GET /api/v1/projects/:project_uuid` | dashboard | agentes y fuentes de un proyecto |
-| 6 | `POST /api/v1/projects/:project_uuid/agents` · `PUT` · `DELETE /api/v1/agents/:agent_uuid` | dashboard | alta (`{agent_name, heartbeat_interval_seconds}` → `api_token`, **una vez**), edición (`+ is_enabled`: desactivado, su token da 401) y baja |
+| 6 | `POST /api/v1/projects/:project_uuid/agents` · `PUT` · `DELETE /api/v1/agents/:agent_uuid` · `POST /api/v1/agents/:agent_uuid/token` | dashboard | alta (`{agent_name, heartbeat_interval_seconds}` → `api_token`, **una vez**), edición (`+ is_enabled`: desactivado, su token da 401), baja y token nuevo (el anterior deja de valer; el token no se recupera: en BD solo está su sha256) |
 | 7 | `GET` · `POST /api/v1/projects/:project_uuid/monitors` | dashboard | monitores del proyecto (con su último valor por agente) y alta |
 | 8 | `PUT` · `DELETE /api/v1/monitors/:monitor_uuid` | dashboard | edición (todo menos el tipo) y baja |
 | 9 | `GET /api/v1/events` | dashboard | visor: `{events, page, page_size, has_more}` |
@@ -177,7 +177,7 @@ un contenedor miden el contenedor / la VM de Docker, no el host: para un servido
 | 1 | `config-check` | valida configuración (fichero local + monitores ya descargados) + endpoint + token |
 | 2 | `config-sync` | descarga del backend los monitores de este agente |
 | 3 | `agent-run` | el bucle del agente |
-| 4 | `files-collect` · `commands-run --force=1` · `metrics-collect --force=1` · `connections-collect --force=1` · `docker-collect --force_stats=1` · `events-send` | los pasos del bucle, sueltos |
+| 4 | `files-collect` · `commands-run --force=1` · `metrics-collect --force=1` · `connections-collect --force=1` · `infra-versions-collect --force=1` · `docker-collect --force_stats=1` · `events-send` | los pasos del bucle, sueltos |
 | 5 | `make test` · `make vet` · `make dist` · `make version` | lo habitual |
 
 ## 3 - versiones

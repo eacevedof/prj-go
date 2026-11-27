@@ -1,6 +1,9 @@
 package getagentconfig
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 // GetAgentConfigDto GET /api/v1/agent-config: el agente autenticado por su token (authAgentId + authProjectId).
 type GetAgentConfigDto struct {
@@ -12,8 +15,8 @@ type GetAgentConfigDto struct {
 func GetAgentConfigDtoFromPrimitives(primitives map[string]any) *GetAgentConfigDto {
     return &GetAgentConfigDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
-        authAgentId:      application.GetInt(primitives, "authAgentId"),
-        authProjectId:    application.GetInt(primitives, "authProjectId"),
+        authAgentId:      sharedservices.GetInt(primitives, "authAgentId"),
+        authProjectId:    sharedservices.GetInt(primitives, "authProjectId"),
     }
 }
 

@@ -1,6 +1,6 @@
 package enqueueingestbatch
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // EnqueueIngestBatchPrimitives la respuesta al siem-client (claves en este orden).
 type EnqueueIngestBatchPrimitives struct {
@@ -17,9 +17,9 @@ type EnqueueIngestBatchResultDto struct {
 
 func EnqueueIngestBatchResultDtoFromPrimitives(primitives map[string]any) *EnqueueIngestBatchResultDto {
     return &EnqueueIngestBatchResultDto{
-        batchUuid:    application.GetTrimmedString(primitives, "batchUuid"),
-        queuedEvents: application.GetInt(primitives, "queuedEvents"),
-        isDuplicate:  application.GetInt(primitives, "isDuplicate") == 1,
+        batchUuid:    sharedservices.GetTrimmedString(primitives, "batchUuid"),
+        queuedEvents: sharedservices.GetInt(primitives, "queuedEvents"),
+        isDuplicate:  sharedservices.GetInt(primitives, "isDuplicate") == 1,
     }
 }
 

@@ -14,6 +14,7 @@ var HttpEnum = struct {
     HEADER_ORIGIN           string
     HEADER_ALLOW            string
     HEADER_CACHE_CONTROL    string
+    HEADER_ACCEPT           string
 
     HEADER_ACCESS_CONTROL_ALLOW_ORIGIN  string
     HEADER_ACCESS_CONTROL_MAX_AGE       string
@@ -54,6 +55,7 @@ var HttpEnum = struct {
     HEADER_ORIGIN:           "Origin",
     HEADER_ALLOW:            "Allow",
     HEADER_CACHE_CONTROL:    "Cache-Control",
+    HEADER_ACCEPT:           "Accept",
 
     HEADER_ACCESS_CONTROL_ALLOW_ORIGIN:  "Access-Control-Allow-Origin",
     HEADER_ACCESS_CONTROL_MAX_AGE:       "Access-Control-Max-Age",

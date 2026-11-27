@@ -1,4 +1,4 @@
 export const DownloadsEventEnum = Object.freeze({
-    // {projectUuid, agentName}: el asistente de instalacion da de alta el agente sin salir de Descargas
+    // sin datos: "Crear agente" del asistente; abre el modal de alta de agente (el token vuelve a Descargas)
     CREATE_AGENT_REQUESTED: "downloads.create-agent-requested",
 });

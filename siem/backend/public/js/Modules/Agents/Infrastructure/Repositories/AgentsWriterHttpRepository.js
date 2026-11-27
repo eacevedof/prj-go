@@ -2,6 +2,8 @@ import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/Http
 
 const PATH_PROJECTS = "/api/v1/projects";
 const PATH_AGENTS = "/api/v1/agents";
+const PATH_AGENTS_SEGMENT = "agents";
+const PATH_TOKEN_SEGMENT = "token";
 
 export class AgentsWriterHttpRepository {
 
@@ -25,7 +27,7 @@ export class AgentsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async createAgentInProject(projectUuid, agent, dashboardToken) {
-        return this.#httpRequester.postResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}/agents`, agent, dashboardToken);
+        return this.#httpRequester.postResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}/${PATH_AGENTS_SEGMENT}`, agent, dashboardToken);
     }
 
     /**
@@ -36,6 +38,15 @@ export class AgentsWriterHttpRepository {
      */
     async updateAgentByAgentUuid(agentUuid, agent, dashboardToken) {
         return this.#httpRequester.putResult(`${PATH_AGENTS}/${encodeURIComponent(agentUuid)}`, agent, dashboardToken);
+    }
+
+    /**
+     * POST /api/v1/agents/:agent_uuid/token: token nuevo (la respuesta lo trae en claro, solo esta vez).
+     * @param {string} agentUuid
+     * @param {string} dashboardToken
+     */
+    async renewAgentTokenByAgentUuid(agentUuid, dashboardToken) {
+        return this.#httpRequester.postResult(`${PATH_AGENTS}/${encodeURIComponent(agentUuid)}/${PATH_TOKEN_SEGMENT}`, {}, dashboardToken);
     }
 
     /**

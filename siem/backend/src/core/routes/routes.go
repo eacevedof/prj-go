@@ -2,17 +2,27 @@ package routes
 
 import (
     "siem-backend/src/core/boot"
+
     "siem-backend/src/modules/shared/domain/enums"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
-    agentscontrollers "siem-backend/src/modules/agents/infrastructure/controllers"
-    dashboardcontrollers "siem-backend/src/modules/dashboard/infrastructure/controllers"
-    downloadscontrollers "siem-backend/src/modules/downloads/infrastructure/controllers"
-    eventscontrollers "siem-backend/src/modules/events/infrastructure/controllers"
-    ingestcontrollers "siem-backend/src/modules/ingest/infrastructure/controllers"
-    monitorscontrollers "siem-backend/src/modules/monitors/infrastructure/controllers"
+
     projectscontrollers "siem-backend/src/modules/projects/infrastructure/controllers"
+
+    agentscontrollers "siem-backend/src/modules/agents/infrastructure/controllers"
+
+    monitorscontrollers "siem-backend/src/modules/monitors/infrastructure/controllers"
+
+    ingestcontrollers "siem-backend/src/modules/ingest/infrastructure/controllers"
+
+    eventscontrollers "siem-backend/src/modules/events/infrastructure/controllers"
+
+    cvescontrollers "siem-backend/src/modules/cves/infrastructure/controllers"
+
+    dashboardcontrollers "siem-backend/src/modules/dashboard/infrastructure/controllers"
+
+    downloadscontrollers "siem-backend/src/modules/downloads/infrastructure/controllers"
 )
 
 // GetRoutes rutas de la API (ApiRouter). Url con tags ":nombre" -> args con ese nombre para el controller.
@@ -27,7 +37,7 @@ func GetRoutes() []boot.Route {
         }},
 
         //@agente (siem-client -> backend)
-        {Url: "/api/v1/ingest-batches", Allowed: []string{enums.HttpEnum.METHOD_POST}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
+        {Url: enums.ApiRouteEnum.INGEST_BATCHES, Allowed: []string{enums.HttpEnum.METHOD_POST}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
             return ingestcontrollers.EnqueueIngestBatchRestControllerGetInstance(httpRequester).Invoke()
         }},
         {Url: "/api/v1/agent-config", Allowed: []string{enums.HttpEnum.METHOD_GET}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
@@ -52,6 +62,9 @@ func GetRoutes() []boot.Route {
         }},
 
         //@panel: agentes
+        {Url: "/api/v1/agents", Allowed: []string{enums.HttpEnum.METHOD_GET}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
+            return dashboardcontrollers.GetAllAgentsRestControllerGetInstance(httpRequester).Invoke()
+        }},
         {Url: "/api/v1/projects/:project_uuid/agents", Allowed: []string{enums.HttpEnum.METHOD_POST}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
             return agentscontrollers.CreateAgentRestControllerGetInstance(httpRequester).Invoke(args["project_uuid"])
         }},
@@ -61,8 +74,14 @@ func GetRoutes() []boot.Route {
         {Url: "/api/v1/agents/:agent_uuid", Allowed: []string{enums.HttpEnum.METHOD_DELETE}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
             return agentscontrollers.DeleteAgentRestControllerGetInstance(httpRequester).Invoke(args["agent_uuid"])
         }},
+        {Url: "/api/v1/agents/:agent_uuid/token", Allowed: []string{enums.HttpEnum.METHOD_POST}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
+            return agentscontrollers.RenewAgentTokenRestControllerGetInstance(httpRequester).Invoke(args["agent_uuid"])
+        }},
 
         //@panel: monitores (recursos a vigilar)
+        {Url: "/api/v1/monitors", Allowed: []string{enums.HttpEnum.METHOD_GET}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
+            return monitorscontrollers.GetAllMonitorsRestControllerGetInstance(httpRequester).Invoke()
+        }},
         {Url: "/api/v1/projects/:project_uuid/monitors", Allowed: []string{enums.HttpEnum.METHOD_GET}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
             return monitorscontrollers.GetProjectMonitorsRestControllerGetInstance(httpRequester).Invoke(args["project_uuid"])
         }},
@@ -93,6 +112,14 @@ func GetRoutes() []boot.Route {
         //@panel: binarios del siem-client
         {Url: "/api/v1/downloads", Allowed: []string{enums.HttpEnum.METHOD_GET}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
             return downloadscontrollers.GetDownloadsRestControllerGetInstance(httpRequester).Invoke()
+        }},
+
+        //@panel: vulnerabilidades (CVE) de la infra inventariada
+        {Url: "/api/v1/cves", Allowed: []string{enums.HttpEnum.METHOD_GET}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
+            return cvescontrollers.GetCvesRestControllerGetInstance(httpRequester).Invoke()
+        }},
+        {Url: "/api/v1/cves/:cve_id", Allowed: []string{enums.HttpEnum.METHOD_GET}, Controller: func(httpRequester *httprequester.HttpRequester, args map[string]string) *httpresponder.HttpResponder {
+            return cvescontrollers.GetCveRestControllerGetInstance(httpRequester).Invoke(args["cve_id"])
         }},
     }
 }

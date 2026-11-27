@@ -4,11 +4,12 @@ import (
     "strings"
     "time"
 
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
     "siem-client/src/modules/docker/domain/enums"
     "siem-client/src/modules/docker/domain/services"
     "siem-client/src/modules/docker/infrastructure/repositories"
     "siem-client/src/modules/docker/infrastructure/traits"
-    "siem-client/src/modules/shared/application"
 )
 
 const (
@@ -52,7 +53,7 @@ func (s *CollectDaemonEventsService) Invoke(collectDaemonEventsDto *CollectDaemo
     }
     // ventanas contiguas con nanosegundos: cada pasada lee [since, now] y la siguiente empieza en ese now
     now := time.Now().UTC()
-    since, err := time.Parse(time.RFC3339Nano, application.GetTrimmedString(eventsState, enums.DockerStateKeyEnum.SINCE))
+    since, err := time.Parse(time.RFC3339Nano, sharedservices.GetTrimmedString(eventsState, enums.DockerStateKeyEnum.SINCE))
     if err != nil {
         return CollectDaemonEventsResultDtoFromPrimitives(map[string]any{}), s.saveSince(now)
     }
@@ -68,7 +69,7 @@ func (s *CollectDaemonEventsService) Invoke(collectDaemonEventsDto *CollectDaemo
     events := []map[string]any{}
     droppedEvents := 0
     for _, rawDaemonEvent := range rawDaemonEvents {
-        if strings.HasPrefix(application.GetTrimmedString(rawDaemonEvent, "Action"), ignoredActionPrefix) {
+        if strings.HasPrefix(sharedservices.GetTrimmedString(rawDaemonEvent, "Action"), ignoredActionPrefix) {
             continue
         }
         if len(events) >= MAX_EVENTS_PER_ROUND {

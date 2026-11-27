@@ -4,8 +4,14 @@
  */
 export const BreadcrumbsTextEnum = Object.freeze({
     ARIA_LABEL: "Estás en",
+    // raiz de todas las migas (enlaza a la pantalla de entrada)
+    ROOT: "GoSiem",
     PROJECTS: "Proyectos",
+    AGENTS: "Agentes",
+    MONITORS: "Monitores",
+    CVES: "Vulnerabilidades",
     EVENTS: "Eventos",
     DOWNLOADS: "Descargas",
+    DOCS: "Documentación",
     PROJECT_LOADING: "…",
 });

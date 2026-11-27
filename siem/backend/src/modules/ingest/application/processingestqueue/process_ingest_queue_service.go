@@ -8,7 +8,7 @@ import (
     "siem-backend/src/core/config"
 
     sharedenums "siem-backend/src/modules/shared/domain/enums"
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/datetimer"
     "siem-backend/src/modules/shared/infrastructure/traits"
     sharedexceptions "siem-backend/src/modules/shared/infrastructure/exceptions"
@@ -21,6 +21,9 @@ import (
     eventsservices "siem-backend/src/modules/events/domain/services"
     eventsrepositories "siem-backend/src/modules/events/infrastructure/repositories"
 
+    cvesentities "siem-backend/src/modules/cves/domain/entities"
+    cvesrepositories "siem-backend/src/modules/cves/infrastructure/repositories"
+
     "siem-backend/src/modules/ingest/domain/enums"
     "siem-backend/src/modules/ingest/infrastructure/repositories"
 )
@@ -28,18 +31,20 @@ import (
 // ProcessIngestQueueService vacia ingest_queue: cada lote pendiente (FIFO) se normaliza y pasa a events, con su
 // source al dia. Lo llaman el worker de la API (cada APP_QUEUE_WORKER_INTERVAL_SECONDS) y
 // ./console ingest-queue-process.
-// Un lote = una transaccion: o entran todos sus eventos y queda done, o no entra ninguno y se reintenta.
+// Un lote = una transaccion: o entran todos sus eventos y queda done, o no entra ninguno y se reintenta. En la misma
+// transaccion, los eventos infra_component mantienen el inventario actual de cada agente (app_infra_components).
 type ProcessIngestQueueService struct {
     traits.ErrorStackTrait
 
-    dateTimer                         *datetimer.DateTimer
-    eventNormalizer                   *eventsservices.EventNormalizer
-    ingestQueueReaderSqliteRepository *repositories.IngestQueueReaderSqliteRepository
-    ingestQueueWriterSqliteRepository *repositories.IngestQueueWriterSqliteRepository
-    eventsWriterSqliteRepository      *eventsrepositories.EventsWriterSqliteRepository
-    sourcesReaderSqliteRepository     *eventsrepositories.SourcesReaderSqliteRepository
-    sourcesWriterSqliteRepository     *eventsrepositories.SourcesWriterSqliteRepository
-    monitorsReaderSqliteRepository    *monitorsrepositories.MonitorsReaderSqliteRepository
+    dateTimer                             *datetimer.DateTimer
+    eventNormalizer                       *eventsservices.EventNormalizer
+    ingestQueueReaderSqliteRepository     *repositories.IngestQueueReaderSqliteRepository
+    ingestQueueWriterSqliteRepository     *repositories.IngestQueueWriterSqliteRepository
+    eventsWriterSqliteRepository          *eventsrepositories.EventsWriterSqliteRepository
+    sourcesReaderSqliteRepository         *eventsrepositories.SourcesReaderSqliteRepository
+    sourcesWriterSqliteRepository         *eventsrepositories.SourcesWriterSqliteRepository
+    monitorsReaderSqliteRepository        *monitorsrepositories.MonitorsReaderSqliteRepository
+    infraComponentsWriterSqliteRepository *cvesrepositories.InfraComponentsWriterSqliteRepository
 
     processIngestQueueDto *ProcessIngestQueueDto
     processedBatches      int
@@ -50,14 +55,15 @@ type ProcessIngestQueueService struct {
 
 func ProcessIngestQueueServiceGetInstance() *ProcessIngestQueueService {
     return &ProcessIngestQueueService{
-        dateTimer:                         datetimer.GetInstance(),
-        eventNormalizer:                   eventsservices.EventNormalizerGetInstance(),
-        ingestQueueReaderSqliteRepository: repositories.IngestQueueReaderSqliteRepositoryGetInstance(),
-        ingestQueueWriterSqliteRepository: repositories.IngestQueueWriterSqliteRepositoryGetInstance(),
-        eventsWriterSqliteRepository:      eventsrepositories.EventsWriterSqliteRepositoryGetInstance(),
-        sourcesReaderSqliteRepository:     eventsrepositories.SourcesReaderSqliteRepositoryGetInstance(),
-        sourcesWriterSqliteRepository:     eventsrepositories.SourcesWriterSqliteRepositoryGetInstance(),
-        monitorsReaderSqliteRepository:    monitorsrepositories.MonitorsReaderSqliteRepositoryGetInstance(),
+        dateTimer:                             datetimer.GetInstance(),
+        eventNormalizer:                       eventsservices.EventNormalizerGetInstance(),
+        ingestQueueReaderSqliteRepository:     repositories.IngestQueueReaderSqliteRepositoryGetInstance(),
+        ingestQueueWriterSqliteRepository:     repositories.IngestQueueWriterSqliteRepositoryGetInstance(),
+        eventsWriterSqliteRepository:          eventsrepositories.EventsWriterSqliteRepositoryGetInstance(),
+        sourcesReaderSqliteRepository:         eventsrepositories.SourcesReaderSqliteRepositoryGetInstance(),
+        sourcesWriterSqliteRepository:         eventsrepositories.SourcesWriterSqliteRepositoryGetInstance(),
+        monitorsReaderSqliteRepository:        monitorsrepositories.MonitorsReaderSqliteRepositoryGetInstance(),
+        infraComponentsWriterSqliteRepository: cvesrepositories.InfraComponentsWriterSqliteRepositoryGetInstance(),
     }
 }
 
@@ -110,11 +116,11 @@ func (s *ProcessIngestQueueService) moveBatchToEventsOrMarkAsFailed(pendingBatch
 
     s.failedBatches++
     queueStatus := enums.QueueStatusEnum.PENDING
-    if application.GetInt(pendingBatch, enums.IngestKeyEnum.ATTEMPTS)+1 >= enums.IngestLimitEnum.MAX_ATTEMPTS {
+    if sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.ATTEMPTS)+1 >= enums.IngestLimitEnum.MAX_ATTEMPTS {
         queueStatus = enums.QueueStatusEnum.FAILED
     }
     _, err := s.ingestQueueWriterSqliteRepository.UpdateBatchAfterFailureById(
-        application.GetInt(pendingBatch, enums.IngestKeyEnum.ID),
+        sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.ID),
         queueStatus,
         batchError.Error(),
         s.dateTimer.GetNowDtIntoTargetTz(),
@@ -124,7 +130,7 @@ func (s *ProcessIngestQueueService) moveBatchToEventsOrMarkAsFailed(pendingBatch
 
 func (s *ProcessIngestQueueService) moveBatchToEvents(pendingBatch map[string]any) error {
     rawEvents := []map[string]any{}
-    payload := application.ToString(pendingBatch[enums.IngestKeyEnum.PAYLOAD])
+    payload := sharedservices.ToString(pendingBatch[enums.IngestKeyEnum.PAYLOAD])
     if err := json.Unmarshal([]byte(payload), &rawEvents); err != nil {
         return errors.New(enums.IngestMessageEnum.BATCH_PAYLOAD_IS_NOT_A_JSON_LIST)
     }
@@ -136,7 +142,7 @@ func (s *ProcessIngestQueueService) moveBatchToEvents(pendingBatch map[string]an
     err := s.ingestQueueWriterSqliteRepository.RunInSharedTransaction(
         func() error {
             claimedBatches, err := s.ingestQueueWriterSqliteRepository.UpdatePendingBatchAsDoneById(
-                application.GetInt(pendingBatch, enums.IngestKeyEnum.ID), s.dateTimer.GetNowDtIntoTargetTz(),
+                sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.ID), s.dateTimer.GetNowDtIntoTargetTz(),
             )
             if err != nil || claimedBatches == 0 {
                 return err
@@ -147,6 +153,7 @@ func (s *ProcessIngestQueueService) moveBatchToEvents(pendingBatch map[string]an
         &s.eventsWriterSqliteRepository.AbstractSqliteRepository,
         &s.sourcesReaderSqliteRepository.AbstractSqliteRepository,
         &s.sourcesWriterSqliteRepository.AbstractSqliteRepository,
+        &s.infraComponentsWriterSqliteRepository.AbstractSqliteRepository,
     )
     if err != nil {
         return err
@@ -162,9 +169,9 @@ func (s *ProcessIngestQueueService) moveBatchToEvents(pendingBatch map[string]an
 }
 
 func (s *ProcessIngestQueueService) getEventEntities(rawEvents []map[string]any, pendingBatch map[string]any) []*eventsentities.EventEntity {
-    projectId := application.GetInt(pendingBatch, enums.IngestKeyEnum.PROJECT_ID)
-    agentId := application.GetInt(pendingBatch, enums.IngestKeyEnum.AGENT_ID)
-    receivedAt := application.GetTrimmedString(pendingBatch, enums.IngestKeyEnum.RECEIVED_AT)
+    projectId := sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.PROJECT_ID)
+    agentId := sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.AGENT_ID)
+    receivedAt := sharedservices.GetTrimmedString(pendingBatch, enums.IngestKeyEnum.RECEIVED_AT)
 
     monitorEntitiesByUuid := s.getMonitorEntitiesByUuid(rawEvents, projectId)
     eventEntities := make([]*eventsentities.EventEntity, 0, len(rawEvents))
@@ -221,7 +228,7 @@ func (s *ProcessIngestQueueService) loadMonitorThresholds(rawEvent map[string]an
 
 func (s *ProcessIngestQueueService) getMonitorUuid(rawEvent map[string]any) string {
     attributes, _ := rawEvent[eventsenums.EventsKeyEnum.ATTRIBUTES].(map[string]any)
-    return application.GetTrimmedString(attributes, eventsenums.MonitorAttributeEnum.MONITOR_UUID)
+    return sharedservices.GetTrimmedString(attributes, eventsenums.MonitorAttributeEnum.MONITOR_UUID)
 }
 
 // insertEventsAndUpdateSources dentro de la transaccion del lote. Cada source se resuelve una vez (se crea si es su
@@ -247,6 +254,9 @@ func (s *ProcessIngestQueueService) insertEventsAndUpdateSources(eventEntities [
         }
         lastEventEntitiesBySourceId[sourceId] = eventEntity
         eventsCountBySourceId[sourceId]++
+        if err := s.applyInfraComponentEvent(eventEntity); err != nil {
+            return err
+        }
     }
 
     for sourceId, lastEventEntity := range lastEventEntitiesBySourceId {
@@ -255,6 +265,39 @@ func (s *ProcessIngestQueueService) insertEventsAndUpdateSources(eventEntities [
         }
     }
     return nil
+}
+
+// applyInfraComponentEvent un infra_component pone al dia el inventario del agente: detected / changed / present ->
+// upsert; removed -> delete. El aviso is_unavailable y un evento sin origen o producto no tocan nada.
+func (s *ProcessIngestQueueService) applyInfraComponentEvent(eventEntity *eventsentities.EventEntity) error {
+    if eventEntity.GetEventType() != eventsenums.EventTypeEnum.INFRA_COMPONENT {
+        return nil
+    }
+    // sin attributes no hay pieza que apuntar; los que hay los dejo el normalizador como JSON valido: si no se
+    // decodifican es un fallo de verdad y tumba el lote (se reintenta)
+    if eventEntity.GetAttributes() == "" {
+        return nil
+    }
+    attributes := map[string]any{}
+    if err := json.Unmarshal([]byte(eventEntity.GetAttributes()), &attributes); err != nil {
+        return err
+    }
+    if sharedservices.ToInt(attributes[eventsenums.InfraComponentAttributeEnum.IS_UNAVAILABLE]) == 1 {
+        return nil
+    }
+    infraComponentEntity := cvesentities.InfraComponentEntityFromEventAttributes(
+        eventEntity.GetProjectId(), eventEntity.GetAgentId(), attributes, eventEntity.GetReceivedAt(),
+    )
+    if !infraComponentEntity.IsValid() {
+        return nil
+    }
+    action := sharedservices.GetTrimmedString(attributes, eventsenums.InfraComponentAttributeEnum.ACTION)
+    if action == eventsenums.InfraComponentAttributeValueEnum.ACTION_REMOVED {
+        _, err := s.infraComponentsWriterSqliteRepository.DeleteComponent(infraComponentEntity.GetAgentId(), infraComponentEntity.GetComponentKey())
+        return err
+    }
+    _, err := s.infraComponentsWriterSqliteRepository.UpsertComponent(infraComponentEntity)
+    return err
 }
 
 func (s *ProcessIngestQueueService) getSourceIdOrCreate(eventEntity *eventsentities.EventEntity) (int, error) {

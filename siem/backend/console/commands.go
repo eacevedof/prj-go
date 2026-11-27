@@ -7,11 +7,18 @@ package console
 
 import (
     "siem-backend/src/console/application"
-    agentscommands "siem-backend/src/modules/agents/infrastructure/commands"
+
     devopscommands "siem-backend/src/modules/devops/infrastructure/commands"
-    eventscommands "siem-backend/src/modules/events/infrastructure/commands"
-    ingestcommands "siem-backend/src/modules/ingest/infrastructure/commands"
+
     projectscommands "siem-backend/src/modules/projects/infrastructure/commands"
+
+    agentscommands "siem-backend/src/modules/agents/infrastructure/commands"
+
+    ingestcommands "siem-backend/src/modules/ingest/infrastructure/commands"
+
+    eventscommands "siem-backend/src/modules/events/infrastructure/commands"
+
+    cvescommands "siem-backend/src/modules/cves/infrastructure/commands"
 )
 
 // GetCommands alias => command, que hace (una linea) y los argumentos de un ejemplo. El orden es el del help.
@@ -69,6 +76,14 @@ func GetCommands() []application.CommandConfig {
             },
             Info:    "borra los eventos con mas de N dias (por defecto APP_EVENTS_RETENTION_DAYS) y los lotes ya procesados",
             Example: "--retention_days=30",
+        },
+        {
+            Alias: "cve-check",
+            Service: func(input []string) application.InterfaceConsole {
+                return cvescommands.CheckCvesCommandGetInstance(input)
+            },
+            Info:    "una pasada de CVE ya (lo mismo que el worker de la API cada APP_CVE_CHECK_INTERVAL_SECONDS): inventario de infra contra OSV, EPSS, KEV y endoflife.date",
+            Example: "",
         },
     }
 }

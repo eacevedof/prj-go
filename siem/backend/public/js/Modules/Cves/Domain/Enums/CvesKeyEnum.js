@@ -1,0 +1,51 @@
+/**
+ * Claves de la API de CVE: GET /api/v1/cves (inventario de infra con sus CVE) y GET /api/v1/cves/:cve_id (ficha).
+ */
+export const CvesKeyEnum = Object.freeze({
+    CHECKED_AT: "checked_at",
+    NEXT_CHECK_AT: "next_check_at",
+    CHECK_INTERVAL_SECONDS: "check_interval_seconds",
+    COMPONENTS: "components",
+    CVES: "cves",
+
+    // un componente del inventario (agente x pieza de infra)
+    PROJECT_UUID: "project_uuid",
+    PROJECT_NAME: "project_name",
+    AGENT_UUID: "agent_uuid",
+    AGENT_NAME: "agent_name",
+    HOST_NAME: "host_name",
+    ORIGIN: "origin",
+    PRODUCT: "product",
+    VERSION: "version",
+    NAME: "name",
+    IMAGE: "image",
+    IS_EXPOSED: "is_exposed",
+    IS_SUPPORTED: "is_supported",
+    IS_EOL: "is_eol",
+    EOL_DATE: "eol_date",
+    FIXED_VERSION: "fixed_version",
+
+    // una CVE
+    CVE_ID: "cve_id",
+    OSV_ID: "osv_id",
+    ALIASES: "aliases",
+    SUMMARY: "summary",
+    DETAILS: "details",
+    SEVERITY: "severity",
+    CVSS_SCORE: "cvss_score",
+    CVSS_VECTOR: "cvss_vector",
+    EPSS: "epss",
+    EPSS_PERCENTILE: "epss_percentile",
+    IS_KEV: "is_kev",
+    KEV_DATE_ADDED: "kev_date_added",
+    PUBLISHED_AT: "published_at",
+    MODIFIED_AT: "modified_at",
+    AFFECTED: "affected",
+    REFERENCES: "references",
+    SOURCE_URL: "source_url",
+    OSV_URL: "osv_url",
+    INTRODUCED: "introduced",
+    FIXED: "fixed",
+    TYPE: "type",
+    URL: "url",
+});

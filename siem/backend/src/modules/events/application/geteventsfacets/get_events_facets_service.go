@@ -6,7 +6,7 @@ import (
     "siem-backend/src/core/config"
 
     sharedenums "siem-backend/src/modules/shared/domain/enums"
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/traits"
     sharedexceptions "siem-backend/src/modules/shared/infrastructure/exceptions"
 
@@ -63,10 +63,10 @@ func (s *GetEventsFacetsService) Invoke(getEventsFacetsDto *GetEventsFacetsDto) 
         facetValues := make([]FacetValuePrimitives, 0, len(rows))
         for _, row := range rows {
             facetValues = append(facetValues, FacetValuePrimitives{
-                Value:       application.GetTrimmedString(row, enums.EventsKeyEnum.FACET_VALUE),
+                Value:       sharedservices.GetTrimmedString(row, enums.EventsKeyEnum.FACET_VALUE),
                 FilterField: s.eventsReaderSqliteRepository.GetFilterFieldByFacetField(facetField),
-                FilterValue: application.GetTrimmedString(row, enums.EventsKeyEnum.FILTER_VALUE),
-                Count:       application.GetInt(row, enums.EventsKeyEnum.EVENTS_COUNT),
+                FilterValue: sharedservices.GetTrimmedString(row, enums.EventsKeyEnum.FILTER_VALUE),
+                Count:       sharedservices.GetInt(row, enums.EventsKeyEnum.EVENTS_COUNT),
             })
         }
         facets[facetField] = facetValues

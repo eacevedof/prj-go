@@ -54,7 +54,10 @@ export class GetDashboardController {
                 })
             );
             this.#dashboardView.renderServer(getDashboardResultDto.getServer());
-            this.#dispatcher.dispatch(DashboardEventEnum.DASHBOARD_RENDERED, { projects: getDashboardResultDto.getProjects() });
+            this.#dispatcher.dispatch(DashboardEventEnum.DASHBOARD_RENDERED, {
+                projects: getDashboardResultDto.getProjects(),
+                server: getDashboardResultDto.getServer(),
+            });
         }
         catch (error) {
             if (error instanceof DashboardException && error.getCode() === HttpCodeEnum.UNAUTHORIZED) {

@@ -1,8 +1,72 @@
 # changelog — siem-client
 
-La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
+La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
+
+## 0.6.2 — 2026-11-27
+
+Segundo repaso `/c-ddd` de la rama: seguridad, pasadas best-effort y DDD.
+
+1. **Seguridad**: un proceso cuyo `/proc/<pid>/cgroup` no se puede leer ya no cuenta como del host (antes sí, y el
+   agente podía lanzar `--version` sobre la ruta de un binario de un contenedor). Queda fuera de los nativos, se avisa
+   (`warnings`) y su pieza sigue como en la pasada anterior; uno que ya ha terminado sale sin aviso.
+2. **Sin bajas falsas**: un contenedor que no se deja inspeccionar ya no sale como `removed` (y luego `detected`): sus
+   piezas siguen como en la pasada anterior, con aviso. Lo mismo en los colectores de Docker: `docker_state` no da de
+   baja al omitido y conserva su estado (`skipped_containers` en el resultado), los logs conservan su cursor (sin él se
+   repetían líneas) y las stats su última cpu.
+3. **Errores anotados, nunca ignorados** (siem-howto §2.8): un `--version` que no arranca o se pasa de tiempo y un
+   dueño del ejecutable que no se puede comprobar van a `warnings` del resultado de `infra-versions-collect`; `agent-run`
+   los imprime cuando cambian. Un código de salida distinto de 0 sigue valiendo (lo que cuenta es el texto).
+4. **`is_docker_included` / `is_native_included`**: un `"false"` o `"0"` de texto ya no se lee como `true`.
+5. **DDD**: `ProductEnum` pasa a `InfraProductEnum`; reglas del inventario a dominio (`IsDockerManaged`,
+   `PreviousInfraComponentsSelector`, `InfraFullRefreshScheduler`, `ExposedComponentsCounter`); regex compiladas en
+   `GetInstance` desde enums (`VersionPatternEnum`, `AgentConfigPatternEnum`); rangos y valores por defecto de la config
+   en `AgentConfigLimitEnum` y `AgentConfigDefaultEnum`; textos y claves sueltos a sus enums (mensajes del bucle del
+   agente en `AgentMessageEnum` con `Tr`, avisos de métricas y de la config remota); formatos de fecha en
+   `DateTimeFormatEnum`; funciones de paquete pasadas a métodos; orden de imports; comentarios desfasados. Sin cambios en
+   lo que se envía al backend.
+
+## 0.6.1 — 2026-11-27
+
+Repaso `/c-ddd` de la rama: seguridad, errores y DDD.
+
+1. **Seguridad**: el inventario solo ejecuta `<binario> --version` si el ejecutable (enlaces resueltos) y cada
+   carpeta hasta `/` son de root y nadie más puede escribirlos (`ExecutableTrustChecker`). Antes, un usuario sin
+   privilegios con un `~/node` escuchando en un puerto conseguía que el agente (root) ejecutara su binario.
+2. **Sin bajas falsas**: un error leyendo `/etc/os-release` o el kernel ya no se ignora; la pasada falla y se repite.
+   Un fallo puntual de los sockets conserva el inventario anterior (antes, la pasada siguiente daba todo como
+   `detected`).
+3. **DDD**: los helpers de primitivos y `Tr` pasan a `shared/domain/services` (el dominio ya no importa ni
+   `core/config` ni `shared/application`); el repositorio de inspect de Docker se funde en el de `docker`; enums para
+   claves de la API de Docker, os-release, prefijo de lote (`SpoolEnum`) y formato de fecha compartido; entidades por
+   `…FromPrimitives` con trim; sin argumento bandera en el detector de cambios; mensajes del agente en
+   `AgentMessageEnum`; constantes de versión privadas (`appVersion`).
+
+## 0.6.0 — 2026-11-27
+
+Inventario de versiones de la infra del host (monitor `infra_versions` del panel, backend 0.13.0): es lo que va a
+cruzar con CVE el módulo de alertas de seguridad.
+
+1. **Módulo `infraversions`** con `CollectInfraVersions` (`infra-versions-collect --force=1`): si le toca
+   (`interval_seconds`, 6 h por defecto) hace el inventario, lo compara con `state/infra-versions.json` y manda solo los
+   cambios como `infra_component` (`detected`, `changed`, `removed`; la primera vez todo con `is_initial`), y cada 24 h el
+   inventario entero (`present`) para que el backend rehaga su foto. Uno por agente; sin monitor borra el estado.
+2. **Qué entra**, cada pieza marcada `is_exposed` si se ve desde fuera (escucha o publica un puerto en una IP que no es
+   loopback):
+   - **sistema**: distribución (`/etc/os-release`), kernel y motor de Docker (`GET /version`).
+   - **Docker** (`is_docker_included`): contenedores en marcha por el socket (solo GET). Versión por las variables
+     `*_VERSION` de las imágenes oficiales (`NGINX_VERSION`, `PHP_VERSION`, `MARIADB_VERSION`, `PG_VERSION`…), por la
+     etiqueta de la imagen (`org.opencontainers.image.version` en traefik, `com.microsoft.version` en mssql) o por el
+     tag. Red del host = expuesto, por prudencia.
+   - **nativo** (`is_native_included`): programas del host que escuchan, de la foto de sockets del módulo
+     `connections`. Fuera los de un contenedor (por su cgroup), `docker-proxy` y el propio agente. Solo los conocidos
+     (`NativeProgramRuleEnum`: nginx, apache, traefik, php, python, mariadb/mysql, postgres, redis, sshd…) se lanzan
+     con `--version`, sin shell y con 5 s como máximo; el resto sale con su nombre y sin versión.
+3. Docker que no responde no da bajas: sus piezas se mantienen y se avisa en consola. Una versión que no se ha podido leer
+   no pisa la conocida. Solo Linux: en Windows y macOS, aviso `is_unavailable` una vez.
+4. Probado contra el backend local con los contenedores del equipo (mysql, postgres, redis, mongo, mssql, php…): 13
+   piezas, 2 expuestas; un redis temporal en `0.0.0.0` sale `detected` y `removed` con gravedad info.
 
 ## 0.5.1 — 2026-11-18
 

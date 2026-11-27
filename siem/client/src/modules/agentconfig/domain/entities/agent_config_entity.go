@@ -7,17 +7,6 @@ import (
     "siem-client/src/modules/agentconfig/domain/enums"
 )
 
-const (
-    DEFAULT_COLLECT_INTERVAL_SECONDS   = 5
-    DEFAULT_SEND_INTERVAL_SECONDS      = 10
-    DEFAULT_HEARTBEAT_INTERVAL_SECONDS = 30
-    DEFAULT_MAX_EVENTS_PER_BATCH       = 500
-    DEFAULT_MAX_SPOOL_BATCHES          = 5000
-    DEFAULT_WATCHER_PATTERN            = "*"
-    DEFAULT_COMMAND_INTERVAL_SECONDS   = 60
-    DEFAULT_COMMAND_TIMEOUT_SECONDS    = 30
-)
-
 // AgentConfigPrimitives siem-client.json tal cual (con los defaults aplicados): es el formato del fichero y la
 // salida de config-check. Un 0 / "" en el fichero = el valor por defecto.
 type AgentConfigPrimitives struct {
@@ -48,6 +37,8 @@ type AgentConfigEntity struct {
     remoteConfigWarnings  []string
     // el monitor connections del panel (uno por agente); nil = no se muestrean las conexiones de red
     connectionsMonitorEntity *RemoteMonitorEntity
+    // el monitor infra_versions del panel (uno por agente); nil = no se hace el inventario de versiones
+    infraVersionsMonitorEntity *RemoteMonitorEntity
 }
 
 // AddRemoteMonitors suma a la config local lo que salio de la config remota (RemoteMonitorsMerger ya resolvio los
@@ -73,6 +64,16 @@ func (e *AgentConfigEntity) GetConnectionsMonitorEntityOrNil() *RemoteMonitorEnt
     return e.connectionsMonitorEntity
 }
 
+// SetInfraVersionsMonitorEntity lo pone RemoteMonitorsMerger (el primero que llega; uno de mas queda como aviso).
+func (e *AgentConfigEntity) SetInfraVersionsMonitorEntity(infraVersionsMonitorEntity *RemoteMonitorEntity) {
+    e.infraVersionsMonitorEntity = infraVersionsMonitorEntity
+}
+
+// GetInfraVersionsMonitorEntityOrNil nil si el panel no tiene un monitor infra_versions para este agente.
+func (e *AgentConfigEntity) GetInfraVersionsMonitorEntityOrNil() *RemoteMonitorEntity {
+    return e.infraVersionsMonitorEntity
+}
+
 func (e *AgentConfigEntity) GetRemoteConfigWarnings() []string {
     return e.remoteConfigWarnings
 }
@@ -87,11 +88,11 @@ func AgentConfigEntityFromPrimitives(agentConfigPrimitives AgentConfigPrimitives
         scheduledCommandEntities = append(scheduledCommandEntities, ScheduledCommandEntityFromPrimitives(scheduledCommandPrimitives))
     }
     return &AgentConfigEntity{
-        collectIntervalSeconds:   getIntOrDefault(agentConfigPrimitives.CollectIntervalSeconds, DEFAULT_COLLECT_INTERVAL_SECONDS),
-        sendIntervalSeconds:      getIntOrDefault(agentConfigPrimitives.SendIntervalSeconds, DEFAULT_SEND_INTERVAL_SECONDS),
-        heartbeatIntervalSeconds: getIntOrDefault(agentConfigPrimitives.HeartbeatIntervalSeconds, DEFAULT_HEARTBEAT_INTERVAL_SECONDS),
-        maxEventsPerBatch:        getIntOrDefault(agentConfigPrimitives.MaxEventsPerBatch, DEFAULT_MAX_EVENTS_PER_BATCH),
-        maxSpoolBatches:          getIntOrDefault(agentConfigPrimitives.MaxSpoolBatches, DEFAULT_MAX_SPOOL_BATCHES),
+        collectIntervalSeconds:   getIntOrDefault(agentConfigPrimitives.CollectIntervalSeconds, enums.AgentConfigDefaultEnum.COLLECT_INTERVAL_SECONDS),
+        sendIntervalSeconds:      getIntOrDefault(agentConfigPrimitives.SendIntervalSeconds, enums.AgentConfigDefaultEnum.SEND_INTERVAL_SECONDS),
+        heartbeatIntervalSeconds: getIntOrDefault(agentConfigPrimitives.HeartbeatIntervalSeconds, enums.AgentConfigDefaultEnum.HEARTBEAT_INTERVAL_SECONDS),
+        maxEventsPerBatch:        getIntOrDefault(agentConfigPrimitives.MaxEventsPerBatch, enums.AgentConfigDefaultEnum.MAX_EVENTS_PER_BATCH),
+        maxSpoolBatches:          getIntOrDefault(agentConfigPrimitives.MaxSpoolBatches, enums.AgentConfigDefaultEnum.MAX_SPOOL_BATCHES),
         watcherEntities:          watcherEntities,
         scheduledCommandEntities: scheduledCommandEntities,
         dockerConfigEntity:       DockerConfigEntityFromPrimitives(agentConfigPrimitives.Docker),
@@ -186,7 +187,7 @@ func WatcherEntityFromPrimitives(watcherPrimitives WatcherPrimitives) *WatcherEn
     return &WatcherEntity{
         name:        trim(watcherPrimitives.Name),
         path:        trim(watcherPrimitives.Path),
-        pattern:     getStringOrDefault(watcherPrimitives.Pattern, DEFAULT_WATCHER_PATTERN),
+        pattern:     getStringOrDefault(watcherPrimitives.Pattern, enums.AgentConfigDefaultEnum.WATCHER_PATTERN),
         isRecursive: watcherPrimitives.IsRecursive,
         startAt:     getStringOrDefault(watcherPrimitives.StartAt, enums.WatcherStartAtEnum.END),
         match:       match,
@@ -277,8 +278,8 @@ func ScheduledCommandEntityFromPrimitives(scheduledCommandPrimitives ScheduledCo
     return &ScheduledCommandEntity{
         name:            trim(scheduledCommandPrimitives.Name),
         commandLine:     trim(scheduledCommandPrimitives.Command),
-        intervalSeconds: getIntOrDefault(scheduledCommandPrimitives.IntervalSeconds, DEFAULT_COMMAND_INTERVAL_SECONDS),
-        timeoutSeconds:  getIntOrDefault(scheduledCommandPrimitives.TimeoutSeconds, DEFAULT_COMMAND_TIMEOUT_SECONDS),
+        intervalSeconds: getIntOrDefault(scheduledCommandPrimitives.IntervalSeconds, enums.AgentConfigDefaultEnum.COMMAND_INTERVAL_SECONDS),
+        timeoutSeconds:  getIntOrDefault(scheduledCommandPrimitives.TimeoutSeconds, enums.AgentConfigDefaultEnum.COMMAND_TIMEOUT_SECONDS),
     }
 }
 

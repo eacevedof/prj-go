@@ -10,6 +10,11 @@ export const ProjectsKeyEnum = Object.freeze({
     WARNINGS_24H: "warnings_24h",
     ERRORS_24H: "errors_24h",
     CRITICALS_24H: "criticals_24h",
-    // DELETE /api/v1/projects/:project_uuid: los agentes que tenia el proyecto borrado
+    // DELETE y GET /api/v1/projects/:project_uuid: los agentes del proyecto y donde esta instalado su siem-client
     AGENTS: "agents",
+    AGENT_NAME: "agent_name",
+    HOST_NAME: "host_name",
+    HOST_OS: "host_os",
+    HOST_IP: "host_ip",
+    CLIENT_PATH: "client_path",
 });

@@ -1,6 +1,9 @@
 package authenticateagent
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 type AuthenticateAgentDto struct {
     application.AbstractInputDto
@@ -10,7 +13,7 @@ type AuthenticateAgentDto struct {
 func AuthenticateAgentDtoFromPrimitives(primitives map[string]any) *AuthenticateAgentDto {
     return &AuthenticateAgentDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
-        apiToken:         application.GetTrimmedString(primitives, "apiToken"),
+        apiToken:         sharedservices.GetTrimmedString(primitives, "apiToken"),
     }
 }
 

@@ -3,7 +3,7 @@ package repositories
 import (
     "fmt"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
 )
 
@@ -100,7 +100,7 @@ func (r *DashboardReaderSqliteRepository) GetLastEventAtByProjectId() (map[int]s
     }
     lastEventAtByProjectId := map[int]string{}
     for _, row := range rows {
-        lastEventAtByProjectId[application.ToInt(row["project_id"])] = application.ToString(row["last_event_at"])
+        lastEventAtByProjectId[sharedservices.ToInt(row["project_id"])] = sharedservices.ToString(row["last_event_at"])
     }
     return lastEventAtByProjectId, nil
 }
@@ -109,5 +109,5 @@ func (r *DashboardReaderSqliteRepository) getFirstInt(rows []map[string]any, err
     if err != nil || len(rows) == 0 {
         return 0, err
     }
-    return application.ToInt(rows[0]["n_rows"]), nil
+    return sharedservices.ToInt(rows[0]["n_rows"]), nil
 }

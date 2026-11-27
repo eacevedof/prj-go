@@ -1,6 +1,6 @@
 package syncremoteconfig
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // SyncRemoteConfigPrimitives lo que imprime config-sync (claves en este orden).
 type SyncRemoteConfigPrimitives struct {
@@ -22,11 +22,11 @@ type SyncRemoteConfigResultDto struct {
 
 func SyncRemoteConfigResultDtoFromPrimitives(primitives map[string]any) *SyncRemoteConfigResultDto {
     return &SyncRemoteConfigResultDto{
-        isDisabled:     application.GetInt(primitives, "isDisabled") == 1,
-        agentConfigUrl: application.GetTrimmedString(primitives, "agentConfigUrl"),
-        configHash:     application.GetTrimmedString(primitives, "configHash"),
-        isChanged:      application.GetInt(primitives, "isChanged") == 1,
-        monitors:       application.GetInt(primitives, "monitors"),
+        isDisabled:     sharedservices.GetInt(primitives, "isDisabled") == 1,
+        agentConfigUrl: sharedservices.GetTrimmedString(primitives, "agentConfigUrl"),
+        configHash:     sharedservices.GetTrimmedString(primitives, "configHash"),
+        isChanged:      sharedservices.GetInt(primitives, "isChanged") == 1,
+        monitors:       sharedservices.GetInt(primitives, "monitors"),
     }
 }
 

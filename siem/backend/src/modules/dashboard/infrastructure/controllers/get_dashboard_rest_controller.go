@@ -3,7 +3,7 @@ package controllers
 import (
     "errors"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
@@ -40,7 +40,7 @@ func (c *GetDashboardRestController) getDashboardResultDto() (*getdashboard.GetD
         return nil, err
     }
     return getdashboard.GetDashboardServiceGetInstance().Invoke(
-        getdashboard.GetDashboardDtoFromPrimitives(application.MergePrimitives(
+        getdashboard.GetDashboardDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(),
             dashboardAuthPrimitives,
         )),

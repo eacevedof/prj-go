@@ -1,6 +1,9 @@
 package application
 
-import "siem-backend/src/modules/shared/domain/enums"
+import (
+    "siem-backend/src/modules/shared/domain/enums"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+)
 
 // AbstractInputDto metadata de la peticion que viaja con TODO dto de entrada hasta la logica de negocio (ip,
 // navegador, so, zona horaria, idioma). La rellena el controller (HttpRequester.GetMetadata), que es quien lee el
@@ -16,16 +19,16 @@ type AbstractInputDto struct {
 }
 
 func NewAbstractInputDto(primitives map[string]any) AbstractInputDto {
-    userLanguageCode := GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_LANGUAGE_CODE)
+    userLanguageCode := sharedservices.GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_LANGUAGE_CODE)
     if userLanguageCode == "" {
         userLanguageCode = enums.LanguageCodeEnum.EN
     }
     return AbstractInputDto{
-        userIpAddress:      GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_IP_ADDRESS),
-        userBrowser:        GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_BROWSER),
-        userBrowserVersion: GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_BROWSER_VERSION),
-        userOs:             GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_OS),
-        userTimeZone:       GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_TIME_ZONE),
+        userIpAddress:      sharedservices.GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_IP_ADDRESS),
+        userBrowser:        sharedservices.GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_BROWSER),
+        userBrowserVersion: sharedservices.GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_BROWSER_VERSION),
+        userOs:             sharedservices.GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_OS),
+        userTimeZone:       sharedservices.GetTrimmedString(primitives, enums.RequestMetadataKeyEnum.USER_TIME_ZONE),
         userLanguageCode:   userLanguageCode,
     }
 }

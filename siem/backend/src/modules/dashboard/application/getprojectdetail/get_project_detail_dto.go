@@ -1,6 +1,9 @@
 package getprojectdetail
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 type GetProjectDetailDto struct {
     application.AbstractInputDto
@@ -11,8 +14,8 @@ type GetProjectDetailDto struct {
 func GetProjectDetailDtoFromPrimitives(primitives map[string]any) *GetProjectDetailDto {
     return &GetProjectDetailDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
-        isDashboardAuthenticated: application.GetInt(primitives, "isDashboardAuthenticated") == 1,
-        projectUuid:              application.GetTrimmedString(primitives, "projectUuid"),
+        isDashboardAuthenticated: sharedservices.GetInt(primitives, "isDashboardAuthenticated") == 1,
+        projectUuid:              sharedservices.GetTrimmedString(primitives, "projectUuid"),
     }
 }
 

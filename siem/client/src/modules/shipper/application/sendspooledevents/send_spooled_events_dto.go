@@ -1,6 +1,6 @@
 package sendspooledevents
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 const MAX_BATCHES_DEFAULT = 20
 
@@ -10,7 +10,7 @@ type SendSpooledEventsDto struct {
 }
 
 func SendSpooledEventsDtoFromPrimitives(primitives map[string]any) *SendSpooledEventsDto {
-    maxBatches := application.GetInt(primitives, "maxBatches")
+    maxBatches := sharedservices.GetInt(primitives, "maxBatches")
     if maxBatches < 1 {
         maxBatches = MAX_BATCHES_DEFAULT
     }

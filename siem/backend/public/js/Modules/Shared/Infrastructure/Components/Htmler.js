@@ -1,3 +1,6 @@
+import { IconEnum } from "/js/Modules/Shared/Domain/Enums/IconEnum.js";
+import { SharedTextEnum } from "/js/Modules/Shared/Domain/Enums/SharedTextEnum.js";
+
 const HTML_ENTITIES = Object.freeze({
     "&": "&amp;",
     "<": "&lt;",
@@ -5,7 +8,8 @@ const HTML_ENTITIES = Object.freeze({
     "\"": "&quot;",
     "'": "&#39;",
 });
-const COPY_LABEL = "Copiar";
+// el texto del boton Copiar va en su propio span: CopyView solo cambia ese texto (Copiado) y el icono se queda
+export const CSS_COPY_LABEL = "copy-label";
 
 /**
  * Todo texto que viene de la API o del usuario se escapa antes de entrar en innerHTML (XSS). Tambien monta las piezas
@@ -40,12 +44,21 @@ export class Htmler {
     }
 
     /**
+     * Icono del sprite de index.html (<symbol id="i-...">), a 16 px, decorativo (el texto del boton ya dice que hace).
+     * @param {string} iconId p. ej. "i-trash"
+     * @returns {string}
+     */
+    getIcon(iconId) {
+        return `<svg class="icon icon-sm" aria-hidden="true"><use href="#${this.getEscaped(iconId)}"/></svg>`;
+    }
+
+    /**
      * @param {string} text lo que se copia
      * @param {string} label
      * @returns {string}
      */
-    getCopyButton(text, label = COPY_LABEL) {
-        return `<button type="button" class="button button-small button-copy" data-copy="${this.getEscaped(text)}">${this.getEscaped(label)}</button>`;
+    getCopyButton(text, label = SharedTextEnum.COPY) {
+        return `<button type="button" class="button button-small button-copy" data-copy="${this.getEscaped(text)}">${this.getIcon(IconEnum.COPY)}<span class="${CSS_COPY_LABEL}">${this.getEscaped(label)}</span></button>`;
     }
 
     /**

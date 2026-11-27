@@ -4,6 +4,7 @@ import (
     "strings"
     "testing"
 
+    "siem-client/src/modules/agentconfig/domain/enums"
     "siem-client/src/modules/agentconfig/domain/entities"
     "siem-client/src/modules/agentconfig/domain/services"
     "siem-client/tests"
@@ -20,10 +21,10 @@ func TestValidConfigWithDefaults(t *testing.T) {
         Commands: []entities.ScheduledCommandPrimitives{{Name: "disk", Command: "df -h"}},
     })
     tests.AssertEmpty(t, services.AgentConfigValidatorGetInstance().GetErrors(agentConfigEntity, endpointUrl, apiToken))
-    tests.AssertEquals(t, entities.DEFAULT_COLLECT_INTERVAL_SECONDS, agentConfigEntity.GetCollectIntervalSeconds())
+    tests.AssertEquals(t, enums.AgentConfigDefaultEnum.COLLECT_INTERVAL_SECONDS, agentConfigEntity.GetCollectIntervalSeconds())
     tests.AssertEquals(t, "*", agentConfigEntity.GetWatcherEntities()[0].GetPattern())
     tests.AssertEquals(t, "end", agentConfigEntity.GetWatcherEntities()[0].GetStartAt())
-    tests.AssertEquals(t, entities.DEFAULT_COMMAND_TIMEOUT_SECONDS, agentConfigEntity.GetScheduledCommandEntities()[0].GetTimeoutSeconds())
+    tests.AssertEquals(t, enums.AgentConfigDefaultEnum.COMMAND_TIMEOUT_SECONDS, agentConfigEntity.GetScheduledCommandEntities()[0].GetTimeoutSeconds())
 }
 
 func TestInvalidConfigReportsEveryError(t *testing.T) {

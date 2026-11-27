@@ -1,6 +1,9 @@
 package getdashboard
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 type GetDashboardDto struct {
     application.AbstractInputDto
@@ -10,7 +13,7 @@ type GetDashboardDto struct {
 func GetDashboardDtoFromPrimitives(primitives map[string]any) *GetDashboardDto {
     return &GetDashboardDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
-        isDashboardAuthenticated: application.GetInt(primitives, "isDashboardAuthenticated") == 1,
+        isDashboardAuthenticated: sharedservices.GetInt(primitives, "isDashboardAuthenticated") == 1,
     }
 }
 

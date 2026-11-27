@@ -6,11 +6,12 @@ import (
     "os"
     "path/filepath"
     "regexp"
-    "strconv"
     "strings"
 
     "siem-client/src/core/boot"
+
     "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/components/logger"
 )
 
@@ -42,16 +43,9 @@ func Lgerr(variable any, title string, logType string) {
     logger.GetInstance().WriteLog(logType+".log", content, boot.BootPathsEnum.PATH_LOGS)
 }
 
-// Tr sustituye {0}, {1}... por los args. Siempre en ingles, el msgid tal cual.
+// Tr reexporta sharedservices.Tr (el formateador puro vive en shared/domain).
 func Tr(msgId string, args ...any) string {
-    msgChanged := strings.TrimSpace(msgId)
-    if msgChanged == "" {
-        return ""
-    }
-    for i, arg := range args {
-        msgChanged = strings.ReplaceAll(msgChanged, "{"+strconv.Itoa(i)+"}", fmt.Sprint(arg))
-    }
-    return msgChanged
+    return sharedservices.Tr(msgId, args...)
 }
 
 func appbootLoadenvfile(pathEnv string) {

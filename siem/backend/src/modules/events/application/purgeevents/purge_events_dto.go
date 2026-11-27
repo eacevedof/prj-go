@@ -1,6 +1,9 @@
 package purgeevents
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 type PurgeEventsDto struct {
     application.AbstractInputDto
@@ -11,7 +14,7 @@ type PurgeEventsDto struct {
 func PurgeEventsDtoFromPrimitives(primitives map[string]any) *PurgeEventsDto {
     return &PurgeEventsDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
-        retentionDays:    application.GetInt(primitives, "retentionDays"),
+        retentionDays:    sharedservices.GetInt(primitives, "retentionDays"),
     }
 }
 

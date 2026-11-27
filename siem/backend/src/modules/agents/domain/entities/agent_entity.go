@@ -1,7 +1,7 @@
 package entities
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
 
     "siem-backend/src/modules/agents/domain/enums"
 )
@@ -27,10 +27,12 @@ type AgentPrimitives struct {
     UpdatedAt                string `json:"updated_at"`
 }
 
-// AgentWithApiTokenPrimitives el agente + su api_token en claro: solo en el alta.
+// AgentWithApiTokenPrimitives el agente + su api_token en claro (solo en el alta y al renovarlo) y a donde tiene que
+// enviar (la url de ingesta que va en su .env).
 type AgentWithApiTokenPrimitives struct {
     AgentPrimitives
-    ApiToken string `json:"api_token"`
+    ApiToken    string `json:"api_token"`
+    EndpointUrl string `json:"endpoint_url"`
 }
 
 type AgentEntity struct {
@@ -55,21 +57,21 @@ type AgentEntity struct {
 // api_token_hash: solo lo informa el alta.
 func AgentEntityFromPrimitives(primitives map[string]any) *AgentEntity {
     return &AgentEntity{
-        id:                       application.GetInt(primitives, enums.AgentsKeyEnum.ID),
-        projectId:                application.GetInt(primitives, enums.AgentsKeyEnum.PROJECT_ID),
-        agentUuid:                application.GetTrimmedString(primitives, enums.AgentsKeyEnum.AGENT_UUID),
-        agentName:                application.GetTrimmedString(primitives, enums.AgentsKeyEnum.AGENT_NAME),
-        apiTokenHash:             application.GetTrimmedString(primitives, enums.AgentsKeyEnum.API_TOKEN_HASH),
-        heartbeatIntervalSeconds: application.GetIntOrDefault(primitives, enums.AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS, DEFAULT_HEARTBEAT_INTERVAL_SECONDS),
-        isEnabled:                application.GetIntOrDefault(primitives, enums.AgentsKeyEnum.IS_ENABLED, 1) == 1,
-        hostName:                 application.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_NAME),
-        hostOs:                   application.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_OS),
-        hostIp:                   application.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_IP),
-        clientVersion:            application.GetTrimmedString(primitives, enums.AgentsKeyEnum.CLIENT_VERSION),
-        clientPath:               application.GetTrimmedString(primitives, enums.AgentsKeyEnum.CLIENT_PATH),
-        lastSeenAt:               application.GetTrimmedString(primitives, enums.AgentsKeyEnum.LAST_SEEN_AT),
-        createdAt:                application.GetTrimmedString(primitives, enums.AgentsKeyEnum.CREATED_AT),
-        updatedAt:                application.GetTrimmedString(primitives, enums.AgentsKeyEnum.UPDATED_AT),
+        id:                       sharedservices.GetInt(primitives, enums.AgentsKeyEnum.ID),
+        projectId:                sharedservices.GetInt(primitives, enums.AgentsKeyEnum.PROJECT_ID),
+        agentUuid:                sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.AGENT_UUID),
+        agentName:                sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.AGENT_NAME),
+        apiTokenHash:             sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.API_TOKEN_HASH),
+        heartbeatIntervalSeconds: sharedservices.GetIntOrDefault(primitives, enums.AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS, DEFAULT_HEARTBEAT_INTERVAL_SECONDS),
+        isEnabled:                sharedservices.GetIntOrDefault(primitives, enums.AgentsKeyEnum.IS_ENABLED, 1) == 1,
+        hostName:                 sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_NAME),
+        hostOs:                   sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_OS),
+        hostIp:                   sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_IP),
+        clientVersion:            sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.CLIENT_VERSION),
+        clientPath:               sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.CLIENT_PATH),
+        lastSeenAt:               sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.LAST_SEEN_AT),
+        createdAt:                sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.CREATED_AT),
+        updatedAt:                sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.UPDATED_AT),
     }
 }
 

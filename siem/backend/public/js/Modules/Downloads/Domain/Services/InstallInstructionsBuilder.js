@@ -1,3 +1,5 @@
+import { AgentEnvFileBuilder } from "/js/Modules/Agents/Domain/Services/AgentEnvFileBuilder.js";
+
 import { DownloadsKeyEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsKeyEnum.js";
 import { DownloadsOsEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsOsEnum.js";
 
@@ -13,6 +15,12 @@ const MACOS_FOLDER = "/usr/local/gosiem-client";
  * binario y mismos datos = mismo texto.
  */
 export class InstallInstructionsBuilder {
+
+    #agentEnvFileBuilder;
+
+    constructor() {
+        this.#agentEnvFileBuilder = AgentEnvFileBuilder.getInstance();
+    }
 
     /**
      * @returns {InstallInstructionsBuilder}
@@ -84,7 +92,7 @@ export class InstallInstructionsBuilder {
     }
 
     #getEnvFile(context) {
-        return `APP_ENV=production\nAPP_SIEM_ENDPOINT_URL=${context.endpointUrl}\nAPP_SIEM_API_TOKEN=${context.apiToken}`;
+        return this.#agentEnvFileBuilder.getEnvFile(context.endpointUrl, context.apiToken);
     }
 
     #getLinuxSteps(context) {

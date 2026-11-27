@@ -3,7 +3,7 @@ package controllers
 import (
     "errors"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
@@ -58,15 +58,15 @@ func (c *EnqueueIngestBatchRestController) getEnqueueIngestBatchResultDto() (*en
     agentPrimitives, _ := httpRequest.GetPostValue(enums.IngestKeyEnum.AGENT, map[string]any{}).(map[string]any)
     eventsJson, eventsCount := c.getEventsJsonAndCount()
     return enqueueingestbatch.EnqueueIngestBatchServiceGetInstance().Invoke(
-        enqueueingestbatch.EnqueueIngestBatchDtoFromPrimitives(application.MergePrimitives(
+        enqueueingestbatch.EnqueueIngestBatchDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(),
             authAgentPrimitives,
             map[string]any{
                 "batchUuid":     httpRequest.GetPostString(enums.IngestKeyEnum.BATCH_UUID),
-                "hostName":      application.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.HOST_NAME),
-                "hostOs":        application.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.HOST_OS),
-                "clientVersion": application.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.CLIENT_VERSION),
-                "clientPath":    application.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.CLIENT_PATH),
+                "hostName":      sharedservices.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.HOST_NAME),
+                "hostOs":        sharedservices.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.HOST_OS),
+                "clientVersion": sharedservices.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.CLIENT_VERSION),
+                "clientPath":    sharedservices.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.CLIENT_PATH),
                 "eventsJson":    eventsJson,
                 "eventsCount":   eventsCount,
             },

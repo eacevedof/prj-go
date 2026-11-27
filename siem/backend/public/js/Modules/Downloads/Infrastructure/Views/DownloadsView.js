@@ -1,6 +1,9 @@
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { Htmler } from "/js/Modules/Shared/Infrastructure/Components/Htmler.js";
 import { NumberFormatter } from "/js/Modules/Shared/Infrastructure/Components/NumberFormatter.js";
+import { TextFormatter } from "/js/Modules/Shared/Infrastructure/Components/TextFormatter.js";
+
+import { AgentsIngestEnum } from "/js/Modules/Agents/Domain/Enums/AgentsIngestEnum.js";
 
 import { DownloadsEventEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsEventEnum.js";
 import { DownloadsOsEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsOsEnum.js";
@@ -8,16 +11,16 @@ import { DownloadsTextEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsT
 import { InstallInstructionsBuilder } from "/js/Modules/Downloads/Domain/Services/InstallInstructionsBuilder.js";
 
 const CSS_HIDDEN = "hidden";
-const PATH_INGEST = "/api/v1/ingest-batches";
 const AGENT_MODE_NEW = "new";
 const AGENT_MODE_EXISTING = "existing";
 const MACOS_SHELL = "zsh";
 
 /**
- * Descargas: asistente para instalar un agente en 3 pasos. 1 - sistema del servidor (Linux, Windows, macOS);
- * 2 - el agente: crearlo aqui mismo (su token entra directo en los comandos) o pegar el token de uno que ya existe;
- * 3 - instalar: la instalacion asistida en una linea (install.sh / install.ps1) y, plegado, el paso a paso manual con
- * "copiar todo". El token solo vive en esta vista: no se guarda ni se envia. Una sola instancia.
+ * Descargas: asistente para instalar un agente en 2 pasos. 1 - el agente: crearlo aqui mismo (su token entra directo
+ * en los comandos; el nombre se escribe en formato slug) o pegar el token de uno que ya existe; 2 - instalar: arriba el
+ * sistema del servidor (Linux, Windows, macOS, con su icono) y debajo la instalacion asistida en una linea
+ * (install.sh / install.ps1) y, plegado, el paso a paso manual con "copiar todo". El token solo vive en esta vista: no
+ * se guarda ni se envia. Una sola instancia.
  */
 export class DownloadsView {
 
@@ -26,6 +29,7 @@ export class DownloadsView {
     #dispatcher;
     #htmler;
     #numberFormatter;
+    #textFormatter;
     #installInstructionsBuilder;
     #elements = {};
     #endpointUrl = "";
@@ -41,6 +45,7 @@ export class DownloadsView {
         this.#dispatcher = Dispatcher.getInstance();
         this.#htmler = Htmler.getInstance();
         this.#numberFormatter = NumberFormatter.getInstance();
+        this.#textFormatter = TextFormatter.getInstance();
         this.#installInstructionsBuilder = InstallInstructionsBuilder.getInstance();
     }
 
@@ -59,11 +64,8 @@ export class DownloadsView {
             divDownloadsOs: document.getElementById("div-downloads-os"),
             buttonAgentNew: document.getElementById("button-downloads-agent-new"),
             buttonAgentExisting: document.getElementById("button-downloads-agent-existing"),
-            formDownloadsAgent: document.getElementById("form-downloads-agent"),
-            selectDownloadsProject: document.getElementById("select-downloads-project"),
-            inputDownloadsAgentName: document.getElementById("input-downloads-agent-name"),
+            divDownloadsAgentNew: document.getElementById("div-downloads-agent-new"),
             buttonDownloadsAgentCreate: document.getElementById("button-downloads-agent-create"),
-            pDownloadsAgentErrors: document.getElementById("p-downloads-agent-errors"),
             divDownloadsAgentExisting: document.getElementById("div-downloads-agent-existing"),
             inputDownloadsToken: document.getElementById("input-downloads-token"),
             divDownloadsTokenStatus: document.getElementById("div-downloads-token-status"),
@@ -73,7 +75,10 @@ export class DownloadsView {
         [this.#elements.buttonAgentNew, this.#elements.buttonAgentExisting].forEach((button) => {
             button.addEventListener("click", () => this.#setAgentMode(button.dataset.agentMode));
         });
-        this.#elements.formDownloadsAgent.addEventListener("submit", (event) => this.#onCreateAgentSubmit(event));
+        // el alta abre el modal de agente (CreateInstallAgentController); el token vuelve por renderCreatedAgent
+        this.#elements.buttonDownloadsAgentCreate.addEventListener("click", () => {
+            this.#dispatcher.dispatch(DownloadsEventEnum.CREATE_AGENT_REQUESTED);
+        });
         this.#elements.inputDownloadsToken.addEventListener("input", () => this.#renderTokenAndInstall());
         // <details> del paso a paso: que un repintado (cambiar de sistema, pegar el token) no lo cierre
         this.#elements.divDownloadsInstall.addEventListener("toggle", (event) => {
@@ -89,7 +94,7 @@ export class DownloadsView {
      * @param {Object[]} installers instaladores asistidos tal cual los devuelve la API
      */
     renderDownloads(endpointUrl, downloads, installers) {
-        this.#endpointUrl = endpointUrl || `${window.location.origin}${PATH_INGEST}`;
+        this.#endpointUrl = endpointUrl || `${window.location.origin}${AgentsIngestEnum.INGEST_PATH}`;
         this.#downloads = downloads;
         this.#installers = installers;
         if (!downloads.some((download) => download.os === this.#selectedOs) && downloads.length) {
@@ -102,43 +107,13 @@ export class DownloadsView {
     }
 
     /**
-     * @param {{project_uuid: string, project_name: string}[]} projects para crear el agente en uno de ellos
-     */
-    renderProjects(projects) {
-        const h = this.#htmler;
-        const selectedProjectUuid = this.#elements.selectDownloadsProject.value;
-        this.#elements.selectDownloadsProject.innerHTML = projects.length
-            ? projects.map((project) => `<option value="${h.getEscaped(project.project_uuid)}">${h.getEscaped(project.project_name)}</option>`).join("")
-            : `<option value="">${h.getEscaped(DownloadsTextEnum.NO_PROJECTS)}</option>`;
-        if (projects.some((project) => project.project_uuid === selectedProjectUuid)) {
-            this.#elements.selectDownloadsProject.value = selectedProjectUuid;
-        }
-    }
-
-    /**
+     * Alta hecha en el modal de agente abierto desde aqui: su token entra en los comandos (modo "Crear uno nuevo").
      * @param {{agentName: string, apiToken: string, endpointUrl: string}} agent el recien creado
      */
     renderCreatedAgent(agent) {
         this.#createdAgent = { agentName: agent.agentName, apiToken: agent.apiToken };
         if (agent.endpointUrl) this.#endpointUrl = agent.endpointUrl;
-        this.#elements.formDownloadsAgent.reset();
-        this.renderAgentErrors([]);
-        this.#renderTokenAndInstall();
-    }
-
-    /**
-     * @param {boolean} isBusy
-     */
-    renderAgentBusy(isBusy) {
-        this.#elements.buttonDownloadsAgentCreate.disabled = isBusy;
-    }
-
-    /**
-     * @param {string[]} errors
-     */
-    renderAgentErrors(errors) {
-        this.#elements.pDownloadsAgentErrors.textContent = errors.join(" · ");
-        this.#elements.pDownloadsAgentErrors.classList.toggle(CSS_HIDDEN, errors.length === 0);
+        this.#setAgentMode(AGENT_MODE_NEW);
     }
 
     /**
@@ -155,7 +130,6 @@ export class DownloadsView {
     reset() {
         this.#createdAgent = null;
         this.#elements.inputDownloadsToken.value = "";
-        this.#elements.formDownloadsAgent.reset();
         this.#elements.divDownloadsInstall.innerHTML = "";
         this.#elements.divDownloadsTokenStatus.innerHTML = "";
         this.#downloads = [];
@@ -175,18 +149,9 @@ export class DownloadsView {
         const isNew = this.#agentMode === AGENT_MODE_NEW;
         this.#elements.buttonAgentNew.setAttribute("aria-checked", String(isNew));
         this.#elements.buttonAgentExisting.setAttribute("aria-checked", String(!isNew));
-        this.#elements.formDownloadsAgent.classList.toggle(CSS_HIDDEN, !isNew);
+        this.#elements.divDownloadsAgentNew.classList.toggle(CSS_HIDDEN, !isNew);
         this.#elements.divDownloadsAgentExisting.classList.toggle(CSS_HIDDEN, isNew);
         this.#renderTokenAndInstall();
-    }
-
-    #onCreateAgentSubmit(event) {
-        event.preventDefault();
-        this.renderAgentErrors([]);
-        this.#dispatcher.dispatch(DownloadsEventEnum.CREATE_AGENT_REQUESTED, {
-            projectUuid: this.#elements.selectDownloadsProject.value,
-            agentName: this.#elements.inputDownloadsAgentName.value,
-        });
     }
 
     /**
@@ -207,9 +172,9 @@ export class DownloadsView {
         const h = this.#htmler;
         const status = this.#elements.divDownloadsTokenStatus;
         if (this.#agentMode === AGENT_MODE_NEW && this.#createdAgent) {
-            status.innerHTML = `<p class="notice"><strong>Agente ${h.getEscaped(this.#createdAgent.agentName)} creado.</strong>
-                Su token ya va en los comandos del paso 3. Es la única vez que se ve: si cierras esta página sin instalarlo,
-                tendrás que borrar el agente y crear otro.</p>
+            const agentCreatedText = this.#textFormatter.getFormatted(DownloadsTextEnum.AGENT_CREATED, this.#createdAgent.agentName);
+            status.innerHTML = `<p class="notice"><strong>${h.getEscaped(agentCreatedText)}</strong>
+                ${h.getEscaped(DownloadsTextEnum.AGENT_CREATED_TOKEN_NOTE)}</p>
                 <p>${h.getCopyableValue(this.#createdAgent.apiToken)}</p>`;
             return;
         }
@@ -226,12 +191,8 @@ export class DownloadsView {
      * @returns {string} p. ej. https://siem.dominio.com
      */
     #getServerOrigin() {
-        try {
-            return new URL(this.#endpointUrl).origin;
-        }
-        catch (error) {
-            return window.location.origin;
-        }
+        if (!URL.canParse(this.#endpointUrl)) return window.location.origin;
+        return new URL(this.#endpointUrl).origin;
     }
 
     #renderOrigin() {
@@ -251,8 +212,10 @@ export class DownloadsView {
         }
         this.#elements.divDownloadsOs.innerHTML = this.#downloads.map((download) => {
             const isSelected = download.os === this.#selectedOs;
-            return `<button type="button" class="segment" role="radio" aria-checked="${isSelected}" data-os="${h.getEscaped(download.os)}">
-                ${h.getEscaped(DownloadsOsEnum.LABELS[download.os] ?? download.os)} <span class="segment-sub">${h.getEscaped(download.arch)}</span></button>`;
+            const iconId = DownloadsOsEnum.ICONS[download.os];
+            return `<button type="button" class="tab" role="radio" aria-checked="${isSelected}" data-os="${h.getEscaped(download.os)}">
+                ${iconId ? `<svg class="icon" aria-hidden="true"><use href="#${h.getEscaped(iconId)}"/></svg>` : ""}
+                ${h.getEscaped(DownloadsOsEnum.LABELS[download.os] ?? download.os)} <span class="tab-sub">${h.getEscaped(download.arch)}</span></button>`;
         }).join("");
     }
 
@@ -273,7 +236,7 @@ export class DownloadsView {
 
         this.#elements.divDownloadsInstall.innerHTML = `
             <section class="panel install-panel">
-                <h3>3.1 Instalación asistida <span class="badge badge-ok">recomendada</span></h3>
+                <h3>2.1 Instalación asistida <span class="badge badge-ok">recomendada</span></h3>
                 <p>Copia y pega en el servidor${download.os === DownloadsOsEnum.WINDOWS ? ", en un PowerShell abierto como administrador" : ""}:</p>
                 ${h.getCodeBlock(installer.code, installer.language)}
                 <ol class="does">${DownloadsTextEnum.INSTALLER_DOES.map((item) => `<li>${h.getEscaped(item)}</li>`).join("")}</ol>
@@ -285,9 +248,9 @@ export class DownloadsView {
 
             <section class="panel">
                 <div class="panel-head">
-                    <h3>3.2 El binario</h3>
+                    <h3>2.2 El binario</h3>
                     <span class="badge badge-version">v${h.getEscaped(download.version)}</span>
-                    <a class="button button-small panel-actions" href="${h.getEscaped(download.url)}" download>Descargar ${h.getEscaped(download.file_name)}</a>
+                    <a class="button button-small button-primary panel-actions" href="${h.getEscaped(download.url)}" download>Descargar ${h.getEscaped(download.file_name)}</a>
                 </div>
                 <dl class="facts">
                     <dt>Tamaño</dt><dd>${this.#numberFormatter.getBytes(download.size_bytes)}</dd>
@@ -296,10 +259,10 @@ export class DownloadsView {
             </section>
 
             <details class="panel manual" data-manual="1" ${this.#isManualOpen ? "open" : ""}>
-                <summary><h3>3.3 Paso a paso, sin instalador (${steps.length} pasos)</h3></summary>
+                <summary><h3>2.3 Paso a paso, sin instalador (${steps.length} pasos)</h3></summary>
                 ${h.getCodeBlock(this.#installInstructionsBuilder.getFullScript(steps), `todo junto · ${steps[0]?.language ?? ""}`)}
                 <ol class="steps">${steps.map((step, index) => `<li>
-                    <h3>3.3.${index + 1} ${h.getEscaped(step.title)}</h3>
+                    <h3>2.3.${index + 1} ${h.getEscaped(step.title)}</h3>
                     <p class="muted">${h.getEscaped(step.description)}</p>
                     ${h.getCodeBlock(step.code, step.language)}
                 </li>`).join("")}</ol>
@@ -311,10 +274,10 @@ export class DownloadsView {
     #getHtmlMacosTroubleshooting() {
         const h = this.#htmler;
         return `<section class="panel troubleshooting">
-            <h3>3.4 ${h.getEscaped(DownloadsTextEnum.MACOS_TROUBLESHOOTING_TITLE)}</h3>
+            <h3>2.4 ${h.getEscaped(DownloadsTextEnum.MACOS_TROUBLESHOOTING_TITLE)}</h3>
             <p class="muted">${h.getEscaped(DownloadsTextEnum.MACOS_TROUBLESHOOTING_INTRO)}</p>
             <ol class="steps">${DownloadsTextEnum.MACOS_TROUBLESHOOTING.map((item, index) => `<li>
-                <h3>3.4.${index + 1} ${h.getEscaped(item.problem)}</h3>
+                <h3>2.4.${index + 1} ${h.getEscaped(item.problem)}</h3>
                 <p>${h.getEscaped(item.fix)}</p>
                 ${item.code ? h.getCodeBlock(item.code, MACOS_SHELL) : ""}
             </li>`).join("")}</ol>

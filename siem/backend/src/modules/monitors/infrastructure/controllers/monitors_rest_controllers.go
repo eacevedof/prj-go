@@ -1,7 +1,7 @@
 package controllers
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
@@ -10,11 +10,12 @@ import (
     "siem-backend/src/modules/monitors/application/createmonitor"
     "siem-backend/src/modules/monitors/application/deletemonitor"
     "siem-backend/src/modules/monitors/application/getagentconfig"
+    "siem-backend/src/modules/monitors/application/getallmonitors"
     "siem-backend/src/modules/monitors/application/getprojectmonitors"
     "siem-backend/src/modules/monitors/application/updatemonitor"
 )
 
-// Los cinco controllers REST de monitors van en este fichero: son el mismo esqueleto (autenticar -> servicio ->
+// Los seis controllers REST de monitors van en este fichero: son el mismo esqueleto (autenticar -> servicio ->
 // responder) y solo cambian la ruta y el caso de uso. Los del panel piden el Bearer del dashboard; el de
 // agent-config, el del agente. Los errores controlados (400, 401, 404, 409) viajan tal cual (RespondError).
 
@@ -48,7 +49,7 @@ func (c *GetProjectMonitorsRestController) Invoke(projectUuid string) *httprespo
         return c.RespondError(err, "GetProjectMonitorsRestController.Invoke")
     }
     getProjectMonitorsResultDto, err := getprojectmonitors.GetProjectMonitorsServiceGetInstance().Invoke(
-        getprojectmonitors.GetProjectMonitorsDtoFromPrimitives(application.MergePrimitives(
+        getprojectmonitors.GetProjectMonitorsDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"projectUuid": projectUuid},
         )),
     )
@@ -56,6 +57,29 @@ func (c *GetProjectMonitorsRestController) Invoke(projectUuid string) *httprespo
         return c.RespondError(err, "GetProjectMonitorsRestController.Invoke")
     }
     return c.RespondOk(getProjectMonitorsResultDto.ToArray())
+}
+
+// GetAllMonitorsRestController GET /api/v1/monitors -> {monitors: [monitor + states + project_name]} de todos los proyectos
+type GetAllMonitorsRestController struct {
+    sharedcontrollers.AbstractRestController
+}
+
+func GetAllMonitorsRestControllerGetInstance(httpRequester *httprequester.HttpRequester) *GetAllMonitorsRestController {
+    return &GetAllMonitorsRestController{AbstractRestController: sharedcontrollers.NewAbstractRestController(httpRequester)}
+}
+
+func (c *GetAllMonitorsRestController) Invoke() *httpresponder.HttpResponder {
+    dashboardAuthPrimitives, err := c.GetDashboardAuthOrFail()
+    if err != nil {
+        return c.RespondError(err, "GetAllMonitorsRestController.Invoke")
+    }
+    getAllMonitorsResultDto, err := getallmonitors.GetAllMonitorsServiceGetInstance().Invoke(
+        getallmonitors.GetAllMonitorsDtoFromPrimitives(sharedservices.MergePrimitives(c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives)),
+    )
+    if err != nil {
+        return c.RespondError(err, "GetAllMonitorsRestController.Invoke")
+    }
+    return c.RespondOk(getAllMonitorsResultDto.ToArray())
 }
 
 // CreateMonitorRestController POST /api/v1/projects/:project_uuid/monitors -> 201 el monitor
@@ -73,7 +97,7 @@ func (c *CreateMonitorRestController) Invoke(projectUuid string) *httpresponder.
         return c.RespondError(err, "CreateMonitorRestController.Invoke")
     }
     createMonitorResultDto, err := createmonitor.CreateMonitorServiceGetInstance().Invoke(
-        createmonitor.CreateMonitorDtoFromPrimitives(application.MergePrimitives(
+        createmonitor.CreateMonitorDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, getMonitorInputPrimitives(c.GetHttpRequest()),
             map[string]any{"projectUuid": projectUuid},
         )),
@@ -99,7 +123,7 @@ func (c *UpdateMonitorRestController) Invoke(monitorUuid string) *httpresponder.
         return c.RespondError(err, "UpdateMonitorRestController.Invoke")
     }
     updateMonitorResultDto, err := updatemonitor.UpdateMonitorServiceGetInstance().Invoke(
-        updatemonitor.UpdateMonitorDtoFromPrimitives(application.MergePrimitives(
+        updatemonitor.UpdateMonitorDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, getMonitorInputPrimitives(c.GetHttpRequest()),
             map[string]any{"monitorUuid": monitorUuid},
         )),
@@ -125,7 +149,7 @@ func (c *DeleteMonitorRestController) Invoke(monitorUuid string) *httpresponder.
         return c.RespondError(err, "DeleteMonitorRestController.Invoke")
     }
     deleteMonitorResultDto, err := deletemonitor.DeleteMonitorServiceGetInstance().Invoke(
-        deletemonitor.DeleteMonitorDtoFromPrimitives(application.MergePrimitives(
+        deletemonitor.DeleteMonitorDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"monitorUuid": monitorUuid},
         )),
     )
@@ -150,7 +174,7 @@ func (c *GetAgentConfigRestController) Invoke() *httpresponder.HttpResponder {
         return c.RespondError(err, "GetAgentConfigRestController.Invoke")
     }
     getAgentConfigResultDto, err := getagentconfig.GetAgentConfigServiceGetInstance().Invoke(
-        getagentconfig.GetAgentConfigDtoFromPrimitives(application.MergePrimitives(
+        getagentconfig.GetAgentConfigDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(), authAgentPrimitives,
         )),
     )

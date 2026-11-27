@@ -5,17 +5,16 @@ import (
     "strconv"
     "time"
 
-    "siem-client/src/core/config"
-    "siem-client/src/modules/agentconfig/domain/enums"
-    "siem-client/src/modules/agentconfig/domain/exceptions"
-    "siem-client/src/modules/agentconfig/domain/services"
-    "siem-client/src/modules/agentconfig/infrastructure/repositories"
-    "siem-client/src/modules/shared/application"
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
-)
 
-const dateTimeFormat = "2006-01-02 15:04:05"
+    "siem-client/src/modules/agentconfig/domain/enums"
+    "siem-client/src/modules/agentconfig/domain/services"
+    "siem-client/src/modules/agentconfig/infrastructure/repositories"
+    "siem-client/src/modules/agentconfig/domain/exceptions"
+)
 
 // SyncRemoteConfigService baja del backend lo que este agente tiene que vigilar (los monitores que se crean en el
 // panel) y lo guarda en state/remote-config.json; de ahi lo lee AgentConfigLoaderTrait en cada pasada. Solo se guarda
@@ -51,17 +50,17 @@ func (s *SyncRemoteConfigService) Invoke(syncRemoteConfigDto *SyncRemoteConfigDt
         agentConfigUrl, s.environmentReaderRawRepository.GetSiemApiToken(),
     )
     if err != nil {
-        return nil, exceptions.ServiceUnavailableCustom(config.Tr(enums.AgentConfigMessageEnum.REMOTE_CONFIG_UNAVAILABLE_X, err.Error()))
+        return nil, exceptions.ServiceUnavailableCustom(sharedservices.Tr(enums.AgentConfigMessageEnum.REMOTE_CONFIG_UNAVAILABLE_X, err.Error()))
     }
     if statusCode == http.StatusUnauthorized {
         return nil, exceptions.UnauthorizedCustom(enums.AgentConfigMessageEnum.REMOTE_CONFIG_REJECTED_API_TOKEN)
     }
     if statusCode != http.StatusOK {
-        return nil, exceptions.ServiceUnavailableCustom(config.Tr(enums.AgentConfigMessageEnum.REMOTE_CONFIG_UNEXPECTED_STATUS_X, strconv.Itoa(statusCode)))
+        return nil, exceptions.ServiceUnavailableCustom(sharedservices.Tr(enums.AgentConfigMessageEnum.REMOTE_CONFIG_UNEXPECTED_STATUS_X, strconv.Itoa(statusCode)))
     }
     remoteConfig, err := s.remoteConfigParser.GetRemoteConfigOrFail(responseBody)
     if err != nil {
-        return nil, exceptions.ServiceUnavailableCustom(config.Tr(enums.AgentConfigMessageEnum.REMOTE_CONFIG_IS_NOT_VALID_X, err.Error()))
+        return nil, exceptions.ServiceUnavailableCustom(sharedservices.Tr(enums.AgentConfigMessageEnum.REMOTE_CONFIG_IS_NOT_VALID_X, err.Error()))
     }
 
     statePath := s.environmentReaderRawRepository.GetStatePath()
@@ -70,11 +69,11 @@ func (s *SyncRemoteConfigService) Invoke(syncRemoteConfigDto *SyncRemoteConfigDt
         // un fichero de estado corrupto no debe impedir guardar la config buena que acaba de llegar
         savedRemoteConfig = map[string]any{}
     }
-    configHash := application.GetTrimmedString(remoteConfig, enums.RemoteConfigKeyEnum.CONFIG_HASH)
+    configHash := sharedservices.GetTrimmedString(remoteConfig, enums.RemoteConfigKeyEnum.CONFIG_HASH)
     _, hasSavedMonitors := savedRemoteConfig[enums.RemoteConfigKeyEnum.MONITORS]
-    isChanged := !hasSavedMonitors || configHash == "" || configHash != application.GetTrimmedString(savedRemoteConfig, enums.RemoteConfigKeyEnum.CONFIG_HASH)
+    isChanged := !hasSavedMonitors || configHash == "" || configHash != sharedservices.GetTrimmedString(savedRemoteConfig, enums.RemoteConfigKeyEnum.CONFIG_HASH)
     if isChanged {
-        remoteConfig[enums.RemoteConfigKeyEnum.SYNCED_AT] = time.Now().UTC().Format(dateTimeFormat)
+        remoteConfig[enums.RemoteConfigKeyEnum.SYNCED_AT] = time.Now().UTC().Format(sharedenums.DateTimeFormatEnum.STATE_DATE_TIME)
         if err := s.stateWriterJsonRepository.SaveState(statePath, enums.RemoteConfigKeyEnum.STATE_FILE, remoteConfig); err != nil {
             return nil, err
         }

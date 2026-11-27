@@ -1,7 +1,7 @@
 package controllers
 
 import (
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"
     sharedcontrollers "siem-backend/src/modules/shared/infrastructure/controllers"
@@ -29,7 +29,7 @@ func (c *CreateProjectRestController) Invoke() *httpresponder.HttpResponder {
     }
     httpRequest := c.GetHttpRequest()
     createProjectResultDto, err := createproject.CreateProjectServiceGetInstance().Invoke(
-        createproject.CreateProjectDtoFromPrimitives(application.MergePrimitives(
+        createproject.CreateProjectDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(), dashboardAuthPrimitives,
             map[string]any{
                 "projectName":        httpRequest.GetPostString(enums.ProjectsKeyEnum.PROJECT_NAME),
@@ -60,7 +60,7 @@ func (c *UpdateProjectRestController) Invoke(projectUuid string) *httpresponder.
     }
     httpRequest := c.GetHttpRequest()
     updateProjectResultDto, err := updateproject.UpdateProjectServiceGetInstance().Invoke(
-        updateproject.UpdateProjectDtoFromPrimitives(application.MergePrimitives(
+        updateproject.UpdateProjectDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(), dashboardAuthPrimitives,
             map[string]any{
                 "projectUuid":        projectUuid,
@@ -91,7 +91,7 @@ func (c *DeleteProjectRestController) Invoke(projectUuid string) *httpresponder.
         return c.RespondError(err, "DeleteProjectRestController.Invoke")
     }
     deleteProjectResultDto, err := deleteproject.DeleteProjectServiceGetInstance().Invoke(
-        deleteproject.DeleteProjectDtoFromPrimitives(application.MergePrimitives(
+        deleteproject.DeleteProjectDtoFromPrimitives(sharedservices.MergePrimitives(
             c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"projectUuid": projectUuid},
         )),
     )

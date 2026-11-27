@@ -1,4 +1,5 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
+import { ScreenEnum } from "/js/Modules/Shared/Domain/Enums/ScreenEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -50,7 +51,7 @@ export class CreateMonitorController {
     init() {
         this.#subscriber.subscribe(MonitorsEventEnum.CREATE_MONITOR_REQUESTED, (request) => this.invoke(request));
         this.#subscriber.subscribe(AgentsEventEnum.CREATE_MONITOR_REQUESTED, (request) => {
-            this.#monitorsView.openCreateDialog(request.agentUuid ?? "", request.agentName ?? "");
+            this.#monitorsView.openCreateDialogInAgent(String(request.agentUuid ?? ""), String(request.agentName ?? ""));
         });
     }
 
@@ -63,10 +64,18 @@ export class CreateMonitorController {
             const createMonitorResultDto = await CreateMonitorService.getInstance().invoke(
                 CreateMonitorDto.fromPrimitives({ ...request, dashboardToken: this.#sessionStorer.getDashboardToken() })
             );
+            // en la pantalla Monitores (todos los proyectos) se queda en ella: el monitor sale en la lista repintada
+            if (this.#navigationView.getRoute().screen === ScreenEnum.MONITORS) {
+                this.#monitorsView.renderSaved("");
+                this.#navigationView.renderCurrentScreen();
+                return;
+            }
+            // en el resto: el alta para todos puede ser en otro proyecto (desplegable del modal): se va a el, donde el
+            // monitor ya sale en su tabla (el aviso solo queda si es el mismo proyecto: cambiar de proyecto limpia avisos)
+            this.#navigationView.goToProjectDetail(request.projectUuid);
             this.#monitorsView.renderSaved(
                 this.#textFormatter.getFormatted(MonitorsTextEnum.MONITOR_CREATED, createMonitorResultDto.getMonitorName())
             );
-            this.#navigationView.renderCurrentScreen();
         }
         catch (error) {
             if (error instanceof MonitorsException && error.getCode() === HttpCodeEnum.UNAUTHORIZED) {

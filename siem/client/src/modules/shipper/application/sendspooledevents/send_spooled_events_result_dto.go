@@ -1,6 +1,6 @@
 package sendspooledevents
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // SendSpooledEventsPrimitives lo que imprime events-send (claves en este orden).
 type SendSpooledEventsPrimitives struct {
@@ -23,12 +23,12 @@ type SendSpooledEventsResultDto struct {
 
 func SendSpooledEventsResultDtoFromPrimitives(primitives map[string]any) *SendSpooledEventsResultDto {
     return &SendSpooledEventsResultDto{
-        sentBatches:     application.GetInt(primitives, "sentBatches"),
-        sentEvents:      application.GetInt(primitives, "sentEvents"),
-        rejectedBatches: application.GetInt(primitives, "rejectedBatches"),
-        droppedBatches:  application.GetInt(primitives, "droppedBatches"),
-        pendingBatches:  application.GetInt(primitives, "pendingBatches"),
-        isHeartbeatSent: application.GetInt(primitives, "isHeartbeatSent") == 1,
+        sentBatches:     sharedservices.GetInt(primitives, "sentBatches"),
+        sentEvents:      sharedservices.GetInt(primitives, "sentEvents"),
+        rejectedBatches: sharedservices.GetInt(primitives, "rejectedBatches"),
+        droppedBatches:  sharedservices.GetInt(primitives, "droppedBatches"),
+        pendingBatches:  sharedservices.GetInt(primitives, "pendingBatches"),
+        isHeartbeatSent: sharedservices.GetInt(primitives, "isHeartbeatSent") == 1,
     }
 }
 

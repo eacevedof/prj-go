@@ -5,5 +5,9 @@
 export const RouteHashEnum = Object.freeze({
     EVENTS: "#/events",
     PROJECTS: "#/projects",
+    AGENTS: "#/agents",
+    MONITORS: "#/monitors",
+    CVES: "#/cves",
     DOWNLOADS: "#/downloads",
+    DOCS: "#/docs",
 });

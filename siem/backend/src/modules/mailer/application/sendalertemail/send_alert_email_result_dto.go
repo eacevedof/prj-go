@@ -1,6 +1,6 @@
 package sendalertemail
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 type SendAlertEmailResultDto struct {
     // false sin error: APP_EMAIL_TO vacio = alertas por email desactivadas (p.ej. en los tests)
@@ -12,7 +12,7 @@ func SendAlertEmailResultDtoFromPrimitives(primitives map[string]any) *SendAlert
     isSent, _ := primitives["isSent"].(bool)
     return &SendAlertEmailResultDto{
         isSent:  isSent,
-        emailTo: application.GetTrimmedString(primitives, "emailTo"),
+        emailTo: sharedservices.GetTrimmedString(primitives, "emailTo"),
     }
 }
 

@@ -8,7 +8,7 @@ import (
     "strconv"
     "strings"
 
-    "siem-backend/src/modules/shared/application"
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/infrastructure/traits"
     "siem-backend/src/modules/shared/infrastructure/factories"
     "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
@@ -136,7 +136,7 @@ func (r *AbstractSqliteRepository) DoesTableExist(tableName string) (bool, error
     if err != nil || len(rows) == 0 {
         return false, err
     }
-    return application.ToInt(rows[0]["n_rows"]) > 0, nil
+    return sharedservices.ToInt(rows[0]["n_rows"]) > 0, nil
 }
 
 // getSqlForLog SOLO para el log: la query con cada parametro en su sitio (strings entre comillas), para copiarla de

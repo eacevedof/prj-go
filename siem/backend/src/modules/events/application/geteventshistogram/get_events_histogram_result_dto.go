@@ -1,6 +1,6 @@
 package geteventshistogram
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // HistogramBucketPrimitives un tramo del histograma: cuantos eventos empezando en bucket_at, en total y por gravedad.
 type HistogramBucketPrimitives struct {
@@ -35,9 +35,9 @@ func GetEventsHistogramResultDtoFromPrimitives(primitives map[string]any) *GetEv
         buckets = []HistogramBucketPrimitives{}
     }
     return &GetEventsHistogramResultDto{
-        from:          application.GetTrimmedString(primitives, "from"),
-        to:            application.GetTrimmedString(primitives, "to"),
-        bucketSeconds: application.GetInt(primitives, "bucketSeconds"),
+        from:          sharedservices.GetTrimmedString(primitives, "from"),
+        to:            sharedservices.GetTrimmedString(primitives, "to"),
+        bucketSeconds: sharedservices.GetInt(primitives, "bucketSeconds"),
         buckets:       buckets,
     }
 }

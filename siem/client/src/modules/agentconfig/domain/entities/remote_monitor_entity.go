@@ -2,14 +2,13 @@ package entities
 
 import (
     "slices"
+    "strconv"
     "strings"
 
-    "siem-client/src/modules/shared/application"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     "siem-client/src/modules/agentconfig/domain/enums"
 )
-
-const DEFAULT_MONITOR_INTERVAL_SECONDS = 60
 
 // RemoteMonitorEntity un monitor (recurso a vigilar) creado en el panel del backend, tal como llega en
 // GET /api/v1/agent-config. Los umbrales no viajan: la gravedad la decide el backend. monitorName es el source_name
@@ -28,14 +27,14 @@ func RemoteMonitorEntityFromPrimitives(primitives map[string]any) *RemoteMonitor
     if config == nil {
         config = map[string]any{}
     }
-    intervalSeconds := application.GetInt(primitives, enums.RemoteConfigKeyEnum.INTERVAL_SECONDS)
+    intervalSeconds := sharedservices.GetInt(primitives, enums.RemoteConfigKeyEnum.INTERVAL_SECONDS)
     if intervalSeconds <= 0 {
-        intervalSeconds = DEFAULT_MONITOR_INTERVAL_SECONDS
+        intervalSeconds = enums.AgentConfigDefaultEnum.MONITOR_INTERVAL_SECONDS
     }
     return &RemoteMonitorEntity{
-        monitorUuid:     application.GetTrimmedString(primitives, enums.RemoteConfigKeyEnum.MONITOR_UUID),
-        monitorType:     application.GetTrimmedString(primitives, enums.RemoteConfigKeyEnum.MONITOR_TYPE),
-        monitorName:     application.GetTrimmedString(primitives, enums.RemoteConfigKeyEnum.MONITOR_NAME),
+        monitorUuid:     sharedservices.GetTrimmedString(primitives, enums.RemoteConfigKeyEnum.MONITOR_UUID),
+        monitorType:     sharedservices.GetTrimmedString(primitives, enums.RemoteConfigKeyEnum.MONITOR_TYPE),
+        monitorName:     sharedservices.GetTrimmedString(primitives, enums.RemoteConfigKeyEnum.MONITOR_NAME),
         intervalSeconds: intervalSeconds,
         config:          config,
     }
@@ -78,7 +77,7 @@ func (e *RemoteMonitorEntity) IsLines() bool {
 }
 
 func (e *RemoteMonitorEntity) GetConfigString(key string) string {
-    return application.GetTrimmedString(e.config, key)
+    return sharedservices.GetTrimmedString(e.config, key)
 }
 
 func (e *RemoteMonitorEntity) GetConfigBool(key string) bool {
@@ -96,7 +95,7 @@ func (e *RemoteMonitorEntity) GetConfigStrings(key string) []string {
     rawItems, _ := e.config[key].([]any)
     items := []string{}
     for _, rawItem := range rawItems {
-        if item := strings.TrimSpace(application.ToString(rawItem)); item != "" {
+        if item := strings.TrimSpace(sharedservices.ToString(rawItem)); item != "" {
             items = append(items, item)
         }
     }
@@ -108,7 +107,31 @@ func (e *RemoteMonitorEntity) GetConfigInts(key string) []int {
     rawItems, _ := e.config[key].([]any)
     items := []int{}
     for _, rawItem := range rawItems {
-        items = append(items, application.ToInt(rawItem))
+        items = append(items, sharedservices.ToInt(rawItem))
     }
     return items
+}
+
+// IsInfraVersions infra_versions: lo inventaria el modulo infraversions (uno por agente).
+func (e *RemoteMonitorEntity) IsInfraVersions() bool {
+    return e.monitorType == enums.MonitorTypeEnum.INFRA_VERSIONS
+}
+
+// GetConfigBoolOrTrue como GetConfigBool, pero sin la clave (o a null) es true (is_docker_included,
+// is_native_included: lo normal es inventariarlo todo). Un bool vale tal cual; un texto, lo que diga strconv.ParseBool
+// ("false", "0" -> false; uno que no se entiende, false); un numero, distinto de 0.
+func (e *RemoteMonitorEntity) GetConfigBoolOrTrue(key string) bool {
+    rawValue, hasKey := e.config[key]
+    if !hasKey || rawValue == nil {
+        return true
+    }
+    switch typedValue := rawValue.(type) {
+    case bool:
+        return typedValue
+    case string:
+        isTrue, err := strconv.ParseBool(strings.TrimSpace(typedValue))
+        return err == nil && isTrue
+    default:
+        return sharedservices.ToInt(typedValue) != 0
+    }
 }

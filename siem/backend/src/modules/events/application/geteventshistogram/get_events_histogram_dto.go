@@ -1,6 +1,9 @@
 package geteventshistogram
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 // GetEventsHistogramDto GET /api/v1/events/histogram: los mismos filtros que la lista, sin paginacion.
 type GetEventsHistogramDto struct {
@@ -17,7 +20,7 @@ func GetEventsHistogramDtoFromPrimitives(primitives map[string]any) *GetEventsHi
     }
     return &GetEventsHistogramDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
-        isDashboardAuthenticated: application.GetInt(primitives, "isDashboardAuthenticated") == 1,
+        isDashboardAuthenticated: sharedservices.GetInt(primitives, "isDashboardAuthenticated") == 1,
         filters:                  filters,
     }
 }

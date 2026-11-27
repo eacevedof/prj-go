@@ -7,9 +7,6 @@ import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscri
 
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
 
-import { GetDashboardDto } from "/js/Modules/Dashboard/Application/GetDashboard/GetDashboardDto.js";
-import { GetDashboardService } from "/js/Modules/Dashboard/Application/GetDashboard/GetDashboardService.js";
-
 import { DownloadsMessageEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsMessageEnum.js";
 import { GetDownloadsDto } from "/js/Modules/Downloads/Application/GetDownloads/GetDownloadsDto.js";
 import { GetDownloadsService } from "/js/Modules/Downloads/Application/GetDownloads/GetDownloadsService.js";
@@ -60,7 +57,6 @@ export class GetDownloadsController {
             this.#downloadsView.renderDownloads(
                 getDownloadsResultDto.getEndpointUrl(), getDownloadsResultDto.getDownloads(), getDownloadsResultDto.getInstallers()
             );
-            await this.#renderProjects();
         }
         catch (error) {
             if (error instanceof DownloadsException && error.getCode() === HttpCodeEnum.UNAUTHORIZED) {
@@ -76,22 +72,5 @@ export class GetDownloadsController {
             }
         }
         this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, { isAutoRefreshed: false });
-    }
-
-    /**
-     * Los proyectos del paso 2 (crear el agente en uno de ellos). Si no se pueden leer, el desplegable queda vacio y el
-     * resto del asistente sigue sirviendo (con un token pegado).
-     */
-    async #renderProjects() {
-        try {
-            const getDashboardResultDto = await GetDashboardService.getInstance().invoke(
-                GetDashboardDto.fromPrimitives({ dashboardToken: this.#sessionStorer.getDashboardToken() })
-            );
-            this.#downloadsView.renderProjects(getDashboardResultDto.getProjects());
-        }
-        catch (error) {
-            console.error("GetDownloadsController.renderProjects", error);
-            this.#downloadsView.renderProjects([]);
-        }
     }
 }

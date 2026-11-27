@@ -3,11 +3,12 @@ package services
 import (
     "time"
 
+    sharedenums "siem-backend/src/modules/shared/domain/enums"
+
     "siem-backend/src/modules/agents/domain/enums"
 )
 
 const (
-    dateTimeFormat = "2006-01-02 15:04:05"
     // un agente sigue online mientras no falle mas de 3 latidos seguidos (+ margen por la latencia del envio)
     missedHeartbeatsAllowed = 3
     heartbeatGraceSeconds   = 15
@@ -29,11 +30,11 @@ func (r *AgentStatusResolver) GetAgentStatus(isEnabled bool, lastSeenAt string, 
         return enums.AgentStatusEnum.NEVER_SEEN
     }
 
-    lastSeenTime, err := time.Parse(dateTimeFormat, lastSeenAt)
+    lastSeenTime, err := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, lastSeenAt)
     if err != nil {
         return enums.AgentStatusEnum.OFFLINE
     }
-    nowTime, err := time.Parse(dateTimeFormat, nowDt)
+    nowTime, err := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, nowDt)
     if err != nil {
         return enums.AgentStatusEnum.OFFLINE
     }

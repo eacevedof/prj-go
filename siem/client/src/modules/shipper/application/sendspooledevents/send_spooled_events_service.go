@@ -5,17 +5,18 @@ import (
     "strconv"
     "time"
 
-    "siem-client/src/core/config"
-    agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
-    "siem-client/src/modules/shared/application"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/components/server"
     "siem-client/src/modules/shared/infrastructure/components/uuid"
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
     "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
+
+    agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
+
     "siem-client/src/modules/shipper/domain/enums"
-    "siem-client/src/modules/shipper/domain/exceptions"
     "siem-client/src/modules/shipper/infrastructure/repositories"
+    "siem-client/src/modules/shipper/domain/exceptions"
 )
 
 const responseBodyMaxLengthInError = 300
@@ -160,7 +161,7 @@ func (s *SendSpooledEventsService) sendIngestBatch(batchUuid string, events []ma
         },
     )
     if err != nil {
-        return exceptions.ServiceUnavailableCustom(config.Tr(enums.ShipperMessageEnum.BACKEND_UNAVAILABLE_X, err.Error()))
+        return exceptions.ServiceUnavailableCustom(sharedservices.Tr(enums.ShipperMessageEnum.BACKEND_UNAVAILABLE_X, err.Error()))
     }
 
     switch statusCode {
@@ -171,7 +172,7 @@ func (s *SendSpooledEventsService) sendIngestBatch(batchUuid string, events []ma
     case 401:
         return exceptions.UnauthorizedCustom(enums.ShipperMessageEnum.BACKEND_REJECTED_API_TOKEN)
     }
-    return exceptions.ServiceUnavailableCustom(config.Tr(
+    return exceptions.ServiceUnavailableCustom(sharedservices.Tr(
         enums.ShipperMessageEnum.BACKEND_UNEXPECTED_STATUS_X_X, strconv.Itoa(statusCode), s.getTruncated(responseBody),
     ))
 }
@@ -181,7 +182,7 @@ func (s *SendSpooledEventsService) isHeartbeatDue(heartbeatIntervalSeconds int) 
     if err != nil {
         return false, err
     }
-    lastSentAtUnix := int64(application.ToInt(shipperState[enums.ShipperKeyEnum.LAST_SENT_AT_UNIX]))
+    lastSentAtUnix := int64(sharedservices.ToInt(shipperState[enums.ShipperKeyEnum.LAST_SENT_AT_UNIX]))
     return time.Now().Unix()-lastSentAtUnix >= int64(heartbeatIntervalSeconds), nil
 }
 

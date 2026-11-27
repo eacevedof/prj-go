@@ -1,6 +1,9 @@
 package getprojectmonitors
 
-import "siem-backend/src/modules/shared/application"
+import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/application"
+)
 
 // GetProjectMonitorsDto GET /api/v1/projects/:project_uuid/monitors
 type GetProjectMonitorsDto struct {
@@ -11,7 +14,7 @@ type GetProjectMonitorsDto struct {
 func GetProjectMonitorsDtoFromPrimitives(primitives map[string]any) *GetProjectMonitorsDto {
     return &GetProjectMonitorsDto{
         AbstractInputDto: application.NewAbstractInputDto(primitives),
-        projectUuid:      application.GetTrimmedString(primitives, "projectUuid"),
+        projectUuid:      sharedservices.GetTrimmedString(primitives, "projectUuid"),
     }
 }
 

@@ -1,6 +1,6 @@
 package runduecommands
 
-import "siem-client/src/modules/shared/application"
+import sharedservices "siem-client/src/modules/shared/domain/services"
 
 // RunDueCommandsPrimitives lo que imprime commands-run (claves en este orden).
 type RunDueCommandsPrimitives struct {
@@ -24,9 +24,9 @@ func RunDueCommandsResultDtoFromPrimitives(primitives map[string]any) *RunDueCom
         results = []map[string]any{}
     }
     return &RunDueCommandsResultDto{
-        ranCommands:    application.GetInt(primitives, "ranCommands"),
-        failedCommands: application.GetInt(primitives, "failedCommands"),
-        spooledBatches: application.GetInt(primitives, "spooledBatches"),
+        ranCommands:    sharedservices.GetInt(primitives, "ranCommands"),
+        failedCommands: sharedservices.GetInt(primitives, "failedCommands"),
+        spooledBatches: sharedservices.GetInt(primitives, "spooledBatches"),
         results:        results,
     }
 }

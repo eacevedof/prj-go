@@ -1,6 +1,6 @@
 package searchevents
 
-import "siem-backend/src/modules/shared/application"
+import sharedservices "siem-backend/src/modules/shared/domain/services"
 
 // SearchEventsPrimitives la pagina de eventos tal cual sale por la API (claves en este orden).
 type SearchEventsPrimitives struct {
@@ -24,9 +24,9 @@ func SearchEventsResultDtoFromPrimitives(primitives map[string]any) *SearchEvent
         events = []map[string]any{}
     }
     return &SearchEventsResultDto{
-        page:     application.GetInt(primitives, "page"),
-        pageSize: application.GetInt(primitives, "pageSize"),
-        hasMore:  application.GetInt(primitives, "hasMore") == 1,
+        page:     sharedservices.GetInt(primitives, "page"),
+        pageSize: sharedservices.GetInt(primitives, "pageSize"),
+        hasMore:  sharedservices.GetInt(primitives, "hasMore") == 1,
         events:   events,
     }
 }

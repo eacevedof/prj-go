@@ -1,7 +1,7 @@
+import { SharedTextEnum } from "/js/Modules/Shared/Domain/Enums/SharedTextEnum.js";
 import { Clipboarder } from "/js/Modules/Shared/Infrastructure/Components/Clipboarder.js";
+import { CSS_COPY_LABEL } from "/js/Modules/Shared/Infrastructure/Components/Htmler.js";
 
-const COPIED_LABEL = "Copiado";
-const FAILED_LABEL = "No se pudo copiar";
 const FEEDBACK_MS = 1500;
 const CSS_COPIED = "is-copied";
 
@@ -40,12 +40,14 @@ export class CopyView {
     async #copy(buttonCopy) {
         const isCopied = await this.#clipboarder.copy(buttonCopy.dataset.copy ?? "");
         // el texto original del boton se guarda la primera vez: dos clics seguidos no deben dejar "Copiado" fijo
-        buttonCopy.dataset.copyLabel ??= buttonCopy.textContent;
-        buttonCopy.textContent = isCopied ? COPIED_LABEL : FAILED_LABEL;
+        // con icono, solo cambia el texto de su span (el icono se queda)
+        const labelElement = buttonCopy.querySelector(`.${CSS_COPY_LABEL}`) ?? buttonCopy;
+        buttonCopy.dataset.copyLabel ??= labelElement.textContent;
+        labelElement.textContent = isCopied ? SharedTextEnum.COPIED : SharedTextEnum.COPY_FAILED;
         buttonCopy.classList.toggle(CSS_COPIED, isCopied);
         clearTimeout(Number(buttonCopy.dataset.copyTimeoutId));
         buttonCopy.dataset.copyTimeoutId = String(setTimeout(() => {
-            buttonCopy.textContent = buttonCopy.dataset.copyLabel;
+            labelElement.textContent = buttonCopy.dataset.copyLabel;
             buttonCopy.classList.remove(CSS_COPIED);
         }, FEEDBACK_MS));
     }

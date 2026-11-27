@@ -1,6 +1,7 @@
 package createagent
 
 import (
+    sharedservices "siem-backend/src/modules/shared/domain/services"
     "siem-backend/src/modules/shared/application"
 
     "siem-backend/src/modules/agents/domain/entities"
@@ -16,13 +17,13 @@ type CreateAgentDto struct {
 func CreateAgentDtoFromPrimitives(primitives map[string]any) *CreateAgentDto {
     heartbeatIntervalSeconds := entities.DEFAULT_HEARTBEAT_INTERVAL_SECONDS
     // "" (opcion de consola sin pasar) cuenta como ausente: se queda el valor por defecto
-    if application.GetTrimmedString(primitives, "heartbeatIntervalSeconds") != "" {
-        heartbeatIntervalSeconds = application.GetInt(primitives, "heartbeatIntervalSeconds")
+    if sharedservices.GetTrimmedString(primitives, "heartbeatIntervalSeconds") != "" {
+        heartbeatIntervalSeconds = sharedservices.GetInt(primitives, "heartbeatIntervalSeconds")
     }
     return &CreateAgentDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
-        projectUuid:              application.GetTrimmedString(primitives, "projectUuid"),
-        agentName:                application.GetTrimmedString(primitives, "agentName"),
+        projectUuid:              sharedservices.GetTrimmedString(primitives, "projectUuid"),
+        agentName:                sharedservices.GetTrimmedString(primitives, "agentName"),
         heartbeatIntervalSeconds: heartbeatIntervalSeconds,
     }
 }

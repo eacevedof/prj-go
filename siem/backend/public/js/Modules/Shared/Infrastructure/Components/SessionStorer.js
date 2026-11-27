@@ -1,9 +1,11 @@
 const SESSION_KEY = "siem-dashboard-session";
+// proyecto en curso del submenu de Proyectos (MenuView): sobrevive a recargar, no a cerrar la pestaña
+const CURRENT_PROJECT_KEY = "siem-current-project";
 
 /**
- * Sesion del dashboard en sessionStorage (se borra al cerrar la pestaña): solo el token del dashboard
- * (APP_DASHBOARD_TOKEN del backend). Como todo componente no captura: si el navegador bloquea sessionStorage el
- * error sube al controller.
+ * Sesion del dashboard en sessionStorage (se borra al cerrar la pestaña): el token del dashboard
+ * (APP_DASHBOARD_TOKEN del backend) y el proyecto en curso del menu. Como todo componente no captura: si el navegador
+ * bloquea sessionStorage el error sube al controller.
  */
 export class SessionStorer {
 
@@ -38,5 +40,20 @@ export class SessionStorer {
 
     removeSession() {
         sessionStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(CURRENT_PROJECT_KEY);
+    }
+
+    /**
+     * @returns {string} project_uuid del proyecto en curso del menu; "" si no hay
+     */
+    getCurrentProject() {
+        return sessionStorage.getItem(CURRENT_PROJECT_KEY) ?? "";
+    }
+
+    /**
+     * @param {string} projectUuid
+     */
+    saveCurrentProject(projectUuid) {
+        sessionStorage.setItem(CURRENT_PROJECT_KEY, projectUuid);
     }
 }
