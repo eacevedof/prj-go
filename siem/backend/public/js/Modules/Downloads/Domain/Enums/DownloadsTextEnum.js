@@ -4,6 +4,11 @@
 export const DownloadsTextEnum = Object.freeze({
     TOKEN_READY: "Token listo: va en los comandos del paso 2.",
     TOKEN_MISSING: "Sin token todavía: el instalador lo pedirá al ejecutarlo.",
+    // agente elegido sin pegar token: {0} = nombre del agente, {1} = " (host · ruta)" o vacio si aun no se ha visto
+    AGENT_SELECTED: "Agente {0}{1}: los comandos van sin token y el instalador conserva el de su .env al relanzarlo en ese servidor.",
+    AGENT_SELECTED_NOTE: "En un servidor nuevo no hay .env: pega su token o renuévalo en Agentes (el anterior deja de valer).",
+    // primera opcion del desplegable de agentes del paso 1
+    AGENT_PLACEHOLDER: "elige agente",
     // alta hecha en el modal abierto desde aqui: {0} = nombre del agente
     AGENT_CREATED: "Agente {0} creado.",
     AGENT_CREATED_TOKEN_NOTE: "Su token ya va en los comandos del paso 2. Es la única vez que se ve: si cierras esta página sin instalarlo, tendrás que borrar el agente y crear otro.",

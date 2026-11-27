@@ -4,6 +4,7 @@ import { NumberFormatter } from "/js/Modules/Shared/Infrastructure/Components/Nu
 import { TextFormatter } from "/js/Modules/Shared/Infrastructure/Components/TextFormatter.js";
 
 import { AgentsIngestEnum } from "/js/Modules/Agents/Domain/Enums/AgentsIngestEnum.js";
+import { AgentsKeyEnum } from "/js/Modules/Agents/Domain/Enums/AgentsKeyEnum.js";
 
 import { DownloadsEventEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsEventEnum.js";
 import { DownloadsOsEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsOsEnum.js";
@@ -20,7 +21,9 @@ const MACOS_SHELL = "zsh";
  * en los comandos; el nombre se escribe en formato slug) o pegar el token de uno que ya existe; 2 - instalar: arriba el
  * sistema del servidor (Linux, Windows, macOS, con su icono) y debajo la instalacion asistida en una linea
  * (install.sh / install.ps1) y, plegado, el paso a paso manual con "copiar todo". El token solo vive en esta vista: no
- * se guarda ni se envia. Una sola instancia.
+ * se guarda ni se envia. Un agente que ya existe se elige del desplegable (la API no da su token: en BD solo queda el
+ * hash; los comandos van sin token y el instalador conserva el del .env de su servidor) o se pega su token, que manda
+ * sobre el elegido. Una sola instancia.
  */
 export class DownloadsView {
 
@@ -39,6 +42,8 @@ export class DownloadsView {
     #agentMode = AGENT_MODE_NEW;
     // el token del agente creado en este asistente (y su nombre): manda sobre el campo de pegar
     #createdAgent = null;
+    // todos los agentes de todos los proyectos (GET /api/v1/agents, snake_case), para el desplegable de "Ya existe"
+    #agents = [];
     #isManualOpen = false;
 
     constructor() {
@@ -67,6 +72,7 @@ export class DownloadsView {
             divDownloadsAgentNew: document.getElementById("div-downloads-agent-new"),
             buttonDownloadsAgentCreate: document.getElementById("button-downloads-agent-create"),
             divDownloadsAgentExisting: document.getElementById("div-downloads-agent-existing"),
+            selectDownloadsAgent: document.getElementById("select-downloads-agent"),
             inputDownloadsToken: document.getElementById("input-downloads-token"),
             divDownloadsTokenStatus: document.getElementById("div-downloads-token-status"),
             divDownloadsInstall: document.getElementById("div-downloads-install"),
@@ -80,6 +86,7 @@ export class DownloadsView {
             this.#dispatcher.dispatch(DownloadsEventEnum.CREATE_AGENT_REQUESTED);
         });
         this.#elements.inputDownloadsToken.addEventListener("input", () => this.#renderTokenAndInstall());
+        this.#elements.selectDownloadsAgent.addEventListener("change", () => this.#renderTokenAndInstall());
         // <details> del paso a paso: que un repintado (cambiar de sistema, pegar el token) no lo cierre
         this.#elements.divDownloadsInstall.addEventListener("toggle", (event) => {
             if (event.target instanceof HTMLDetailsElement && event.target.dataset.manual) {
@@ -107,6 +114,32 @@ export class DownloadsView {
     }
 
     /**
+     * El desplegable de "Ya existe": agrupado por proyecto (la API ya los da ordenados por proyecto y nombre). Conserva
+     * el elegido si sigue existiendo.
+     * @param {Object[]} agents tal cual los da GET /api/v1/agents
+     */
+    renderAgents(agents) {
+        const h = this.#htmler;
+        const select = this.#elements.selectDownloadsAgent;
+        const selectedUuid = select.value;
+        this.#agents = agents;
+        const projects = new Map();
+        agents.forEach((agent) => {
+            const projectName = agent[AgentsKeyEnum.PROJECT_NAME] ?? "";
+            if (!projects.has(projectName)) projects.set(projectName, []);
+            projects.get(projectName).push(agent);
+        });
+        select.innerHTML = `<option value="">${h.getEscaped(DownloadsTextEnum.AGENT_PLACEHOLDER)}</option>` +
+            [...projects].map(([projectName, projectAgents]) => `<optgroup label="${h.getEscaped(projectName)}">
+                ${projectAgents.map((agent) => `<option value="${h.getEscaped(agent[AgentsKeyEnum.AGENT_UUID])}">${h.getEscaped(
+                    [agent[AgentsKeyEnum.AGENT_NAME], agent[AgentsKeyEnum.HOST_NAME]].filter(Boolean).join(" · ")
+                )}</option>`).join("")}
+            </optgroup>`).join("");
+        select.value = this.#getAgent(selectedUuid) ? selectedUuid : "";
+        this.#renderTokenAndInstall();
+    }
+
+    /**
      * Alta hecha en el modal de agente abierto desde aqui: su token entra en los comandos (modo "Crear uno nuevo").
      * @param {{agentName: string, apiToken: string, endpointUrl: string}} agent el recien creado
      */
@@ -129,6 +162,8 @@ export class DownloadsView {
      */
     reset() {
         this.#createdAgent = null;
+        this.#agents = [];
+        this.#elements.selectDownloadsAgent.innerHTML = "";
         this.#elements.inputDownloadsToken.value = "";
         this.#elements.divDownloadsInstall.innerHTML = "";
         this.#elements.divDownloadsTokenStatus.innerHTML = "";
@@ -163,6 +198,15 @@ export class DownloadsView {
         return this.#elements.inputDownloadsToken.value.trim();
     }
 
+    /**
+     * @param {string} agentUuid
+     * @returns {Object|null} el agente del desplegable con ese uuid
+     */
+    #getAgent(agentUuid) {
+        if (!agentUuid) return null;
+        return this.#agents.find((agent) => agent[AgentsKeyEnum.AGENT_UUID] === agentUuid) ?? null;
+    }
+
     #renderTokenAndInstall() {
         this.#renderTokenStatus();
         this.#renderInstall();
@@ -180,6 +224,16 @@ export class DownloadsView {
         }
         if (this.#getApiToken()) {
             status.innerHTML = `<p class="status status-ok">${h.getEscaped(DownloadsTextEnum.TOKEN_READY)}</p>`;
+            return;
+        }
+        const selectedAgent = this.#agentMode === AGENT_MODE_EXISTING ? this.#getAgent(this.#elements.selectDownloadsAgent.value) : null;
+        if (selectedAgent) {
+            const where = [selectedAgent[AgentsKeyEnum.HOST_NAME], selectedAgent[AgentsKeyEnum.CLIENT_PATH]].filter(Boolean).join(" · ");
+            const agentSelectedText = this.#textFormatter.getFormatted(
+                DownloadsTextEnum.AGENT_SELECTED, selectedAgent[AgentsKeyEnum.AGENT_NAME], where ? ` (${where})` : ""
+            );
+            status.innerHTML = `<p class="status status-ok">${h.getEscaped(agentSelectedText)}</p>
+                <p class="muted">${h.getEscaped(DownloadsTextEnum.AGENT_SELECTED_NOTE)}</p>`;
             return;
         }
         status.innerHTML = `<p class="status">${h.getEscaped(DownloadsTextEnum.TOKEN_MISSING)}</p>`;

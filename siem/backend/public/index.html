@@ -731,7 +731,7 @@ APP_SIEM_API_TOKEN=&lt;el token que da el panel al crear el agente&gt;</code></p
                         </div>
                         <div class="tabs" role="radiogroup" aria-label="Agente">
                             <button id="button-downloads-agent-new" type="button" class="tab" role="radio" aria-checked="true" data-agent-mode="new">Crear uno nuevo</button>
-                            <button id="button-downloads-agent-existing" type="button" class="tab" role="radio" aria-checked="false" data-agent-mode="existing">Ya tengo su token</button>
+                            <button id="button-downloads-agent-existing" type="button" class="tab" role="radio" aria-checked="false" data-agent-mode="existing">Ya existe</button>
                         </div>
                         <div class="wizard-panel">
                             <!-- el alta va en el modal de agente de todo el panel (AgentFormView); su token vuelve aqui -->
@@ -739,9 +739,16 @@ APP_SIEM_API_TOKEN=&lt;el token que da el panel al crear el agente&gt;</code></p
                                 <button id="button-downloads-agent-create" type="button" class="button button-primary"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Crear agente</button>
                                 <span class="muted">Al crearlo, su token entra solo en los comandos del paso 2.</span>
                             </div>
-                            <div id="div-downloads-agent-existing" class="field hidden">
-                                <label for="input-downloads-token">Token del agente <span class="muted">(solo en esta página: no se guarda ni se envía)</span></label>
-                                <input id="input-downloads-token" type="password" autocomplete="off" placeholder="pega aquí el token">
+                            <!-- elegir el agente (el instalador conserva el token de su .env) o pegar su token -->
+                            <div id="div-downloads-agent-existing" class="downloads-agent-existing hidden">
+                                <div class="field">
+                                    <label for="select-downloads-agent">Agente <span class="muted">(relanzar el instalador en su servidor conserva el token de su .env)</span></label>
+                                    <select id="select-downloads-agent"><option value="">elige agente</option></select>
+                                </div>
+                                <div class="field">
+                                    <label for="input-downloads-token">o pega su token <span class="muted">(solo en esta página: no se guarda ni se envía)</span></label>
+                                    <input id="input-downloads-token" type="password" autocomplete="off" placeholder="pega aquí el token">
+                                </div>
                             </div>
                             <div id="div-downloads-token-status" class="token-status"></div>
                         </div>

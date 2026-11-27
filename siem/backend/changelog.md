@@ -3,6 +3,18 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.19.0 — 2026-11-27
+
+Descargas, paso 1: la pestaña "Ya tengo su token" pasa a "Ya existe" y admite las dos opciones.
+
+1. **Elegir agente**: desplegable con todos los agentes de todos los proyectos (agrupados por proyecto, con su host).
+   Como la API no da el token (en BD solo queda su sha256), los comandos van sin token y el instalador conserva el del
+   `.env` del servidor al relanzarlo; el aviso dice el host y la ruta del agente y que en un servidor nuevo hay que
+   pegar su token o renovarlo.
+2. **Pegar su token**: como antes; si hay token pegado, manda sobre el agente elegido.
+3. `ListInstallAgentsController` (Downloads) reutiliza `ListAllAgentsService`; se pide al entrar en Descargas y tras un
+   alta hecha desde el asistente.
+
 ## 0.18.1 — 2026-11-27
 
 Segundo repaso `/c-ddd` de la rama (backend y panel).

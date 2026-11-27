@@ -724,6 +724,7 @@ a.row-title:hover { color: var(--primary-ink); }
 .wizard-panel { max-width: 960px; }
 .token-status { margin-top: var(--s-4); }
 .token-status:empty { display: none; }
+.downloads-agent-existing { display: grid; gap: var(--s-4); }
 .status { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); }
 .status-ok { background: var(--ok-soft); border-color: transparent; color: var(--ok); font-weight: 500; }
 .install-panel { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 25%, transparent); }
