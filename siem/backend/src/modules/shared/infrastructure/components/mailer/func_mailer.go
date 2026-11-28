@@ -14,7 +14,6 @@ import (
     "time"
 
     "siem-backend/src/modules/shared/domain/enums"
-    "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
 )
 
 // FuncMailer el mail() de PHP: html y adjuntos opcionales, entregado al comando de APP_SENDMAIL_PATH (el
@@ -23,10 +22,17 @@ import (
 type FuncMailer struct {
     AbstractMailer
     boundary string
+    // el comando que entrega el email (APP_SENDMAIL_PATH): lo pasa quien envia, el componente no lee la configuracion
+    sendmailPath string
 }
 
 func GetInstance() *FuncMailer {
     return &FuncMailer{}
+}
+
+// SetSendmailPath "/usr/sbin/sendmail -t -i" o similar; vacio = el de por defecto (AppEnvDefaultEnum.SENDMAIL_PATH).
+func (m *FuncMailer) SetSendmailPath(sendmailPath string) {
+    m.sendmailPath = sendmailPath
 }
 
 func (m *FuncMailer) Send() error {
@@ -55,7 +61,7 @@ func (m *FuncMailer) Send() error {
 
 // sendmail lo que hace mail(): To y Subject delante de las cabeceras, linea en blanco y el cuerpo, por stdin.
 func (m *FuncMailer) sendmail(to string, subject string, content string, headers string) error {
-    sendmailPath := configuration.GetInstance().GetSendmailPath()
+    sendmailPath := m.sendmailPath
     if sendmailPath == "" {
         sendmailPath = enums.AppEnvDefaultEnum.SENDMAIL_PATH
     }

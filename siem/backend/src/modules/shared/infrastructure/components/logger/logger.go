@@ -7,9 +7,12 @@ import (
     "strings"
     "sync"
     "time"
+)
 
-    "siem-backend/src/modules/shared/infrastructure/components/datetimer"
-    "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
+// formatos de fecha del nombre del fichero y de cada entrada (los mismos que DateTimer: el componente no lo importa)
+const (
+    logFileDateFormat  = "2006-01-02"
+    logEntryDateFormat = "2006-01-02 15:04:05"
 )
 
 // mismo fichero desde varias peticiones a la vez: las escrituras se serializan
@@ -17,7 +20,8 @@ var writeLogMutex sync.Mutex
 
 var sqlMarginPattern = regexp.MustCompile(`(?m)^ {8}`)
 
-// Logger escribe en <logsPath>/YYYY-MM-DD-<nombre>.<ext> (ext "sql" si el nombre contiene "sql").
+// Logger escribe en <logsPath>/YYYY-MM-DD-<nombre>.<ext> (ext "sql" si el nombre contiene "sql"). La carpeta la pasa
+// quien llama (BootPathsEnum.PATH_LOGS): el componente no lee la configuracion.
 type Logger struct{}
 
 func GetInstance() *Logger {
@@ -25,9 +29,6 @@ func GetInstance() *Logger {
 }
 
 func (l *Logger) WriteLog(filePath string, content string, logsPath string) {
-    if logsPath == "" {
-        logsPath = configuration.GetInstance().GetLogPath()
-    }
     if logsPath == "" {
         return
     }
@@ -54,7 +55,7 @@ func (l *Logger) WriteLog(filePath string, content string, logsPath string) {
 
     // la app trabaja en UTC (date_default_timezone_set("UTC") en task-php)
     now := time.Now().UTC()
-    logFilePath = filepath.Join(finalDirectoryPath, now.Format(datetimer.FORMAT_ONLY_DATE)+"-"+fileName+"."+fileExtension)
+    logFilePath = filepath.Join(finalDirectoryPath, now.Format(logFileDateFormat)+"-"+fileName+"."+fileExtension)
     content = strings.TrimSpace(content)
     if fileExtension == "sql" {
         content = l.getNormalizedMarginForSql(content)
@@ -69,7 +70,7 @@ func (l *Logger) WriteLog(filePath string, content string, logsPath string) {
         return
     }
     defer logFile.Close()
-    _, _ = logFile.WriteString("\n[" + now.Format(datetimer.FORMAT_FULL_DT) + "]\n" + content)
+    _, _ = logFile.WriteString("\n[" + now.Format(logEntryDateFormat) + "]\n" + content)
     if isNewFile {
         _ = os.Chmod(logFilePath, 0o666)
     }

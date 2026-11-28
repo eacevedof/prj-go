@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.48 — 2026-11-28
+
+refactor: Logger, FuncMailer y HttpRequester sin dependencias de otro codigo de la app [id 24]
+
+Logger: formatos de fecha propios y sin caer a configuration (todos los que llaman pasan PATH_LOGS). FuncMailer: SetSendmailPath, lo fija SendAlertEmailService desde el entorno. HttpRequester: UserAgentParser pasa a su paquete (solo lo usaba el) y el cast a texto es propio en vez de sharedservices.ToString.
+
 ## 0.20.47 — 2026-11-28
 
 refactor: componentes que se tragaban errores devuelven (valor, error) [id 25]

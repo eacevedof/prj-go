@@ -2,18 +2,18 @@ package httprequester
 
 import (
     "encoding/json"
+    "fmt"
     "io"
     "net"
     "net/http"
     "regexp"
     "slices"
+    "strconv"
     "strings"
     "time"
     _ "time/tzdata"
 
     "siem-backend/src/modules/shared/domain/enums"
-    sharedservices "siem-backend/src/modules/shared/domain/services"
-    "siem-backend/src/modules/shared/infrastructure/components/useragent"
 )
 
 const userAgentMaxLength = 500
@@ -132,7 +132,7 @@ func (h *HttpRequester) GetBearerToken() string {
 
 func (h *HttpRequester) GetMetadata() map[string]any {
     userAgent := h.GetUserAgent()
-    userAgentParser := useragent.GetInstance()
+    userAgentParser := UserAgentParserGetInstance()
     return map[string]any{
         enums.RequestMetadataKeyEnum.USER_IP_ADDRESS:      h.GetClientIp(),
         enums.RequestMetadataKeyEnum.USER_BROWSER:         userAgentParser.GetBrowserName(userAgent),
@@ -199,10 +199,21 @@ func (h *HttpRequester) isFormPost() bool {
         (strings.HasPrefix(contentType, enums.HttpEnum.CONTENT_TYPE_FORM_URLENCODED) || strings.HasPrefix(contentType, enums.HttpEnum.CONTENT_TYPE_MULTIPART_FORM_DATA))
 }
 
+// getScalarAsString el (string) de PHP sobre lo que trae un body JSON o un form: true "1", false/nil "", 1.0 "1".
 func (h *HttpRequester) getScalarAsString(value any) string {
-    switch value.(type) {
-    case map[string]any, []any:
+    switch typedValue := value.(type) {
+    case nil, map[string]any, []any:
         return ""
+    case string:
+        return strings.TrimSpace(typedValue)
+    case bool:
+        if typedValue {
+            return "1"
+        }
+        return ""
+    case float64:
+        return strconv.FormatFloat(typedValue, 'f', -1, 64)
+    default:
+        return strings.TrimSpace(fmt.Sprint(typedValue))
     }
-    return strings.TrimSpace(sharedservices.ToString(value))
 }

@@ -52,6 +52,7 @@ func (s *SendAlertEmailService) Invoke(sendAlertEmailDto *SendAlertEmailDto) (*S
     if emailFrom == "" {
         emailFrom = emailTo
     }
+    s.funcMailer.SetSendmailPath(s.environmentReaderRawRepository.GetSendmailPath())
     s.funcMailer.SetFrom(emailFrom)
     s.funcMailer.SetTitleFrom(appName + " (" + environment + ")")
     s.funcMailer.AddTo(emailTo)
