@@ -17,30 +17,30 @@ func ContainerStatsCalculatorGetInstance() *ContainerStatsCalculator {
 
 // GetContainerStatsEntity previousCpuTotal y previousSystemTotal a 0 = no hay muestra anterior (cpu desconocida).
 func (c *ContainerStatsCalculator) GetContainerStatsEntity(rawStats map[string]any, previousCpuTotal float64, previousSystemTotal float64) *entities.ContainerStatsEntity {
-    cpuStats := getMap(rawStats, "cpu_stats")
-    cpuTotal := getNumber(getMap(cpuStats, "cpu_usage"), "total_usage")
-    systemTotal := getNumber(cpuStats, "system_cpu_usage")
+    cpuStats := c.getMap(rawStats, "cpu_stats")
+    cpuTotal := c.getNumber(c.getMap(cpuStats, "cpu_usage"), "total_usage")
+    systemTotal := c.getNumber(cpuStats, "system_cpu_usage")
 
     cpuPercent := -1.0
     cpuDelta := cpuTotal - previousCpuTotal
     systemDelta := systemTotal - previousSystemTotal
     if previousSystemTotal > 0 && systemDelta > 0 && cpuDelta >= 0 {
-        cpuPercent = getRounded(cpuDelta / systemDelta * c.getOnlineCpus(cpuStats) * 100)
+        cpuPercent = c.getRounded(cpuDelta / systemDelta * c.getOnlineCpus(cpuStats) * 100)
     }
 
-    memoryStats := getMap(rawStats, "memory_stats")
+    memoryStats := c.getMap(rawStats, "memory_stats")
     memoryUsageBytes := c.getMemoryUsageBytes(memoryStats)
-    memoryLimitBytes := getNumber(memoryStats, "limit")
+    memoryLimitBytes := c.getNumber(memoryStats, "limit")
     memoryPercent := 0.0
     if memoryLimitBytes > 0 {
-        memoryPercent = getRounded(memoryUsageBytes / memoryLimitBytes * 100)
+        memoryPercent = c.getRounded(memoryUsageBytes / memoryLimitBytes * 100)
     }
 
     netRxBytes, netTxBytes := 0.0, 0.0
-    for _, rawNetwork := range getMap(rawStats, "networks") {
+    for _, rawNetwork := range c.getMap(rawStats, "networks") {
         network, _ := rawNetwork.(map[string]any)
-        netRxBytes += getNumber(network, "rx_bytes")
-        netTxBytes += getNumber(network, "tx_bytes")
+        netRxBytes += c.getNumber(network, "rx_bytes")
+        netTxBytes += c.getNumber(network, "tx_bytes")
     }
 
     return entities.ContainerStatsEntityFromPrimitives(map[string]float64{
@@ -57,10 +57,10 @@ func (c *ContainerStatsCalculator) GetContainerStatsEntity(rawStats map[string]a
 
 // getOnlineCpus online_cpus; en daemons antiguos, el numero de cpus de percpu_usage; si no, 1.
 func (c *ContainerStatsCalculator) getOnlineCpus(cpuStats map[string]any) float64 {
-    if onlineCpus := getNumber(cpuStats, "online_cpus"); onlineCpus > 0 {
+    if onlineCpus := c.getNumber(cpuStats, "online_cpus"); onlineCpus > 0 {
         return onlineCpus
     }
-    if perCpuUsage, isList := getMap(cpuStats, "cpu_usage")["percpu_usage"].([]any); isList && len(perCpuUsage) > 0 {
+    if perCpuUsage, isList := c.getMap(cpuStats, "cpu_usage")["percpu_usage"].([]any); isList && len(perCpuUsage) > 0 {
         return float64(len(perCpuUsage))
     }
     return 1
@@ -69,11 +69,11 @@ func (c *ContainerStatsCalculator) getOnlineCpus(cpuStats map[string]any) float6
 // getMemoryUsageBytes como docker stats: el uso menos la cache de ficheros inactiva (cgroup v2: inactive_file;
 // v1: total_inactive_file), que el kernel libera si hace falta.
 func (c *ContainerStatsCalculator) getMemoryUsageBytes(memoryStats map[string]any) float64 {
-    usage := getNumber(memoryStats, "usage")
-    detailedStats := getMap(memoryStats, "stats")
-    inactiveFile := getNumber(detailedStats, "inactive_file")
+    usage := c.getNumber(memoryStats, "usage")
+    detailedStats := c.getMap(memoryStats, "stats")
+    inactiveFile := c.getNumber(detailedStats, "inactive_file")
     if inactiveFile == 0 {
-        inactiveFile = getNumber(detailedStats, "total_inactive_file")
+        inactiveFile = c.getNumber(detailedStats, "total_inactive_file")
     }
     if inactiveFile > 0 && inactiveFile < usage {
         return usage - inactiveFile
@@ -81,17 +81,17 @@ func (c *ContainerStatsCalculator) getMemoryUsageBytes(memoryStats map[string]an
     return usage
 }
 
-func getMap(primitives map[string]any, key string) map[string]any {
+func (c *ContainerStatsCalculator) getMap(primitives map[string]any, key string) map[string]any {
     value, _ := primitives[key].(map[string]any)
     return value
 }
 
-func getNumber(primitives map[string]any, key string) float64 {
+func (c *ContainerStatsCalculator) getNumber(primitives map[string]any, key string) float64 {
     value, _ := primitives[key].(float64)
     return value
 }
 
 // getRounded 2 decimales: suficiente para un %, y el JSON no arrastra 15 decimales.
-func getRounded(value float64) float64 {
+func (c *ContainerStatsCalculator) getRounded(value float64) float64 {
     return math.Round(value*100) / 100
 }

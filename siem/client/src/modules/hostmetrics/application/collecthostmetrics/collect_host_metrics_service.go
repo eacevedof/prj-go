@@ -176,7 +176,7 @@ func (s *CollectHostMetricsService) getCpuSample(monitorState map[string]any) (*
     }
 
     usagePercent := s.cpuUsageCalculator.GetUsagePercent(
-        getFloat(monitorState, enums.HostMetricsStateEnum.CPU_TOTAL), getFloat(monitorState, enums.HostMetricsStateEnum.CPU_IDLE), total, idle,
+        s.getFloat(monitorState, enums.HostMetricsStateEnum.CPU_TOTAL), s.getFloat(monitorState, enums.HostMetricsStateEnum.CPU_IDLE), total, idle,
     )
     if usagePercent < 0 {
         return entities.HostMetricSampleEntityWithoutValue(), nextMonitorState, ""
@@ -239,13 +239,13 @@ func (s *CollectHostMetricsService) getNetworkSample(remoteMonitorEntity *agentc
         enums.HostMetricsStateEnum.NET_AT_MS:    nowMs,
     }
 
-    previousAtMs := getFloat(monitorState, enums.HostMetricsStateEnum.NET_AT_MS)
+    previousAtMs := s.getFloat(monitorState, enums.HostMetricsStateEnum.NET_AT_MS)
     if previousAtMs <= 0 {
         return entities.HostMetricSampleEntityWithoutValue(), nextMonitorState, ""
     }
     elapsedMs := nowMs - previousAtMs
-    rxMbit := s.networkRateCalculator.GetMbitPerSecond(getFloat(monitorState, enums.HostMetricsStateEnum.NET_RX_BYTES), rxBytes, elapsedMs)
-    txMbit := s.networkRateCalculator.GetMbitPerSecond(getFloat(monitorState, enums.HostMetricsStateEnum.NET_TX_BYTES), txBytes, elapsedMs)
+    rxMbit := s.networkRateCalculator.GetMbitPerSecond(s.getFloat(monitorState, enums.HostMetricsStateEnum.NET_RX_BYTES), rxBytes, elapsedMs)
+    txMbit := s.networkRateCalculator.GetMbitPerSecond(s.getFloat(monitorState, enums.HostMetricsStateEnum.NET_TX_BYTES), txBytes, elapsedMs)
     if rxMbit < 0 || txMbit < 0 {
         return entities.HostMetricSampleEntityWithoutValue(), nextMonitorState, ""
     }
@@ -266,7 +266,7 @@ func (s *CollectHostMetricsService) getGpuSample() (*entities.HostMetricSampleEn
 }
 
 // getFloat los contadores del JSON de estado vuelven como float64 (jiffies y bytes acumulados no caben en int32).
-func getFloat(primitives map[string]any, key string) float64 {
+func (s *CollectHostMetricsService) getFloat(primitives map[string]any, key string) float64 {
     value, _ := primitives[key].(float64)
     return value
 }

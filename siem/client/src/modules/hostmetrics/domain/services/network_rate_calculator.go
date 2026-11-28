@@ -14,10 +14,12 @@ const (
 // NetworkRateCalculator trafico de red del host a partir de /proc/net/dev. Cada linea ("eth0: rx_bytes rx_packets ...
 // 8 campos de rx ... tx_bytes ...") lleva bytes acumulados desde el arranque: la velocidad es la diferencia entre dos
 // muestras partida por el tiempo entre ellas.
-type NetworkRateCalculator struct{}
+type NetworkRateCalculator struct {
+    metricValueRounder *MetricValueRounder
+}
 
 func NetworkRateCalculatorGetInstance() *NetworkRateCalculator {
-    return &NetworkRateCalculator{}
+    return &NetworkRateCalculator{metricValueRounder: MetricValueRounderGetInstance()}
 }
 
 // GetInterfaceBytes bytes recibidos y enviados de una interfaz; con interfaceName vacio, la suma de todas menos lo.
@@ -57,5 +59,5 @@ func (c *NetworkRateCalculator) GetMbitPerSecond(previousBytes float64, bytes fl
     if elapsedMs <= 0 || bytes < previousBytes {
         return -1
     }
-    return getRounded((bytes - previousBytes) * bitsPerByte / bitsPerMegabit / (elapsedMs / 1000))
+    return c.metricValueRounder.GetRounded((bytes - previousBytes) * bitsPerByte / bitsPerMegabit / (elapsedMs / 1000))
 }

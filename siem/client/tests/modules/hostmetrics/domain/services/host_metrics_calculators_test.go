@@ -94,8 +94,8 @@ func TestGpuStatsFromNvidiaSmiCsv(t *testing.T) {
     gpuStats := gpuStatsParser.GetGpuStats("NVIDIA GeForce RTX 4090, 45, 3012, 24564, 61\nTesla T4, 80, [N/A], [N/A], 70\nbroken line\nGTX, [N/A], 1, 2, 3\n")
     tests.AssertEquals(t, 2, len(gpuStats))
     tests.AssertEquals(t, "NVIDIA GeForce RTX 4090", gpuStats[0].Name)
-    tests.AssertEquals(t, 12.26, gpuStats[0].GetMemoryPercent())
-    tests.AssertEquals(t, -1.0, gpuStats[1].GetMemoryPercent())
+    tests.AssertEquals(t, 12.26, gpuStats[0].MemoryPercent)
+    tests.AssertEquals(t, -1.0, gpuStats[1].MemoryPercent)
 
     busiestGpuStat, hasGpu := gpuStatsParser.GetBusiestGpuStat(gpuStats)
     tests.AssertEquals(t, true, hasGpu)

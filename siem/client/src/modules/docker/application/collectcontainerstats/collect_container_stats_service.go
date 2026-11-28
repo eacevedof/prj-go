@@ -82,7 +82,7 @@ func (s *CollectContainerStatsService) Invoke(collectContainerStatsDto *CollectC
         }
         previousCpu, _ := previousCpuById[containerEntity.GetId()].(map[string]any)
         containerStatsEntity := s.containerStatsCalculator.GetContainerStatsEntity(
-            rawStats, getFloat(previousCpu, enums.DockerStateKeyEnum.CPU_TOTAL), getFloat(previousCpu, enums.DockerStateKeyEnum.SYSTEM_TOTAL),
+            rawStats, s.getFloat(previousCpu, enums.DockerStateKeyEnum.CPU_TOTAL), s.getFloat(previousCpu, enums.DockerStateKeyEnum.SYSTEM_TOTAL),
         )
         nextCpuById[containerEntity.GetId()] = map[string]any{
             enums.DockerStateKeyEnum.CPU_TOTAL:    containerStatsEntity.GetCpuTotal(),
@@ -110,7 +110,7 @@ func (s *CollectContainerStatsService) Invoke(collectContainerStatsDto *CollectC
 }
 
 // getFloat los numeros del JSON de estado vuelven como float64 (las medidas de cpu son nanosegundos: no caben en int32).
-func getFloat(primitives map[string]any, key string) float64 {
+func (s *CollectContainerStatsService) getFloat(primitives map[string]any, key string) float64 {
     value, _ := primitives[key].(float64)
     return value
 }

@@ -25,8 +25,8 @@ func DaemonEventsReaderSocketRepositoryGetInstance() *DaemonEventsReaderSocketRe
 // eventos que vienen detras.
 func (r *DaemonEventsReaderSocketRepository) GetRawDaemonEvents(socketPath string, since time.Time, until time.Time) ([]map[string]any, error) {
     query := url.Values{}
-    query.Set("since", getUnixWithNanos(since))
-    query.Set("until", getUnixWithNanos(until))
+    query.Set("since", r.getUnixWithNanos(since))
+    query.Set("until", r.getUnixWithNanos(until))
     body, err := dockersocket.GetInstance(socketPath).GetBody("/events?" + query.Encode())
     if err != nil {
         return nil, err
@@ -48,6 +48,6 @@ func (r *DaemonEventsReaderSocketRepository) GetRawDaemonEvents(socketPath strin
 }
 
 // getUnixWithNanos "1794768571.042000000": el formato de since/until que acepta Docker.
-func getUnixWithNanos(moment time.Time) string {
+func (r *DaemonEventsReaderSocketRepository) getUnixWithNanos(moment time.Time) string {
     return fmt.Sprintf("%d.%09d", moment.Unix(), moment.Nanosecond())
 }

@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.31 — 2026-11-28
+
+refactor: funciones de paquete de hostmetrics y docker como metodos de instancia [id 19]
+
+getRounded pasa a MetricValueRounder (lo inyectan los calculadores y el parser de nvidia-smi; GpuStat lleva MemoryPercent calculado por el parser); getFloat de CollectHostMetricsService y CollectContainerStatsService, getMap/getNumber/getRounded de ContainerStatsCalculator y getUnixWithNanos de DaemonEventsReaderSocketRepository, como metodos.
+
 ## 0.6.30 — 2026-11-28
 
 refactor: canHaveNewLines en CollectContainerLogsService [ids 6, 7]

@@ -2,7 +2,6 @@ package services
 
 import (
     "errors"
-    "math"
     "strconv"
     "strings"
 
@@ -14,10 +13,12 @@ import (
 // CpuUsageCalculator % de cpu del host a partir de /proc/stat. La linea "cpu" lleva jiffies acumulados desde el
 // arranque (user nice system idle iowait irq softirq steal guest guest_nice): el uso es lo que no fue idle ni iowait
 // entre dos muestras, asi que hace falta la anterior.
-type CpuUsageCalculator struct{}
+type CpuUsageCalculator struct {
+    metricValueRounder *MetricValueRounder
+}
 
 func CpuUsageCalculatorGetInstance() *CpuUsageCalculator {
-    return &CpuUsageCalculator{}
+    return &CpuUsageCalculator{metricValueRounder: MetricValueRounderGetInstance()}
 }
 
 // GetCpuTimes total e idle (idle + iowait) de la linea agregada "cpu". guest y guest_nice ya van dentro de user y
@@ -56,7 +57,7 @@ func (c *CpuUsageCalculator) GetUsagePercent(previousTotal float64, previousIdle
     if previousTotal <= 0 || totalDelta <= 0 || idleDelta < 0 || idleDelta > totalDelta {
         return -1
     }
-    return getRounded((totalDelta - idleDelta) / totalDelta * 100)
+    return c.metricValueRounder.GetRounded((totalDelta - idleDelta) / totalDelta * 100)
 }
 
 // GetLoadAverages 1, 5 y 15 minutos de /proc/loadavg ("0.52 0.40 0.31 1/234 5678"); false si no tiene ese formato.
@@ -74,9 +75,4 @@ func (c *CpuUsageCalculator) GetLoadAverages(procLoadavgContent string) ([3]floa
         loadAverages[index] = loadAverage
     }
     return loadAverages, true
-}
-
-// getRounded 2 decimales: suficiente para un % o unos Mbit/s, y el JSON no arrastra 15 decimales.
-func getRounded(value float64) float64 {
-    return math.Round(value*100) / 100
 }

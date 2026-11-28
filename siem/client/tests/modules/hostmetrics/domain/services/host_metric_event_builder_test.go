@@ -52,7 +52,7 @@ func TestCpuMemoryAndGpuMessages(t *testing.T) {
     tests.AssertEquals(t, "cpu 12.3% used", hostMetricSampleBuilder.GetCpuSample(12.34, [3]float64{}, false).GetMessage())
     tests.AssertEquals(t, "memory 25.0% used (2.0 GiB of 8.0 GiB)", hostMetricSampleBuilder.GetMemorySample(25, 2<<30, 8<<30).GetMessage())
 
-    gpuSample := hostMetricSampleBuilder.GetGpuSample(services.GpuStat{Name: "RTX 4090", UtilizationPercent: 45, MemoryUsedMib: 1000, MemoryTotalMib: 4000, TemperatureCelsius: 61}, 2)
+    gpuSample := hostMetricSampleBuilder.GetGpuSample(services.GpuStat{Name: "RTX 4090", UtilizationPercent: 45, MemoryUsedMib: 1000, MemoryTotalMib: 4000, MemoryPercent: 25, TemperatureCelsius: 61}, 2)
     tests.AssertEquals(t, "gpu RTX 4090 45.0% used · memory 25.0% · 61 °C", gpuSample.GetMessage())
     tests.AssertEquals(t, 45.0, gpuSample.GetValue())
     tests.AssertEquals(t, 2, gpuSample.GetAttributes()["gpu_count"])

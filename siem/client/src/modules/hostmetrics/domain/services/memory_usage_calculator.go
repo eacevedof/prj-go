@@ -14,10 +14,12 @@ const bytesPerKibibyte = 1024
 
 // MemoryUsageCalculator memoria usada del host a partir de /proc/meminfo: MemTotal - MemAvailable (lo que el kernel
 // estima que puede dar a un proceso nuevo sin tirar de swap: cuenta la cache liberable, como free -m en "available").
-type MemoryUsageCalculator struct{}
+type MemoryUsageCalculator struct {
+    metricValueRounder *MetricValueRounder
+}
 
 func MemoryUsageCalculatorGetInstance() *MemoryUsageCalculator {
-    return &MemoryUsageCalculator{}
+    return &MemoryUsageCalculator{metricValueRounder: MetricValueRounderGetInstance()}
 }
 
 // GetMemoryBytes total y usada, en bytes. Sin MemAvailable (kernels < 3.14): MemFree + Buffers + Cached.
@@ -54,5 +56,5 @@ func (c *MemoryUsageCalculator) GetUsedPercent(totalBytes float64, usedBytes flo
     if totalBytes <= 0 {
         return 0
     }
-    return getRounded(usedBytes / totalBytes * 100)
+    return c.metricValueRounder.GetRounded(usedBytes / totalBytes * 100)
 }

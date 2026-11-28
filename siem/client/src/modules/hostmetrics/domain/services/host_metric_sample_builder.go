@@ -77,7 +77,7 @@ func (b *HostMetricSampleBuilder) GetGpuSample(busiestGpuStat GpuStat, gpuCount 
         enums.HostMetricAttributeEnum.GPU_COUNT: gpuCount,
     }
     message := fmt.Sprintf("gpu %s %.1f%% used", busiestGpuStat.Name, busiestGpuStat.UtilizationPercent)
-    if memoryPercent := busiestGpuStat.GetMemoryPercent(); memoryPercent >= 0 {
+    if memoryPercent := busiestGpuStat.MemoryPercent; memoryPercent >= 0 {
         attributes[enums.HostMetricAttributeEnum.GPU_MEMORY_PERCENT] = memoryPercent
         message += fmt.Sprintf(" · memory %.1f%%", memoryPercent)
     }

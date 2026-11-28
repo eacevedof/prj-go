@@ -5,30 +5,26 @@ import (
     "strings"
 )
 
-// GpuStat una GPU de la salida de nvidia-smi. Un dato que la tarjeta no da ("[N/A]") queda en -1.
+// GpuStat una GPU de la salida de nvidia-smi. Un dato que la tarjeta no da ("[N/A]") queda en -1 (MemoryPercent
+// tambien si falta la memoria usada o la total).
 type GpuStat struct {
     Name               string
     UtilizationPercent float64
     MemoryUsedMib      float64
     MemoryTotalMib     float64
+    MemoryPercent      float64
     TemperatureCelsius float64
-}
-
-// GetMemoryPercent -1 si la tarjeta no informa de su memoria.
-func (g GpuStat) GetMemoryPercent() float64 {
-    if g.MemoryUsedMib < 0 || g.MemoryTotalMib <= 0 {
-        return -1
-    }
-    return getRounded(g.MemoryUsedMib / g.MemoryTotalMib * 100)
 }
 
 // GpuStatsParser lee la salida de
 // nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits
 // (una linea por GPU: "NVIDIA GeForce RTX 4090, 45, 3012, 24564, 61").
-type GpuStatsParser struct{}
+type GpuStatsParser struct {
+    metricValueRounder *MetricValueRounder
+}
 
 func GpuStatsParserGetInstance() *GpuStatsParser {
-    return &GpuStatsParser{}
+    return &GpuStatsParser{metricValueRounder: MetricValueRounderGetInstance()}
 }
 
 // GetGpuStats las GPUs con un % de uso legible; una linea que no tiene los 5 campos o cuyo uso no es un numero se
@@ -44,11 +40,14 @@ func (p *GpuStatsParser) GetGpuStats(nvidiaSmiOutput string) []GpuStat {
         if utilizationPercent < 0 {
             continue
         }
+        memoryUsedMib := p.getNumberOrMinusOne(fields[2])
+        memoryTotalMib := p.getNumberOrMinusOne(fields[3])
         gpuStats = append(gpuStats, GpuStat{
             Name:               strings.TrimSpace(fields[0]),
             UtilizationPercent: utilizationPercent,
-            MemoryUsedMib:      p.getNumberOrMinusOne(fields[2]),
-            MemoryTotalMib:     p.getNumberOrMinusOne(fields[3]),
+            MemoryUsedMib:      memoryUsedMib,
+            MemoryTotalMib:     memoryTotalMib,
+            MemoryPercent:      p.getMemoryPercent(memoryUsedMib, memoryTotalMib),
             TemperatureCelsius: p.getNumberOrMinusOne(fields[4]),
         })
     }
@@ -67,6 +66,14 @@ func (p *GpuStatsParser) GetBusiestGpuStat(gpuStats []GpuStat) (GpuStat, bool) {
         }
     }
     return busiestGpuStat, true
+}
+
+// getMemoryPercent -1 si la tarjeta no informa de su memoria.
+func (p *GpuStatsParser) getMemoryPercent(memoryUsedMib float64, memoryTotalMib float64) float64 {
+    if memoryUsedMib < 0 || memoryTotalMib <= 0 {
+        return -1
+    }
+    return p.metricValueRounder.GetRounded(memoryUsedMib / memoryTotalMib * 100)
 }
 
 func (p *GpuStatsParser) getNumberOrMinusOne(field string) float64 {
