@@ -2,6 +2,7 @@ package entities
 
 import (
     "path"
+    "slices"
 
     "siem-client/src/modules/agentconfig/domain/enums"
 )
@@ -53,17 +54,21 @@ func DockerConfigEntityFromPrimitives(dockerConfigPrimitives DockerConfigPrimiti
     }
 }
 
+// ToPrimitives copias: quien recibe los primitivos no puede cambiar la entidad a traves de sus punteros ni slices.
 func (e *DockerConfigEntity) ToPrimitives() DockerConfigPrimitives {
+    isStatsEnabled := e.isStatsEnabled
+    isEventsEnabled := e.isEventsEnabled
+    isLogsEnabled := e.isLogsEnabled
     return DockerConfigPrimitives{
         IsEnabled:                e.isEnabled,
         SocketPath:               e.socketPath,
-        IsStatsEnabled:           &e.isStatsEnabled,
+        IsStatsEnabled:           &isStatsEnabled,
         StatsIntervalSeconds:     e.statsIntervalSeconds,
-        IsEventsEnabled:          &e.isEventsEnabled,
-        IsLogsEnabled:            &e.isLogsEnabled,
+        IsEventsEnabled:          &isEventsEnabled,
+        IsLogsEnabled:            &isLogsEnabled,
         LogsMaxLinesPerContainer: e.logsMaxLinesPerContainer,
-        LogsIncludePatterns:      e.logsIncludePatterns,
-        LogsExcludePatterns:      e.logsExcludePatterns,
+        LogsIncludePatterns:      slices.Clone(e.logsIncludePatterns),
+        LogsExcludePatterns:      slices.Clone(e.logsExcludePatterns),
     }
 }
 

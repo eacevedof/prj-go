@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.7 — 2026-11-28
+
+fix: DockerConfigEntity.ToPrimitives devuelve copias, no punteros a sus campos privados [id 70]
+
+Los *bool y los slices de patrones apuntaban a la entidad: quien tocaba los primitivos cambiaba la entidad. Fichero: docker_config_entity.go.
+
 ## 0.6.6 — 2026-11-28
 
 fix: DoesConfigFileExist devuelve (bool, error) y solo ErrNotExist es ausencia [id 69]
