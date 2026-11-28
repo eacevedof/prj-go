@@ -19,7 +19,3 @@ func (e *IngestException) GetCode() int {
 func UnauthorizedCustom(message string) *IngestException {
     return &IngestException{message: message, code: enums.ExceptionEnum.CODE_UNAUTHORIZED}
 }
-
-func BadRequestCustom(message string) *IngestException {
-    return &IngestException{message: message, code: enums.ExceptionEnum.CODE_BAD_REQUEST}
-}

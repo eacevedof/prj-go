@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.70 — 2026-11-28
+
+refactor: borrado IngestException BadRequestCustom sin uso [repaso: otros]
+
+Ningun codigo de ingest lo llamaba.
+
 ## 0.20.69 — 2026-11-28
 
 refactor: el test de umbrales de host_metric pasa al test del resolver de gravedad [repaso: tests]
