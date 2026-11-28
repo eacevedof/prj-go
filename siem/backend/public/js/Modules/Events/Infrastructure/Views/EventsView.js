@@ -35,6 +35,14 @@ const ACTION_COLUMNS_RESET = "columns-reset";
 // EventSeverityEnum va de menos a mas grave: la leyenda, de mas a menos
 const SEVERITIES_TOP_DOWN = Object.freeze(Object.values(EventSeverityEnum).reverse());
 const HISTOGRAM_BOX = Object.freeze({ width: 960, height: 170, left: 40, right: 8, top: 10, bottom: 24 });
+// etiquetas de los ejes: hueco entre el eje Y y su numero, ajuste vertical para centrarlo en su linea y altura del
+// texto del eje X sobre el borde inferior
+const Y_AXIS_LABEL_GAP = 6;
+const Y_AXIS_LABEL_SHIFT = 3.5;
+const X_AXIS_LABEL_BOTTOM = 7;
+// barra de un valor de faceta: en % del mas repetido, con un minimo para que se vea
+const FACET_BAR_MIN_PERCENT = 2;
+const PERCENT = 100;
 // columnas de siempre (#, fecha, gravedad, proyecto / agente, fuente, mensaje); con columnas elegidas: #, fecha y las elegidas
 const DEFAULT_TABLE_COLUMNS = 6;
 const FIXED_TABLE_COLUMNS = 2;
@@ -458,7 +466,7 @@ export class EventsView {
         const baselineY = chart.plot.y + chart.plot.height;
         const gridHtml = chart.yTicks.map((tick) => `
             <line class="chart-grid" x1="${chart.plot.x}" x2="${chart.plot.x + chart.plot.width}" y1="${tick.y.toFixed(1)}" y2="${tick.y.toFixed(1)}"></line>
-            <text class="chart-axis" x="${chart.plot.x - 6}" y="${(tick.y + 3.5).toFixed(1)}" text-anchor="end">${h.getEscaped(tick.label)}</text>`).join("");
+            <text class="chart-axis" x="${chart.plot.x - Y_AXIS_LABEL_GAP}" y="${(tick.y + Y_AXIS_LABEL_SHIFT).toFixed(1)}" text-anchor="end">${h.getEscaped(tick.label)}</text>`).join("");
         const barsHtml = chart.bars.map((bar) => {
             const fromTo = this.#timeRangeResolver.getBucketFromTo(bar.bucketAt, histogram.bucketSeconds);
             const bucketInfo = this.#getBucketInfo(bar, fromTo);
@@ -471,7 +479,7 @@ export class EventsView {
             </g>`;
         }).join("");
         const xTicksHtml = chart.xTicks.map((tick) => `
-            <text class="chart-axis" x="${tick.x.toFixed(1)}" y="${HISTOGRAM_BOX.height - 7}" text-anchor="middle">${h.getEscaped(tick.label)}</text>`).join("");
+            <text class="chart-axis" x="${tick.x.toFixed(1)}" y="${HISTOGRAM_BOX.height - X_AXIS_LABEL_BOTTOM}" text-anchor="middle">${h.getEscaped(tick.label)}</text>`).join("");
 
         return `<svg class="chart" viewBox="0 0 ${HISTOGRAM_BOX.width} ${HISTOGRAM_BOX.height}" role="img"
                 aria-label="Eventos por tramo de tiempo, apilados por gravedad: ${this.#numberFormatter.getNumber(chart.total)} en el rango">
@@ -540,7 +548,7 @@ export class EventsView {
         const filterValue = String(facetValue.filter_value ?? (eventFacet.isName ? "" : facetValue.value ?? ""));
         const isIncluded = (this.#state.include[filterField] ?? []).includes(filterValue);
         const isExcluded = (this.#state.exclude[filterField] ?? []).includes(filterValue);
-        const widthPercent = Math.max(2, Math.round((Number(facetValue.count) || 0) / maxCount * 100));
+        const widthPercent = Math.max(FACET_BAR_MIN_PERCENT, Math.round((Number(facetValue.count) || 0) / maxCount * PERCENT));
         return `<li class="facet-value${isIncluded ? " is-included" : ""}${isExcluded ? " is-excluded" : ""}">
             <span class="facet-bar" style="width:${widthPercent}%"></span>
             <span class="facet-label" title="${h.getEscaped(facetValue.value)}">${h.getEscaped(facetValue.value)}</span>

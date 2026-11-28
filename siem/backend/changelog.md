@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.24 — 2026-11-28
+
+refactor: numeros y cadenas magicos de Monitors, Cves y Events a enums y constantes de cabecera [id 20]
+
+MonitorValidator lee los limites de MonitorFieldsEnum (como AgentFieldsEnum); el PERCENT de CvesView y CveDetailView pasa a CvesFormatEnum; CvesFilterer usa CveSeverityEnum.NO_MINIMUM_RANK en vez de -1; EventsView (ejes del histograma y barra de faceta) y la pastilla de Estado de MonitorsView, a const de cabecera (howto §2.5). SECONDS_PER_DAY queda para la integracion.
+
 ## 0.20.23 — 2026-11-28
 
 refactor: trim de las cadenas al construir los result DTO [id 12]

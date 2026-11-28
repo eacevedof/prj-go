@@ -18,6 +18,9 @@ import { MonitorDuplicateFinder } from "/js/Modules/Monitors/Domain/Services/Mon
 import { MonitorIntervalResolver } from "/js/Modules/Monitors/Domain/Services/MonitorIntervalResolver.js";
 
 const CSS_HIDDEN = "hidden";
+// pastilla de Estado de la tabla (clase badge-* y texto)
+const BADGE_ENABLED = "enabled";
+const BADGE_DISABLED = "disabled";
 const ACTION_EDIT = "edit";
 const ACTION_TOGGLE = "toggle";
 const ACTION_ASK_DELETE = "ask-delete";
@@ -517,7 +520,7 @@ export class MonitorsView {
             <td>${h.getEscaped(monitor[MonitorsKeyEnum.AGENT_UUID] ? (monitor[MonitorsKeyEnum.AGENT_NAME] || monitor[MonitorsKeyEnum.AGENT_UUID]) : MonitorsTextEnum.ALL_AGENTS)}</td>
             <td><strong>${h.getEscaped(monitor[MonitorsKeyEnum.MONITOR_NAME])}</strong><br><span class="muted mono">${h.getEscaped(this.#getConfigLabel(monitor))}</span></td>
             <td class="mono">${h.getEscaped(monitor[MonitorsKeyEnum.MONITOR_TYPE])}</td>
-            <td>${h.getBadge(monitor[MonitorsKeyEnum.IS_ENABLED] ? "enabled" : "disabled")}</td>
+            <td>${h.getBadge(monitor[MonitorsKeyEnum.IS_ENABLED] ? BADGE_ENABLED : BADGE_DISABLED)}</td>
             <td class="num nowrap">${h.getEscaped(hasInterval ? this.#textFormatter.getFormatted(MonitorsTextEnum.INTERVAL_SECONDS, monitor[MonitorsKeyEnum.INTERVAL_SECONDS]) : MonitorsTextEnum.EVERY_PASS)}</td>
             <td class="nowrap">${h.getEscaped(this.#getThresholdsLabel(monitor))}</td>
             <td>${this.#getStatesHtml(monitor[MonitorsKeyEnum.STATES] ?? [])}</td>

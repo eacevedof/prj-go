@@ -4,12 +4,12 @@ import { TextFormatter } from "/js/Modules/Shared/Infrastructure/Components/Text
 import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/NavigationView.js";
 
 import { CveSeverityEnum } from "/js/Modules/Cves/Domain/Enums/CveSeverityEnum.js";
+import { CvesFormatEnum } from "/js/Modules/Cves/Domain/Enums/CvesFormatEnum.js";
 import { CvesKeyEnum } from "/js/Modules/Cves/Domain/Enums/CvesKeyEnum.js";
 import { CvesTextEnum } from "/js/Modules/Cves/Domain/Enums/CvesTextEnum.js";
 import { CveSeverityResolver } from "/js/Modules/Cves/Domain/Services/CveSeverityResolver.js";
 
 const CSS_HIDDEN = "hidden";
-const PERCENT = 100;
 
 /**
  * Ficha de una CVE (#/cves/<cve_id>): gravedad y CVSS, EPSS, KEV, fechas, resumen y descripcion, versiones afectadas
@@ -112,7 +112,7 @@ export class CveDetailView {
         const epss = cve[CvesKeyEnum.EPSS];
         const epssText = epss === null || epss === undefined
             ? CvesTextEnum.NO_EPSS
-            : this.#textFormatter.getFormatted(CvesTextEnum.EPSS_DETAIL, (Number(epss) * PERCENT).toFixed(2), (Number(cve[CvesKeyEnum.EPSS_PERCENTILE] ?? 0) * PERCENT).toFixed(0));
+            : this.#textFormatter.getFormatted(CvesTextEnum.EPSS_DETAIL, (Number(epss) * CvesFormatEnum.PERCENT).toFixed(2), (Number(cve[CvesKeyEnum.EPSS_PERCENTILE] ?? 0) * CvesFormatEnum.PERCENT).toFixed(0));
         const kevText = cve[CvesKeyEnum.IS_KEV] === true
             ? this.#textFormatter.getFormatted(CvesTextEnum.KEV_SINCE, cve[CvesKeyEnum.KEV_DATE_ADDED] || "?")
             : CvesTextEnum.NOT_KEV;

@@ -31,7 +31,7 @@ export class CvesFilterer {
      */
     getFiltered(components, filters) {
         const cveText = this.#searchTextNormalizer.getNormalized(filters.cveText ?? "");
-        const minimumRank = CveSeverityEnum.RANKS[filters.cveSeverity] ?? -1;
+        const minimumRank = CveSeverityEnum.RANKS[filters.cveSeverity] ?? CveSeverityEnum.NO_MINIMUM_RANK;
         return components
             .map((component) => ({
                 ...component,
@@ -39,7 +39,7 @@ export class CvesFilterer {
             }))
             .filter((component) => {
                 const hasCves = component[CvesKeyEnum.CVES].length > 0;
-                if ((filters.isOnlyWithCves || minimumRank >= 0) && !hasCves) return false;
+                if ((filters.isOnlyWithCves || minimumRank > CveSeverityEnum.NO_MINIMUM_RANK) && !hasCves) return false;
                 if (filters.isOnlyExposed && component[CvesKeyEnum.IS_EXPOSED] !== true) return false;
                 return !cveText || this.#getSearchableText(component).includes(cveText);
             });

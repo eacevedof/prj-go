@@ -6,6 +6,7 @@ import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/Navigati
 
 import { CveSeverityEnum } from "/js/Modules/Cves/Domain/Enums/CveSeverityEnum.js";
 import { CvesEventEnum } from "/js/Modules/Cves/Domain/Enums/CvesEventEnum.js";
+import { CvesFormatEnum } from "/js/Modules/Cves/Domain/Enums/CvesFormatEnum.js";
 import { CvesKeyEnum } from "/js/Modules/Cves/Domain/Enums/CvesKeyEnum.js";
 import { CvesTextEnum } from "/js/Modules/Cves/Domain/Enums/CvesTextEnum.js";
 import { CveSeverityResolver } from "/js/Modules/Cves/Domain/Services/CveSeverityResolver.js";
@@ -13,7 +14,6 @@ import { CveSeverityResolver } from "/js/Modules/Cves/Domain/Services/CveSeverit
 const CSS_HIDDEN = "hidden";
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
-const PERCENT = 100;
 
 /**
  * Pantalla Vulnerabilidades (#/cves): todas las piezas de infra de todos los agentes con sus CVE. Una fila por pieza
@@ -221,7 +221,7 @@ export class CvesView {
         const epss = cve[CvesKeyEnum.EPSS];
         const fixedVersion = String(cve[CvesKeyEnum.FIXED_VERSION] ?? "");
         const cveMetaText = [
-            epss === null || epss === undefined ? "" : this.#textFormatter.getFormatted(CvesTextEnum.EPSS, (Number(epss) * PERCENT).toFixed(1)),
+            epss === null || epss === undefined ? "" : this.#textFormatter.getFormatted(CvesTextEnum.EPSS, (Number(epss) * CvesFormatEnum.PERCENT).toFixed(1)),
             fixedVersion ? this.#textFormatter.getFormatted(CvesTextEnum.FIXED_IN, fixedVersion) : CvesTextEnum.FIXED_UNKNOWN,
         ].filter(Boolean).join(" · ");
         // sin url de la fuente, el id va sin enlace (un href vacio llevaria a esta misma pagina)
