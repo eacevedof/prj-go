@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.16 — 2026-11-28
+
+refactor: enlaces al visor de eventos con NavigationView.getEventsHash [id 36]
+
+1. Nuevo Shared/Domain/Enums/EventsHashKeyEnum (project_uuid, agent_uuid, source_name) y NavigationView.getEventsHash
+2. ({projectUuid, agentUuid, sourceName}); AgentsTableView deja de montar a mano #/events?project_uuid=...&source_name=.
+3. Events (EventFilterFieldEnum, ProjectDetailView) puede referenciarlo al integrarse.
+
 ## 0.20.15 — 2026-11-28
 
 refactor: HttpRequester decide por Content-Type, sin tragarse el JSON roto [id 25]

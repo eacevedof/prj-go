@@ -1,4 +1,5 @@
 import { BreadcrumbsTextEnum } from "/js/Modules/Shared/Domain/Enums/BreadcrumbsTextEnum.js";
+import { EventsHashKeyEnum } from "/js/Modules/Shared/Domain/Enums/EventsHashKeyEnum.js";
 import { RouteHashEnum } from "/js/Modules/Shared/Domain/Enums/RouteHashEnum.js";
 import { ScreenEnum } from "/js/Modules/Shared/Domain/Enums/ScreenEnum.js";
 import { SharedEventEnum } from "/js/Modules/Shared/Domain/Enums/SharedEventEnum.js";
@@ -196,6 +197,20 @@ export class NavigationView {
      */
     getProjectDetailHash(projectUuid) {
         return `${RouteHashEnum.PROJECTS}/${encodeURIComponent(projectUuid)}`;
+    }
+
+    /**
+     * El visor de eventos ya filtrado por proyecto, agente y fuente (los vacios no van al hash).
+     * @param {{projectUuid?: string, agentUuid?: string, sourceName?: string}} eventsFilters
+     * @returns {string} "#/events?project_uuid=...&agent_uuid=...&source_name=..."
+     */
+    getEventsHash(eventsFilters) {
+        const query = new URLSearchParams(Object.entries({
+            [EventsHashKeyEnum.PROJECT_UUID]: eventsFilters.projectUuid,
+            [EventsHashKeyEnum.AGENT_UUID]: eventsFilters.agentUuid,
+            [EventsHashKeyEnum.SOURCE_NAME]: eventsFilters.sourceName,
+        }).filter(([, value]) => value)).toString();
+        return query ? `${RouteHashEnum.EVENTS}?${query}` : RouteHashEnum.EVENTS;
     }
 
     /**

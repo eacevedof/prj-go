@@ -1,10 +1,10 @@
 import { IconEnum } from "/js/Modules/Shared/Domain/Enums/IconEnum.js";
-import { RouteHashEnum } from "/js/Modules/Shared/Domain/Enums/RouteHashEnum.js";
 import { DateTimer } from "/js/Modules/Shared/Infrastructure/Components/DateTimer.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { Htmler } from "/js/Modules/Shared/Infrastructure/Components/Htmler.js";
 import { NumberFormatter } from "/js/Modules/Shared/Infrastructure/Components/NumberFormatter.js";
 import { TextFormatter } from "/js/Modules/Shared/Infrastructure/Components/TextFormatter.js";
+import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/NavigationView.js";
 
 import { AgentsEventEnum } from "/js/Modules/Agents/Domain/Enums/AgentsEventEnum.js";
 import { AgentsKeyEnum } from "/js/Modules/Agents/Domain/Enums/AgentsKeyEnum.js";
@@ -47,6 +47,7 @@ export class AgentsTableView {
     #htmler;
     #numberFormatter;
     #textFormatter;
+    #navigationView;
     #elements = {};
     #projectUuid = "";
     #serverNow = "";
@@ -64,6 +65,7 @@ export class AgentsTableView {
         this.#htmler = Htmler.getInstance();
         this.#numberFormatter = NumberFormatter.getInstance();
         this.#textFormatter = TextFormatter.getInstance();
+        this.#navigationView = NavigationView.getInstance();
     }
 
     /**
@@ -355,7 +357,8 @@ export class AgentsTableView {
      */
     #getHtmlAgentDetail(agent) {
         const h = this.#htmler;
-        const eventsUrl = `${RouteHashEnum.EVENTS}?project_uuid=${encodeURIComponent(this.#projectUuid)}&agent_uuid=${encodeURIComponent(agent[AgentsKeyEnum.AGENT_UUID] ?? "")}`;
+        const agentUuid = String(agent[AgentsKeyEnum.AGENT_UUID] ?? "");
+        const eventsUrl = this.#navigationView.getEventsHash({ projectUuid: this.#projectUuid, agentUuid });
         return `
             <dl class="facts">
                 <dt>${h.getEscaped(AgentsTextEnum.FACT_LAST_SEEN)}</dt><dd>${h.getEscaped(this.#dateTimer.getUtcDateTime(agent[AgentsKeyEnum.LAST_SEEN_AT]))}
@@ -364,12 +367,12 @@ export class AgentsTableView {
                 <dt>${h.getEscaped(AgentsTextEnum.FACT_HOST)}</dt><dd>${h.getEscaped(this.#getHostText(agent))}</dd>
                 <dt>${h.getEscaped(AgentsTextEnum.CLIENT_PATH_FACT)}</dt><dd>${agent[AgentsKeyEnum.CLIENT_PATH] ? `<code>${h.getEscaped(agent[AgentsKeyEnum.CLIENT_PATH])}</code>` : `<span class="muted">${h.getEscaped(AgentsTextEnum.CLIENT_PATH_UNKNOWN)}</span>`}</dd>
                 <dt>${h.getEscaped(AgentsTextEnum.FACT_CLIENT)}</dt><dd>${h.getEscaped(agent[AgentsKeyEnum.CLIENT_VERSION] || AgentsTextEnum.CLIENT_VERSION_UNKNOWN)}</dd>
-                <dt>${h.getEscaped(AgentsTextEnum.FACT_24H)}</dt><dd>${h.getEscaped(this.#textFormatter.getFormatted(AgentsTextEnum.EVENTS_COUNT, this.#numberFormatter.getNumber(agent[AgentsKeyEnum.EVENTS_24H])))} · <a href="${eventsUrl}">${h.getEscaped(AgentsTextEnum.EVENTS)}</a></dd>
+                <dt>${h.getEscaped(AgentsTextEnum.FACT_24H)}</dt><dd>${h.getEscaped(this.#textFormatter.getFormatted(AgentsTextEnum.EVENTS_COUNT, this.#numberFormatter.getNumber(agent[AgentsKeyEnum.EVENTS_24H])))} · <a href="${h.getEscaped(eventsUrl)}">${h.getEscaped(AgentsTextEnum.EVENTS)}</a></dd>
             </dl>
-            ${this.#getHtmlSources(agent[AgentsKeyEnum.SOURCES] ?? [], eventsUrl)}`;
+            ${this.#getHtmlSources(agent[AgentsKeyEnum.SOURCES] ?? [], agentUuid)}`;
     }
 
-    #getHtmlSources(sources, agentEventsUrl) {
+    #getHtmlSources(sources, agentUuid) {
         const h = this.#htmler;
         if (sources.length === 0) {
             return `<p class="empty">${h.getEscaped(AgentsTextEnum.NO_SOURCES)}</p>`;
@@ -382,7 +385,7 @@ export class AgentsTableView {
             <tbody>${sources.map((source, index) => `<tr>
                 <td class="num">${index + 1}</td>
                 <td class="mono">${h.getEscaped(source.source_type)}</td>
-                <td><a href="${agentEventsUrl}&source_name=${encodeURIComponent(source.source_name)}">${h.getEscaped(source.source_name)}</a></td>
+                <td><a href="${h.getEscaped(this.#navigationView.getEventsHash({ projectUuid: this.#projectUuid, agentUuid, sourceName: source.source_name }))}">${h.getEscaped(source.source_name)}</a></td>
                 <td class="num">${this.#numberFormatter.getNumber(source.events_count)}</td>
                 <td class="nowrap mono">${h.getEscaped(this.#dateTimer.getUtcDateTime(source.last_event_at))}<br>
                     <span class="muted">${this.#dateTimer.getTimeAgo(source.last_event_at, this.#serverNow)}</span></td>
