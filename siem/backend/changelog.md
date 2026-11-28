@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.9 — 2026-11-28
+
+refactor: equivalencias de tiempo compartidas en TimeUnitEnum [id 20]
+
+1. Nuevo Shared/Domain/Enums/TimeUnitEnum (SECONDS_PER_DAY y el resto de equivalencias que repetian varios ficheros);
+2. lo usan DateTimer y RefreshScreenController. HistogramScaler, CvesView y TimeRangeResolver quedan para quien integra
+3. Events y Cves.
+
 ## 0.20.8 — 2026-11-28
 
 refactor: result DTO con trim y solo camelCase [ids 12, 18]

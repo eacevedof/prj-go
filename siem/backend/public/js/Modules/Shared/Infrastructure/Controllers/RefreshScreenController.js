@@ -1,12 +1,11 @@
 import { RefreshEnum } from "/js/Modules/Shared/Domain/Enums/RefreshEnum.js";
 import { SharedEventEnum } from "/js/Modules/Shared/Domain/Enums/SharedEventEnum.js";
+import { TimeUnitEnum } from "/js/Modules/Shared/Domain/Enums/TimeUnitEnum.js";
 import { DateTimer } from "/js/Modules/Shared/Infrastructure/Components/DateTimer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
 import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/NavigationView.js";
 
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
-
-const MILLISECONDS_PER_SECOND = 1000;
 
 /**
  * Repinta sola la pantalla visible: el estado de agentes y proyectos cambia sin que nadie toque nada. Cada pintado
@@ -49,7 +48,7 @@ export class RefreshScreenController {
         this.#navigationView.renderRefreshInfo(isAutoRefreshed, this.#dateTimer.getUtcDateTimeNow(), intervalSeconds);
         if (!isAutoRefreshed) return;
 
-        this.#timeoutId = setTimeout(() => this.#navigationView.renderCurrentScreen(), intervalSeconds * MILLISECONDS_PER_SECOND);
+        this.#timeoutId = setTimeout(() => this.#navigationView.renderCurrentScreen(), intervalSeconds * TimeUnitEnum.MILLISECONDS_PER_SECOND);
     }
 
     #cancel() {

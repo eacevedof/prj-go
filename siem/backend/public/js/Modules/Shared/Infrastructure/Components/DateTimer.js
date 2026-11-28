@@ -1,7 +1,5 @@
-const SECONDS_PER_MINUTE = 60;
-const SECONDS_PER_HOUR = 3600;
-const SECONDS_PER_DAY = 86400;
-const MILLISECONDS_PER_SECOND = 1000;
+import { TimeUnitEnum } from "/js/Modules/Shared/Domain/Enums/TimeUnitEnum.js";
+
 const EMPTY_VALUE = "—";
 const NEVER = "nunca";
 const TIME_AGO_PREFIX = "hace";
@@ -63,7 +61,7 @@ export class DateTimer {
      */
     getTimeAgo(utcDateTime, nowUtcDateTime) {
         if (!utcDateTime) return NEVER;
-        const seconds = Math.max(0, Math.round((this.#getDate(nowUtcDateTime) - this.#getDate(utcDateTime)) / MILLISECONDS_PER_SECOND));
+        const seconds = Math.max(0, Math.round((this.#getDate(nowUtcDateTime) - this.#getDate(utcDateTime)) / TimeUnitEnum.MILLISECONDS_PER_SECOND));
         return `${TIME_AGO_PREFIX} ${this.getDuration(seconds)}`;
     }
 
@@ -72,10 +70,10 @@ export class DateTimer {
      * @returns {string} "12 s", "5 min", "3 h", "2 d"
      */
     getDuration(seconds) {
-        if (seconds < SECONDS_PER_MINUTE) return `${seconds} s`;
-        if (seconds < SECONDS_PER_HOUR) return `${Math.floor(seconds / SECONDS_PER_MINUTE)} min`;
-        if (seconds < SECONDS_PER_DAY) return `${Math.floor(seconds / SECONDS_PER_HOUR)} h`;
-        return `${Math.floor(seconds / SECONDS_PER_DAY)} d`;
+        if (seconds < TimeUnitEnum.SECONDS_PER_MINUTE) return `${seconds} s`;
+        if (seconds < TimeUnitEnum.SECONDS_PER_HOUR) return `${Math.floor(seconds / TimeUnitEnum.SECONDS_PER_MINUTE)} min`;
+        if (seconds < TimeUnitEnum.SECONDS_PER_DAY) return `${Math.floor(seconds / TimeUnitEnum.SECONDS_PER_HOUR)} h`;
+        return `${Math.floor(seconds / TimeUnitEnum.SECONDS_PER_DAY)} d`;
     }
 
     #getDate(utcDateTime) {
