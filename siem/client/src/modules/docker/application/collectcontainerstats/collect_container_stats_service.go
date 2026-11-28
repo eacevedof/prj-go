@@ -13,7 +13,8 @@ import (
 
 // CollectContainerStatsService cada stats_interval_seconds, una muestra de cpu, memoria y red de cada contenedor en
 // marcha como docker_stats. La medida de cpu de cada uno se guarda en state/docker-stats.json para calcular el % en
-// la siguiente muestra. Un contenedor que se para entre la lista y su muestra se salta.
+// la siguiente muestra. Un contenedor que se para entre la lista y su muestra (o cuyos stats no se pueden leer) se
+// salta, con aviso en warnings (siem-howto 2.8).
 type CollectContainerStatsService struct {
     traits.DockerCollectorTrait
 
@@ -68,13 +69,15 @@ func (s *CollectContainerStatsService) Invoke(collectContainerStatsDto *CollectC
         }
     }
     events := []map[string]any{}
+    warnings := []string{}
     for _, containerEntity := range containerEntities {
         if !containerEntity.IsRunning() {
             continue
         }
         rawStats, err := s.containersReaderSocketRepository.GetContainerRawStats(socketPath, containerEntity.GetId())
         if err != nil {
-            // sin muestra en esta pasada: conserva su ultima cpu, para el delta de la siguiente
+            // sin muestra en esta pasada: conserva su ultima cpu, para el delta de la siguiente, y se avisa
+            warnings = append(warnings, sharedservices.Tr(enums.DockerMessageEnum.CANNOT_READ_STATS_OF_X_X, containerEntity.GetName(), err.Error()))
             if previousCpu, isKnown := previousCpuById[containerEntity.GetId()]; isKnown {
                 nextCpuById[containerEntity.GetId()] = previousCpu
             }
@@ -105,6 +108,7 @@ func (s *CollectContainerStatsService) Invoke(collectContainerStatsDto *CollectC
     return CollectContainerStatsResultDtoFromPrimitives(map[string]any{
         "sampledContainers": len(events),
         "spooledBatches":    spooledBatches,
+        "warnings":          warnings,
         "results":           events,
     }), nil
 }

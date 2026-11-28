@@ -5,6 +5,8 @@ import (
     "strings"
     "time"
 
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
 
     "siem-client/src/modules/docker/domain/enums"
@@ -39,7 +41,7 @@ func CollectContainerLogsServiceGetInstance() *CollectContainerLogsService {
 }
 
 // Invoke error: *AgentConfigException (400, 404), *DockerException (503) o uno inesperado (disco). Un contenedor cuyo
-// log no se puede leer se salta en esta pasada.
+// log no se puede leer se salta en esta pasada, con aviso en warnings (siem-howto 2.8).
 func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectContainerLogsDto) (*CollectContainerLogsResultDto, error) {
     agentConfigEntity, dockerConfigEntity, err := s.GetValidConfigOrFail()
     if err != nil {
@@ -72,6 +74,7 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
     now := time.Now().UTC()
     events := []map[string]any{}
     containersRead := 0
+    warnings := []string{}
     for _, containerEntity := range containerEntities {
         if !dockerConfigEntity.IsContainerLogged(containerEntity.GetName()) || s.isSelf(containerEntity, selfContainerIdPrefix) {
             continue
@@ -88,7 +91,8 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
 
         containerEvents, newestTs, err := s.getContainerLogEvents(socketPath, containerEntity, lastTs, dockerConfigEntity)
         if err != nil {
-            // su log no se ha podido leer: se salta en esta pasada (conserva el cursor) y no cuenta como leido
+            // su log no se ha podido leer: se salta en esta pasada (conserva el cursor), no cuenta como leido y se avisa
+            warnings = append(warnings, sharedservices.Tr(enums.DockerMessageEnum.CANNOT_READ_LOGS_OF_X_X, containerEntity.GetName(), err.Error()))
             continue
         }
         containersRead++
@@ -113,6 +117,7 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
         "containersRead": containersRead,
         "logLines":       len(events),
         "spooledBatches": spooledBatches,
+        "warnings":       warnings,
     }), nil
 }
 

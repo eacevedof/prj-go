@@ -132,8 +132,17 @@ var DockerStateFileEnum = struct {
 // DockerMessageEnum mensajes de error ({0}... los rellena sharedservices.Tr).
 var DockerMessageEnum = struct {
     DOCKER_UNAVAILABLE_X_X string
+
+    // avisos de una pasada best-effort (siem-howto §2.8): la pasada sigue y van en warnings del resultado
+    CANNOT_READ_LOGS_OF_X_X      string
+    CANNOT_READ_STATS_OF_X_X     string
+    EVENTS_CURSOR_X_IS_NOT_VALID string
 }{
     DOCKER_UNAVAILABLE_X_X: "Docker not reachable at {0}: {1} (mount the socket into the agent)",
+
+    CANNOT_READ_LOGS_OF_X_X:      "cannot read the logs of container {0}: {1}",
+    CANNOT_READ_STATS_OF_X_X:     "cannot read the stats of container {0}: {1}",
+    EVENTS_CURSOR_X_IS_NOT_VALID: "events cursor \"{0}\" is not valid: reading from now",
 }
 
 // DockerApiPathEnum rutas de la API de Docker Engine que se piden por el socket (solo GET).

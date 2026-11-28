@@ -46,15 +46,16 @@ func (s *CollectDaemonEventsService) Invoke(collectDaemonEventsDto *CollectDaemo
     }
     // ventanas contiguas con nanosegundos: cada pasada lee [since, now] y la siguiente empieza en ese now
     now := time.Now().UTC()
-    since, err := time.Parse(time.RFC3339Nano, sharedservices.GetTrimmedString(eventsState, enums.DockerStateKeyEnum.SINCE))
+    rawSince := sharedservices.GetTrimmedString(eventsState, enums.DockerStateKeyEnum.SINCE)
+    since, err := time.Parse(time.RFC3339Nano, rawSince)
     if err != nil {
-        return CollectDaemonEventsResultDtoFromPrimitives(map[string]any{}), s.saveSince(now)
+        return s.restartCursorFromNow(rawSince, now)
     }
     if !now.After(since) {
         return CollectDaemonEventsResultDtoFromPrimitives(map[string]any{}), nil
     }
 
-    rawDaemonEvents, err := s.daemonEventsReaderSocketRepository.GetRawDaemonEvents(dockerConfigEntity.GetSocketPath(), since, now)
+    rawDaemonEvents, invalidEventLines, err := s.daemonEventsReaderSocketRepository.GetRawDaemonEvents(dockerConfigEntity.GetSocketPath(), since, now)
     if err != nil {
         return nil, s.GetDockerUnavailableException(dockerConfigEntity.GetSocketPath(), err)
     }
@@ -80,10 +81,24 @@ func (s *CollectDaemonEventsService) Invoke(collectDaemonEventsDto *CollectDaemo
         return nil, err
     }
     return CollectDaemonEventsResultDtoFromPrimitives(map[string]any{
-        "daemonEvents":   len(events),
-        "droppedEvents":  droppedEvents,
-        "spooledBatches": spooledBatches,
+        "daemonEvents":      len(events),
+        "droppedEvents":     droppedEvents,
+        "invalidEventLines": invalidEventLines,
+        "spooledBatches":    spooledBatches,
     }), nil
+}
+
+// restartCursorFromNow sin cursor (primera pasada) o con uno ilegible, la lectura arranca en "ahora"; si habia
+// cursor pero no se entiende, se avisa en warnings (siem-howto 2.8).
+func (s *CollectDaemonEventsService) restartCursorFromNow(rawSince string, now time.Time) (*CollectDaemonEventsResultDto, error) {
+    if err := s.saveSince(now); err != nil {
+        return nil, err
+    }
+    warnings := []string{}
+    if rawSince != "" {
+        warnings = append(warnings, sharedservices.Tr(enums.DockerMessageEnum.EVENTS_CURSOR_X_IS_NOT_VALID, rawSince))
+    }
+    return CollectDaemonEventsResultDtoFromPrimitives(map[string]any{"warnings": warnings}), nil
 }
 
 // saveSince sin cursor (primera vez o estado corrupto) arranca en "ahora": no se reenvia el historico.

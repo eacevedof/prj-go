@@ -21,32 +21,38 @@ func DaemonEventsReaderSocketRepositoryGetInstance() *DaemonEventsReaderSocketRe
     return &DaemonEventsReaderSocketRepository{}
 }
 
-// GetRawDaemonEvents los eventos entre since y until, con nanosegundos: con segundos enteros, un evento en la fraccion
-// entre dos ventanas no entraba en ninguna (se perdio un "start"). Una linea que no es JSON se ignora. Error si la
-// respuesta no se puede leer entera (una linea mayor que el buffer): quien llama no avanza since, o perderia los
-// eventos que vienen detras.
-func (r *DaemonEventsReaderSocketRepository) GetRawDaemonEvents(socketPath string, since time.Time, until time.Time) ([]map[string]any, error) {
+// GetRawDaemonEvents los eventos entre since y until, con nanosegundos (con segundos enteros, un evento en la fraccion
+// entre dos ventanas no entraba en ninguna: se perdio un "start"), y cuantas lineas no vacias no eran JSON (se saltan).
+// Error si la respuesta no se puede leer entera (una linea mayor que el buffer): quien llama no avanza since, o
+// perderia los eventos que vienen detras.
+func (r *DaemonEventsReaderSocketRepository) GetRawDaemonEvents(socketPath string, since time.Time, until time.Time) ([]map[string]any, int, error) {
     query := url.Values{}
     query.Set(enums.DockerApiQueryEnum.SINCE, r.getUnixWithNanos(since))
     query.Set(enums.DockerApiQueryEnum.UNTIL, r.getUnixWithNanos(until))
     body, err := dockersocket.GetInstance(socketPath).GetBody(enums.DockerApiPathEnum.EVENTS + query.Encode())
     if err != nil {
-        return nil, err
+        return nil, 0, err
     }
 
     rawDaemonEvents := []map[string]any{}
+    invalidLines := 0
     scanner := bufio.NewScanner(bytes.NewReader(body))
     scanner.Buffer(make([]byte, enums.DockerLimitEnum.EVENTS_SCANNER_INITIAL_BYTES), enums.DockerLimitEnum.EVENTS_SCANNER_MAX_LINE_BYTES)
     for scanner.Scan() {
-        rawDaemonEvent := map[string]any{}
-        if json.Unmarshal(scanner.Bytes(), &rawDaemonEvent) == nil {
-            rawDaemonEvents = append(rawDaemonEvents, rawDaemonEvent)
+        if len(bytes.TrimSpace(scanner.Bytes())) == 0 {
+            continue
         }
+        rawDaemonEvent := map[string]any{}
+        if json.Unmarshal(scanner.Bytes(), &rawDaemonEvent) != nil {
+            invalidLines++
+            continue
+        }
+        rawDaemonEvents = append(rawDaemonEvents, rawDaemonEvent)
     }
     if err := scanner.Err(); err != nil {
-        return nil, err
+        return nil, 0, err
     }
-    return rawDaemonEvents, nil
+    return rawDaemonEvents, invalidLines, nil
 }
 
 // getUnixWithNanos "1794768571.042000000": el formato de since/until que acepta Docker.

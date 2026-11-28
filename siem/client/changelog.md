@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.35 — 2026-11-28
+
+refactor: fallos parciales de los colectores de Docker anotados en el resultado [id 26]
+
+Logs y stats que no se pueden leer, y un cursor de eventos ilegible, van a warnings (DockerMessageEnum) en el resultado de docker-collect; las lineas de GET /events que no son JSON se cuentan (invalid_event_lines). La pasada sigue (siem-howto 2.8).
+
 ## 0.6.34 — 2026-11-28
 
 refactor: guardado de eventos en el spool por lotes en un solo sitio [id 23]
