@@ -5,17 +5,14 @@ import (
     "strings"
     "time"
 
-    sharedenums "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
-    "siem-client/src/modules/shared/infrastructure/components/uuid"
-    "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
 
     agentconfigenums "siem-client/src/modules/agentconfig/domain/enums"
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
     agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
 
-    collectorsservices "siem-client/src/modules/collectors/domain/services"
+    collectorstraits "siem-client/src/modules/collectors/infrastructure/traits"
 
     connectionsenums "siem-client/src/modules/connections/domain/enums"
     connectionsservices "siem-client/src/modules/connections/domain/services"
@@ -42,12 +39,10 @@ import (
 // piezas que no se han podido leer se dan por iguales que en la pasada anterior.
 type CollectInfraVersionsService struct {
     agentconfigtraits.AgentConfigLoaderTrait
+    collectorstraits.EventsSpoolerTrait
 
-    uuidGenerator                           *uuid.UuidGenerator
     stateReaderJsonRepository               *state.StateReaderJsonRepository
     stateWriterJsonRepository               *state.StateWriterJsonRepository
-    spoolWriterDiskRepository               *spool.SpoolWriterDiskRepository
-    eventsBatcher                           *collectorsservices.EventsBatcher
     socketsReaderProcRepository             *connectionsrepositories.SocketsReaderProcRepository
     processesReaderProcRepository           *connectionsrepositories.ProcessesReaderProcRepository
     connectionEntitiesBuilder               *connectionsservices.ConnectionEntitiesBuilder
@@ -86,11 +81,9 @@ type CollectInfraVersionsService struct {
 func CollectInfraVersionsServiceGetInstance() *CollectInfraVersionsService {
     return &CollectInfraVersionsService{
         AgentConfigLoaderTrait:                  agentconfigtraits.NewAgentConfigLoaderTrait(),
-        uuidGenerator:                           uuid.GetInstance(),
+        EventsSpoolerTrait:                      collectorstraits.NewEventsSpoolerTrait(),
         stateReaderJsonRepository:               state.StateReaderJsonRepositoryGetInstance(),
         stateWriterJsonRepository:               state.StateWriterJsonRepositoryGetInstance(),
-        spoolWriterDiskRepository:               spool.SpoolWriterDiskRepositoryGetInstance(),
-        eventsBatcher:                           collectorsservices.EventsBatcherGetInstance(),
         socketsReaderProcRepository:             connectionsrepositories.SocketsReaderProcRepositoryGetInstance(),
         processesReaderProcRepository:           connectionsrepositories.ProcessesReaderProcRepositoryGetInstance(),
         connectionEntitiesBuilder:               connectionsservices.ConnectionEntitiesBuilderGetInstance(),
@@ -172,7 +165,7 @@ func (s *CollectInfraVersionsService) Invoke(collectInfraVersionsDto *CollectInf
         events = append(events, s.infraComponentEventBuilder.GetChangeEvent(s.infraVersionsMonitorEntity, changeEntity, s.now))
         countByAction[changeEntity.GetAction()]++
     }
-    spooledBatches, err := s.saveSpoolBatches(events)
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), events, s.agentConfigEntity.GetMaxEventsPerBatch())
     if err != nil {
         return nil, err
     }
@@ -375,7 +368,7 @@ func (s *CollectInfraVersionsService) getUnavailableEvents(unavailableReason str
 // ultimo reenvio entero) se CONSERVA: un fallo puntual leyendo sockets no lo vacia, y cuando se vuelve a poder el diff
 // sigue contra el (sin una tanda de detected con is_initial ni bajas falsas). Devuelve cuantos lotes.
 func (s *CollectInfraVersionsService) saveUnavailableState(unavailableEvents []map[string]any) (int, error) {
-    spooledBatches, err := s.saveSpoolBatches(unavailableEvents)
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), unavailableEvents, s.agentConfigEntity.GetMaxEventsPerBatch())
     if err != nil {
         return 0, err
     }
@@ -405,16 +398,4 @@ func (s *CollectInfraVersionsService) getUnavailableResult(unavailableEvents []m
 
 func (s *CollectInfraVersionsService) isAlreadyWarnedAsUnavailable() bool {
     return s.infraVersionsState[enums.InfraVersionsStateEnum.IS_UNAVAILABLE] == true
-}
-
-// saveSpoolBatches los eventos al spool en lotes de max_events_per_batch; devuelve cuantos lotes.
-func (s *CollectInfraVersionsService) saveSpoolBatches(events []map[string]any) (int, error) {
-    spooledBatches := 0
-    for _, batchEvents := range s.eventsBatcher.GetBatches(events, s.agentConfigEntity.GetMaxEventsPerBatch()) {
-        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix(sharedenums.SpoolEnum.BATCH_ID_PREFIX), batchEvents); err != nil {
-            return 0, err
-        }
-        spooledBatches++
-    }
-    return spooledBatches, nil
 }

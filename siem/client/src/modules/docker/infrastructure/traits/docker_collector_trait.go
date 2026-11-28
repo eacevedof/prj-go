@@ -1,16 +1,13 @@
 package traits
 
 import (
-    sharedenums "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
-    "siem-client/src/modules/shared/infrastructure/components/uuid"
-    "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
 
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
     agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
 
-    collectorsservices "siem-client/src/modules/collectors/domain/services"
+    collectorstraits "siem-client/src/modules/collectors/infrastructure/traits"
 
     "siem-client/src/modules/docker/domain/enums"
     "siem-client/src/modules/docker/domain/exceptions"
@@ -20,22 +17,18 @@ import (
 // (se relee en cada pasada), el estado entre pasadas, el spool y el error de "Docker no responde".
 type DockerCollectorTrait struct {
     agentconfigtraits.AgentConfigLoaderTrait
+    collectorstraits.EventsSpoolerTrait
 
-    uuidGenerator             *uuid.UuidGenerator
     StateReaderJsonRepository *state.StateReaderJsonRepository
     StateWriterJsonRepository *state.StateWriterJsonRepository
-    spoolWriterDiskRepository *spool.SpoolWriterDiskRepository
-    eventsBatcher             *collectorsservices.EventsBatcher
 }
 
 func NewDockerCollectorTrait() DockerCollectorTrait {
     return DockerCollectorTrait{
         AgentConfigLoaderTrait:    agentconfigtraits.NewAgentConfigLoaderTrait(),
-        uuidGenerator:             uuid.GetInstance(),
+        EventsSpoolerTrait:        collectorstraits.NewEventsSpoolerTrait(),
         StateReaderJsonRepository: state.StateReaderJsonRepositoryGetInstance(),
         StateWriterJsonRepository: state.StateWriterJsonRepositoryGetInstance(),
-        spoolWriterDiskRepository: spool.SpoolWriterDiskRepositoryGetInstance(),
-        eventsBatcher:             collectorsservices.EventsBatcherGetInstance(),
     }
 }
 
@@ -51,16 +44,4 @@ func (t DockerCollectorTrait) GetValidConfigOrFail() (*agentconfigentities.Agent
 // GetDockerUnavailableException el socket no esta montado, el daemon no responde o contesta algo inesperado.
 func (t DockerCollectorTrait) GetDockerUnavailableException(socketPath string, err error) error {
     return exceptions.ServiceUnavailableCustom(sharedservices.Tr(enums.DockerMessageEnum.DOCKER_UNAVAILABLE_X_X, socketPath, err.Error()))
-}
-
-// SaveEventsInSpool en lotes de como mucho maxEventsPerBatch; devuelve cuantos lotes.
-func (t DockerCollectorTrait) SaveEventsInSpool(events []map[string]any, maxEventsPerBatch int) (int, error) {
-    spooledBatches := 0
-    for _, batchEvents := range t.eventsBatcher.GetBatches(events, maxEventsPerBatch) {
-        if err := t.spoolWriterDiskRepository.SaveSpoolBatch(t.GetSpoolPath(), t.uuidGenerator.GetUniqueIdWithPrefix(sharedenums.SpoolEnum.BATCH_ID_PREFIX), batchEvents); err != nil {
-            return spooledBatches, err
-        }
-        spooledBatches++
-    }
-    return spooledBatches, nil
 }

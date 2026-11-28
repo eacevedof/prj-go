@@ -72,7 +72,7 @@ func (s *CollectDaemonEventsService) Invoke(collectDaemonEventsDto *CollectDaemo
         events = append(events, s.dockerEventBuilder.GetDaemonEvent(rawDaemonEvent))
     }
 
-    spooledBatches, err := s.SaveEventsInSpool(events, agentConfigEntity.GetMaxEventsPerBatch())
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), events, agentConfigEntity.GetMaxEventsPerBatch())
     if err != nil {
         return nil, err
     }

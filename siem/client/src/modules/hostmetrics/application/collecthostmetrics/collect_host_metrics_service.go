@@ -3,17 +3,14 @@ package collecthostmetrics
 import (
     "time"
 
-    sharedenums "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
-    "siem-client/src/modules/shared/infrastructure/components/uuid"
-    "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
 
     agentconfigenums "siem-client/src/modules/agentconfig/domain/enums"
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
     agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
 
-    collectorsservices "siem-client/src/modules/collectors/domain/services"
+    collectorstraits "siem-client/src/modules/collectors/infrastructure/traits"
 
     "siem-client/src/modules/hostmetrics/domain/enums"
     "siem-client/src/modules/hostmetrics/domain/entities"
@@ -28,12 +25,10 @@ import (
 // disponible (sin nvidia-smi, SO no soportado, path que no existe): ese aviso se manda UNA vez hasta que vuelva.
 type CollectHostMetricsService struct {
     agentconfigtraits.AgentConfigLoaderTrait
+    collectorstraits.EventsSpoolerTrait
 
-    uuidGenerator                    *uuid.UuidGenerator
     stateReaderJsonRepository        *state.StateReaderJsonRepository
     stateWriterJsonRepository        *state.StateWriterJsonRepository
-    spoolWriterDiskRepository        *spool.SpoolWriterDiskRepository
-    eventsBatcher                    *collectorsservices.EventsBatcher
     procFilesReaderDiskRepository    *repositories.ProcFilesReaderDiskRepository
     diskUsageReaderSyscallRepository *repositories.DiskUsageReaderSyscallRepository
     gpuStatsReaderShellRepository    *repositories.GpuStatsReaderShellRepository
@@ -48,11 +43,9 @@ type CollectHostMetricsService struct {
 func CollectHostMetricsServiceGetInstance() *CollectHostMetricsService {
     return &CollectHostMetricsService{
         AgentConfigLoaderTrait:           agentconfigtraits.NewAgentConfigLoaderTrait(),
-        uuidGenerator:                    uuid.GetInstance(),
+        EventsSpoolerTrait:               collectorstraits.NewEventsSpoolerTrait(),
         stateReaderJsonRepository:        state.StateReaderJsonRepositoryGetInstance(),
         stateWriterJsonRepository:        state.StateWriterJsonRepositoryGetInstance(),
-        spoolWriterDiskRepository:        spool.SpoolWriterDiskRepositoryGetInstance(),
-        eventsBatcher:                    collectorsservices.EventsBatcherGetInstance(),
         procFilesReaderDiskRepository:    repositories.ProcFilesReaderDiskRepositoryGetInstance(),
         diskUsageReaderSyscallRepository: repositories.DiskUsageReaderSyscallRepositoryGetInstance(),
         gpuStatsReaderShellRepository:    repositories.GpuStatsReaderShellRepositoryGetInstance(),
@@ -113,12 +106,9 @@ func (s *CollectHostMetricsService) Invoke(collectHostMetricsDto *CollectHostMet
         }
     }
 
-    spooledBatches := 0
-    for _, batchEvents := range s.eventsBatcher.GetBatches(events, agentConfigEntity.GetMaxEventsPerBatch()) {
-        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix(sharedenums.SpoolEnum.BATCH_ID_PREFIX), batchEvents); err != nil {
-            return nil, err
-        }
-        spooledBatches++
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), events, agentConfigEntity.GetMaxEventsPerBatch())
+    if err != nil {
+        return nil, err
     }
     err = s.stateWriterJsonRepository.SaveState(s.GetStatePath(), enums.HostMetricsStateEnum.STATE_FILE, map[string]any{
         enums.HostMetricsStateEnum.MONITORS: nextMonitorStatesByUuid,

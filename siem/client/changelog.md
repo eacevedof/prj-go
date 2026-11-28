@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.34 — 2026-11-28
+
+refactor: guardado de eventos en el spool por lotes en un solo sitio [id 23]
+
+collectors/infrastructure/traits/events_spooler_trait.go (EventsSpoolerTrait.SaveEventsInSpool) sustituye los bucles de lotes de DockerCollectorTrait, CollectInfraVersionsService, CollectHostMetricsService y CollectConnectionChangesService. El formato %d.%09d ya va en DockerApiQueryEnum.UNIX_WITH_NANOS (id 20).
+
 ## 0.6.33 — 2026-11-28
 
 refactor: sin argumentos flag en GetCpuSample y GetContainerLogLineEntities [id 22]

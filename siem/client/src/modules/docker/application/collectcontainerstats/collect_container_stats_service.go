@@ -91,7 +91,7 @@ func (s *CollectContainerStatsService) Invoke(collectContainerStatsDto *CollectC
         events = append(events, s.dockerEventBuilder.GetContainerStatsEvent(containerEntity, containerStatsEntity, now))
     }
 
-    spooledBatches, err := s.SaveEventsInSpool(events, agentConfigEntity.GetMaxEventsPerBatch())
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), events, agentConfigEntity.GetMaxEventsPerBatch())
     if err != nil {
         return nil, err
     }

@@ -3,17 +3,14 @@ package collectconnectionchanges
 import (
     "time"
 
-    sharedenums "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
-    "siem-client/src/modules/shared/infrastructure/components/uuid"
-    "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
 
     agentconfigenums "siem-client/src/modules/agentconfig/domain/enums"
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
     agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
 
-    collectorsservices "siem-client/src/modules/collectors/domain/services"
+    collectorstraits "siem-client/src/modules/collectors/infrastructure/traits"
 
     "siem-client/src/modules/connections/domain/enums"
     "siem-client/src/modules/connections/domain/entities"
@@ -28,12 +25,10 @@ import (
 // sistema no se puede muestrear (no es Linux, /proc no se puede leer) lo avisa UNA vez con un evento is_unavailable.
 type CollectConnectionChangesService struct {
     agentconfigtraits.AgentConfigLoaderTrait
+    collectorstraits.EventsSpoolerTrait
 
-    uuidGenerator                 *uuid.UuidGenerator
     stateReaderJsonRepository     *state.StateReaderJsonRepository
     stateWriterJsonRepository     *state.StateWriterJsonRepository
-    spoolWriterDiskRepository     *spool.SpoolWriterDiskRepository
-    eventsBatcher                 *collectorsservices.EventsBatcher
     socketsReaderProcRepository   *repositories.SocketsReaderProcRepository
     processesReaderProcRepository *repositories.ProcessesReaderProcRepository
     usersReaderPasswdRepository   *repositories.UsersReaderPasswdRepository
@@ -57,11 +52,9 @@ type CollectConnectionChangesService struct {
 func CollectConnectionChangesServiceGetInstance() *CollectConnectionChangesService {
     return &CollectConnectionChangesService{
         AgentConfigLoaderTrait:        agentconfigtraits.NewAgentConfigLoaderTrait(),
-        uuidGenerator:                 uuid.GetInstance(),
+        EventsSpoolerTrait:            collectorstraits.NewEventsSpoolerTrait(),
         stateReaderJsonRepository:     state.StateReaderJsonRepositoryGetInstance(),
         stateWriterJsonRepository:     state.StateWriterJsonRepositoryGetInstance(),
-        spoolWriterDiskRepository:     spool.SpoolWriterDiskRepositoryGetInstance(),
-        eventsBatcher:                 collectorsservices.EventsBatcherGetInstance(),
         socketsReaderProcRepository:   repositories.SocketsReaderProcRepositoryGetInstance(),
         processesReaderProcRepository: repositories.ProcessesReaderProcRepositoryGetInstance(),
         usersReaderPasswdRepository:   repositories.UsersReaderPasswdRepositoryGetInstance(),
@@ -121,7 +114,7 @@ func (s *CollectConnectionChangesService) Invoke(collectConnectionChangesDto *Co
         opened++
     }
 
-    spooledBatches, err := s.saveSpoolBatches(events)
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), events, s.agentConfigEntity.GetMaxEventsPerBatch())
     if err != nil {
         return nil, err
     }
@@ -201,7 +194,7 @@ func (s *CollectConnectionChangesService) getUnavailableResult(unavailableReason
     if !isAlreadyWarned {
         events = append(events, s.connectionEventBuilder.GetUnavailableEvent(s.connectionsMonitorEntity, unavailableReason, s.now))
     }
-    spooledBatches, err := s.saveSpoolBatches(events)
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), events, s.agentConfigEntity.GetMaxEventsPerBatch())
     if err != nil {
         return nil, err
     }
@@ -218,16 +211,4 @@ func (s *CollectConnectionChangesService) getUnavailableResult(unavailableReason
         "spooledBatches": spooledBatches,
         "results":        events,
     }), nil
-}
-
-// saveSpoolBatches los eventos al spool en lotes de max_events_per_batch; devuelve cuantos lotes.
-func (s *CollectConnectionChangesService) saveSpoolBatches(events []map[string]any) (int, error) {
-    spooledBatches := 0
-    for _, batchEvents := range s.eventsBatcher.GetBatches(events, s.agentConfigEntity.GetMaxEventsPerBatch()) {
-        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix(sharedenums.SpoolEnum.BATCH_ID_PREFIX), batchEvents); err != nil {
-            return 0, err
-        }
-        spooledBatches++
-    }
-    return spooledBatches, nil
 }

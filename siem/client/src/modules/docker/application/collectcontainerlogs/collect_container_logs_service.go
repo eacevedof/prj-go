@@ -98,7 +98,7 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
         }
     }
 
-    spooledBatches, err := s.SaveEventsInSpool(events, agentConfigEntity.GetMaxEventsPerBatch())
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), events, agentConfigEntity.GetMaxEventsPerBatch())
     if err != nil {
         return nil, err
     }
