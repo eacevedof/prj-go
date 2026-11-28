@@ -28,7 +28,7 @@ func DockerLogStreamParserGetInstance() *DockerLogStreamParser {
 }
 
 func (p *DockerLogStreamParser) GetContainerLogLineEntities(body []byte, isTty bool) []*entities.ContainerLogLineEntity {
-    if isTty || !p.IsMultiplexed(body) {
+    if isTty || !p.isMultiplexed(body) {
         return p.getLineEntities(STREAM_STDOUT, string(body))
     }
 
@@ -98,8 +98,8 @@ func (p *DockerLogStreamParser) sortByOccurredAt(lineEntities []*entities.Contai
     }
 }
 
-// IsMultiplexed true si el cuerpo empieza por una cabecera de trama (primer byte 1 o 2 y tres ceros): un cuerpo vacio
+// isMultiplexed true si el cuerpo empieza por una cabecera de trama (primer byte 1 o 2 y tres ceros): un cuerpo vacio
 // o de texto se lee tal cual aunque el contenedor diga que no tiene TTY.
-func (p *DockerLogStreamParser) IsMultiplexed(body []byte) bool {
+func (p *DockerLogStreamParser) isMultiplexed(body []byte) bool {
     return len(body) >= frameHeaderLength && (body[0] == 1 || body[0] == frameStreamStderr) && bytes.Equal(body[1:4], []byte{0, 0, 0})
 }

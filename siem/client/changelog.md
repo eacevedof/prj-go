@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.23 — 2026-11-28
+
+refactor: DockerLogStreamParser.isMultiplexed privado [id 4]
+
+Solo lo usa el propio parser (docker_log_stream_parser.go).
+
 ## 0.6.22 — 2026-11-28
 
 fix: un contenedor sin muestra de stats conserva su ultima cpu para el delta siguiente [id 67]
