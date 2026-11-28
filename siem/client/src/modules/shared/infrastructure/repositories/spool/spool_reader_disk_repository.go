@@ -8,6 +8,10 @@ import (
     "path/filepath"
     "sort"
     "strings"
+
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
+    sharedexceptions "siem-client/src/modules/shared/domain/exceptions"
 )
 
 const SPOOL_FILE_EXTENSION = ".json"
@@ -42,7 +46,8 @@ func (r *SpoolReaderDiskRepository) GetAllSpoolBatchUuids(spoolPath string) ([]s
     return batchUuids, nil
 }
 
-// GetSpoolBatchEvents los eventos de un lote.
+// GetSpoolBatchEvents los eventos de un lote. error: *SpoolException si el fichero se lee pero no es una lista JSON de
+// eventos (corrupto: no tiene arreglo); cualquier otro (disco, permisos) es de E/S y se puede reintentar.
 func (r *SpoolReaderDiskRepository) GetSpoolBatchEvents(spoolPath string, batchUuid string) ([]map[string]any, error) {
     rawJson, err := os.ReadFile(filepath.Join(spoolPath, batchUuid+SPOOL_FILE_EXTENSION))
     if err != nil {
@@ -50,7 +55,9 @@ func (r *SpoolReaderDiskRepository) GetSpoolBatchEvents(spoolPath string, batchU
     }
     events := []map[string]any{}
     if err := json.Unmarshal(rawJson, &events); err != nil {
-        return nil, err
+        return nil, sharedexceptions.SpoolExceptionBadRequestCustom(
+            sharedservices.Tr(sharedenums.SharedMessageEnum.SPOOL_BATCH_X_IS_NOT_VALID_JSON_X, batchUuid, err.Error()),
+        )
     }
     return events, nil
 }

@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.4 — 2026-11-28
+
+fix: el shipper solo aparta como rejected un lote que no es JSON valido; un fallo de lectura del disco se propaga [id 57]
+
+Antes cualquier error al leer un lote del spool lo renombraba a .rejected y se perdia (un EACCES o un disco lleno momentaneo). Ahora el repo distingue: JSON invalido = SpoolException (se aparta) y E/S = error tal cual (para la pasada, el lote sigue). Ficheros: spool_reader_disk_repository.go, send_spooled_events_service.go, shared/domain/exceptions/spool_exception.go, SharedMessageEnum.
+
 ## 0.6.3 — 2026-11-28
 
 Menos CPU en Docker: el `inspect` de cada contenedor se cachea mientras corre `agent-run`.

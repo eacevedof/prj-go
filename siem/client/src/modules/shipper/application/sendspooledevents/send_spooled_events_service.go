@@ -1,6 +1,7 @@
 package sendspooledevents
 
 import (
+    "errors"
     "runtime"
     "strconv"
     "time"
@@ -11,6 +12,7 @@ import (
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
     "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
+    sharedexceptions "siem-client/src/modules/shared/domain/exceptions"
 
     agentconfigtraits "siem-client/src/modules/agentconfig/infrastructure/traits"
 
@@ -120,12 +122,17 @@ func (s *SendSpooledEventsService) dropOldestBatchesOverLimit(batchUuids []strin
     return max(0, batchesToDrop), nil
 }
 
-// sendSpoolBatch un lote que no se puede leer (fichero corrupto) se aparta como rejected: no tiene arreglo.
+// sendSpoolBatch un lote que no es JSON valido (fichero corrupto) se aparta como rejected: no tiene arreglo. Un fallo
+// de lectura del disco se propaga: para la pasada y el lote sigue en el spool para la siguiente.
 func (s *SendSpooledEventsService) sendSpoolBatch(batchUuid string) error {
     events, err := s.spoolReaderDiskRepository.GetSpoolBatchEvents(s.GetSpoolPath(), batchUuid)
-    if err != nil {
+    var spoolException *sharedexceptions.SpoolException
+    if errors.As(err, &spoolException) {
         s.rejectedBatches++
         return s.spoolWriterDiskRepository.RenameSpoolBatchAsRejected(s.GetSpoolPath(), batchUuid)
+    }
+    if err != nil {
+        return err
     }
 
     err = s.sendIngestBatch(batchUuid, events)
