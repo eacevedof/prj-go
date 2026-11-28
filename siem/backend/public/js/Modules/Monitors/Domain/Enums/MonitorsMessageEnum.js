@@ -18,5 +18,4 @@ export const MonitorsMessageEnum = Object.freeze({
     CONFIG_SEVERITY_IS_NOT_VALID: "config.severity: must be empty or one of debug, info, warning, error, critical",
     CONFIG_IGNORE_PROCESSES_IS_NOT_VALID: "config.ignore_processes: up to 50 process names of 1-64 chars, without spaces, separated by commas",
     CONFIG_IGNORE_PORTS_IS_NOT_VALID: "config.ignore_ports: up to 50 ports between 1 and 65535, separated by commas",
-    UNEXPECTED_ERROR: "An unexpected error has occurred (is the backend running?)",
 });

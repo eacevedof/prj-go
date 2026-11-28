@@ -1,4 +1,5 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -75,7 +76,7 @@ export class UpdateMonitorController {
                 this.#dispatcher.dispatch(SessionEventEnum.SESSION_EXPIRED);
                 return;
             }
-            const errors = error instanceof MonitorsException ? error.getErrors() : [MonitorsMessageEnum.UNEXPECTED_ERROR];
+            const errors = error instanceof MonitorsException ? error.getErrors() : [SharedMessageEnum.UNEXPECTED_ERROR];
             if (!(error instanceof MonitorsException)) {
                 console.error("UpdateMonitorController.invoke", error);
             }

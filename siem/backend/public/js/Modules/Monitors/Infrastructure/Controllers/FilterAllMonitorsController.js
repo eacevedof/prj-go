@@ -1,3 +1,4 @@
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
 
 import { MonitorsEventEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsEventEnum.js";
@@ -59,7 +60,7 @@ export class FilterAllMonitorsController {
         }
         catch (error) {
             console.error("FilterAllMonitorsController.invoke", error);
-            this.#monitorsListView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            this.#monitorsListView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }

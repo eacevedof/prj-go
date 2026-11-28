@@ -1,5 +1,6 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
 import { ScreenEnum } from "/js/Modules/Shared/Domain/Enums/ScreenEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -87,7 +88,7 @@ export class CreateMonitorController {
                 return;
             }
             console.error("CreateMonitorController.invoke", error);
-            this.#monitorFormDialogView.renderFormErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            this.#monitorFormDialogView.renderFormErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
         finally {
             this.#monitorFormDialogView.renderIdle();

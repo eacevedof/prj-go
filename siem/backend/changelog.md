@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.32 — 2026-11-28
+
+refactor: UNEXPECTED_ERROR de Monitors, Cves, Events y Dashboard desde SharedMessageEnum [id 23]
+
+Se quita la copia de UNEXPECTED_ERROR de MonitorsMessageEnum, CvesMessageEnum, EventsMessageEnum y DashboardMessageEnum: sus controllers leen SharedMessageEnum.UNEXPECTED_ERROR, como el resto de modulos.
+
 ## 0.20.31 — 2026-11-28
 
 refactor: rutas de la API de Monitors, Cves, Events y Dashboard desde Shared ApiPathEnum [id 23]

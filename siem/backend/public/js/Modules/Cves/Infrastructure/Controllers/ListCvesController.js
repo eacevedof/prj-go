@@ -1,6 +1,7 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
 import { ScreenEnum } from "/js/Modules/Shared/Domain/Enums/ScreenEnum.js";
 import { SharedEventEnum } from "/js/Modules/Shared/Domain/Enums/SharedEventEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -68,7 +69,7 @@ export class ListCvesController {
             }
             else {
                 console.error("ListCvesController.invoke", error);
-                this.#cvesView.renderErrors([CvesMessageEnum.UNEXPECTED_ERROR]);
+                this.#cvesView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
             }
         }
         this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, { isAutoRefreshed: true });

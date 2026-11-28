@@ -1,4 +1,5 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -71,7 +72,7 @@ export class DeleteMonitorController {
                 return;
             }
             console.error("DeleteMonitorController.invoke", error);
-            this.#monitorsTableView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            this.#monitorsTableView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }

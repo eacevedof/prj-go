@@ -1,3 +1,4 @@
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
 
 import { CvesEventEnum } from "/js/Modules/Cves/Domain/Enums/CvesEventEnum.js";
@@ -54,7 +55,7 @@ export class FilterCvesController {
         }
         catch (error) {
             console.error("FilterCvesController.invoke", error);
-            this.#cvesView.renderErrors([CvesMessageEnum.UNEXPECTED_ERROR]);
+            this.#cvesView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }
