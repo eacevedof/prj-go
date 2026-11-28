@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.18 — 2026-11-28
+
+refactor: funciones de paquete de las entidades de config a EntityPrimitivesSanitizer y metodo de DockerConfigEntity [id 19]
+
+entity_defaults.go pasa a entity_primitives_sanitizer.go (GetIntOrDefault, GetStringOrDefault, GetTrimmed, GetBoolOrTrue, GetTrimmedStrings); isMatchingAnyPattern pasa a metodo (sin tocar el path.Match bloqueado).
+
 ## 0.6.17 — 2026-11-28
 
 refactor: RemoteConfigParser con mensajes y rutas en enums [ids 10, 11, 20]

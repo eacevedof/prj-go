@@ -79,6 +79,7 @@ func (e *AgentConfigEntity) GetRemoteConfigWarnings() []string {
 }
 
 func AgentConfigEntityFromPrimitives(agentConfigPrimitives AgentConfigPrimitives) *AgentConfigEntity {
+    entityPrimitivesSanitizer := EntityPrimitivesSanitizerGetInstance()
     watcherEntities := make([]*WatcherEntity, 0, len(agentConfigPrimitives.Watchers))
     for _, watcherPrimitives := range agentConfigPrimitives.Watchers {
         watcherEntities = append(watcherEntities, WatcherEntityFromPrimitives(watcherPrimitives))
@@ -88,11 +89,11 @@ func AgentConfigEntityFromPrimitives(agentConfigPrimitives AgentConfigPrimitives
         scheduledCommandEntities = append(scheduledCommandEntities, ScheduledCommandEntityFromPrimitives(scheduledCommandPrimitives))
     }
     return &AgentConfigEntity{
-        collectIntervalSeconds:   getIntOrDefault(agentConfigPrimitives.CollectIntervalSeconds, enums.AgentConfigDefaultEnum.COLLECT_INTERVAL_SECONDS),
-        sendIntervalSeconds:      getIntOrDefault(agentConfigPrimitives.SendIntervalSeconds, enums.AgentConfigDefaultEnum.SEND_INTERVAL_SECONDS),
-        heartbeatIntervalSeconds: getIntOrDefault(agentConfigPrimitives.HeartbeatIntervalSeconds, enums.AgentConfigDefaultEnum.HEARTBEAT_INTERVAL_SECONDS),
-        maxEventsPerBatch:        getIntOrDefault(agentConfigPrimitives.MaxEventsPerBatch, enums.AgentConfigDefaultEnum.MAX_EVENTS_PER_BATCH),
-        maxSpoolBatches:          getIntOrDefault(agentConfigPrimitives.MaxSpoolBatches, enums.AgentConfigDefaultEnum.MAX_SPOOL_BATCHES),
+        collectIntervalSeconds:   entityPrimitivesSanitizer.GetIntOrDefault(agentConfigPrimitives.CollectIntervalSeconds, enums.AgentConfigDefaultEnum.COLLECT_INTERVAL_SECONDS),
+        sendIntervalSeconds:      entityPrimitivesSanitizer.GetIntOrDefault(agentConfigPrimitives.SendIntervalSeconds, enums.AgentConfigDefaultEnum.SEND_INTERVAL_SECONDS),
+        heartbeatIntervalSeconds: entityPrimitivesSanitizer.GetIntOrDefault(agentConfigPrimitives.HeartbeatIntervalSeconds, enums.AgentConfigDefaultEnum.HEARTBEAT_INTERVAL_SECONDS),
+        maxEventsPerBatch:        entityPrimitivesSanitizer.GetIntOrDefault(agentConfigPrimitives.MaxEventsPerBatch, enums.AgentConfigDefaultEnum.MAX_EVENTS_PER_BATCH),
+        maxSpoolBatches:          entityPrimitivesSanitizer.GetIntOrDefault(agentConfigPrimitives.MaxSpoolBatches, enums.AgentConfigDefaultEnum.MAX_SPOOL_BATCHES),
         watcherEntities:          watcherEntities,
         scheduledCommandEntities: scheduledCommandEntities,
         dockerConfigEntity:       DockerConfigEntityFromPrimitives(agentConfigPrimitives.Docker),
@@ -179,22 +180,23 @@ type WatcherEntity struct {
 }
 
 func WatcherEntityFromPrimitives(watcherPrimitives WatcherPrimitives) *WatcherEntity {
-    match := trim(watcherPrimitives.Match)
+    entityPrimitivesSanitizer := EntityPrimitivesSanitizerGetInstance()
+    match := entityPrimitivesSanitizer.GetTrimmed(watcherPrimitives.Match)
     var matchRegexp *regexp.Regexp
     if match != "" {
         matchRegexp, _ = regexp.Compile(match)
     }
     return &WatcherEntity{
-        name:        trim(watcherPrimitives.Name),
-        path:        trim(watcherPrimitives.Path),
-        pattern:     getStringOrDefault(watcherPrimitives.Pattern, enums.AgentConfigDefaultEnum.WATCHER_PATTERN),
+        name:        entityPrimitivesSanitizer.GetTrimmed(watcherPrimitives.Name),
+        path:        entityPrimitivesSanitizer.GetTrimmed(watcherPrimitives.Path),
+        pattern:     entityPrimitivesSanitizer.GetStringOrDefault(watcherPrimitives.Pattern, enums.AgentConfigDefaultEnum.WATCHER_PATTERN),
         isRecursive: watcherPrimitives.IsRecursive,
-        startAt:     getStringOrDefault(watcherPrimitives.StartAt, enums.WatcherStartAtEnum.END),
+        startAt:     entityPrimitivesSanitizer.GetStringOrDefault(watcherPrimitives.StartAt, enums.WatcherStartAtEnum.END),
         match:       match,
         matchRegexp: matchRegexp,
-        severity:    strings.ToLower(trim(watcherPrimitives.Severity)),
-        monitorUuid: trim(watcherPrimitives.MonitorUuid),
-        monitorType: trim(watcherPrimitives.MonitorType),
+        severity:    strings.ToLower(entityPrimitivesSanitizer.GetTrimmed(watcherPrimitives.Severity)),
+        monitorUuid: entityPrimitivesSanitizer.GetTrimmed(watcherPrimitives.MonitorUuid),
+        monitorType: entityPrimitivesSanitizer.GetTrimmed(watcherPrimitives.MonitorType),
     }
 }
 
@@ -275,11 +277,12 @@ type ScheduledCommandEntity struct {
 }
 
 func ScheduledCommandEntityFromPrimitives(scheduledCommandPrimitives ScheduledCommandPrimitives) *ScheduledCommandEntity {
+    entityPrimitivesSanitizer := EntityPrimitivesSanitizerGetInstance()
     return &ScheduledCommandEntity{
-        name:            trim(scheduledCommandPrimitives.Name),
-        commandLine:     trim(scheduledCommandPrimitives.Command),
-        intervalSeconds: getIntOrDefault(scheduledCommandPrimitives.IntervalSeconds, enums.AgentConfigDefaultEnum.COMMAND_INTERVAL_SECONDS),
-        timeoutSeconds:  getIntOrDefault(scheduledCommandPrimitives.TimeoutSeconds, enums.AgentConfigDefaultEnum.COMMAND_TIMEOUT_SECONDS),
+        name:            entityPrimitivesSanitizer.GetTrimmed(scheduledCommandPrimitives.Name),
+        commandLine:     entityPrimitivesSanitizer.GetTrimmed(scheduledCommandPrimitives.Command),
+        intervalSeconds: entityPrimitivesSanitizer.GetIntOrDefault(scheduledCommandPrimitives.IntervalSeconds, enums.AgentConfigDefaultEnum.COMMAND_INTERVAL_SECONDS),
+        timeoutSeconds:  entityPrimitivesSanitizer.GetIntOrDefault(scheduledCommandPrimitives.TimeoutSeconds, enums.AgentConfigDefaultEnum.COMMAND_TIMEOUT_SECONDS),
     }
 }
 

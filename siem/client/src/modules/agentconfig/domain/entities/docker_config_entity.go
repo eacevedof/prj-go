@@ -37,20 +37,21 @@ type DockerConfigEntity struct {
 }
 
 func DockerConfigEntityFromPrimitives(dockerConfigPrimitives DockerConfigPrimitives) *DockerConfigEntity {
-    logsIncludePatterns := getTrimmedStrings(dockerConfigPrimitives.LogsIncludePatterns)
+    entityPrimitivesSanitizer := EntityPrimitivesSanitizerGetInstance()
+    logsIncludePatterns := entityPrimitivesSanitizer.GetTrimmedStrings(dockerConfigPrimitives.LogsIncludePatterns)
     if len(logsIncludePatterns) == 0 {
         logsIncludePatterns = []string{enums.AgentConfigDefaultEnum.DOCKER_LOGS_INCLUDE_PATTERN}
     }
     return &DockerConfigEntity{
         isEnabled:                dockerConfigPrimitives.IsEnabled,
-        socketPath:               getStringOrDefault(dockerConfigPrimitives.SocketPath, enums.AgentConfigDefaultEnum.DOCKER_SOCKET_PATH),
-        isStatsEnabled:           getBoolOrTrue(dockerConfigPrimitives.IsStatsEnabled),
-        statsIntervalSeconds:     getIntOrDefault(dockerConfigPrimitives.StatsIntervalSeconds, enums.AgentConfigDefaultEnum.DOCKER_STATS_INTERVAL_SECONDS),
-        isEventsEnabled:          getBoolOrTrue(dockerConfigPrimitives.IsEventsEnabled),
-        isLogsEnabled:            getBoolOrTrue(dockerConfigPrimitives.IsLogsEnabled),
-        logsMaxLinesPerContainer: getIntOrDefault(dockerConfigPrimitives.LogsMaxLinesPerContainer, enums.AgentConfigDefaultEnum.DOCKER_LOGS_MAX_LINES_PER_CONTAINER),
+        socketPath:               entityPrimitivesSanitizer.GetStringOrDefault(dockerConfigPrimitives.SocketPath, enums.AgentConfigDefaultEnum.DOCKER_SOCKET_PATH),
+        isStatsEnabled:           entityPrimitivesSanitizer.GetBoolOrTrue(dockerConfigPrimitives.IsStatsEnabled),
+        statsIntervalSeconds:     entityPrimitivesSanitizer.GetIntOrDefault(dockerConfigPrimitives.StatsIntervalSeconds, enums.AgentConfigDefaultEnum.DOCKER_STATS_INTERVAL_SECONDS),
+        isEventsEnabled:          entityPrimitivesSanitizer.GetBoolOrTrue(dockerConfigPrimitives.IsEventsEnabled),
+        isLogsEnabled:            entityPrimitivesSanitizer.GetBoolOrTrue(dockerConfigPrimitives.IsLogsEnabled),
+        logsMaxLinesPerContainer: entityPrimitivesSanitizer.GetIntOrDefault(dockerConfigPrimitives.LogsMaxLinesPerContainer, enums.AgentConfigDefaultEnum.DOCKER_LOGS_MAX_LINES_PER_CONTAINER),
         logsIncludePatterns:      logsIncludePatterns,
-        logsExcludePatterns:      getTrimmedStrings(dockerConfigPrimitives.LogsExcludePatterns),
+        logsExcludePatterns:      entityPrimitivesSanitizer.GetTrimmedStrings(dockerConfigPrimitives.LogsExcludePatterns),
     }
 }
 
@@ -110,28 +111,14 @@ func (e *DockerConfigEntity) GetLogsExcludePatterns() []string {
 
 // IsContainerLogged casa con algun include y con ningun exclude (un patron no valido no casa: lo avisa el validador).
 func (e *DockerConfigEntity) IsContainerLogged(containerName string) bool {
-    return isMatchingAnyPattern(containerName, e.logsIncludePatterns) && !isMatchingAnyPattern(containerName, e.logsExcludePatterns)
+    return e.isMatchingAnyPattern(containerName, e.logsIncludePatterns) && !e.isMatchingAnyPattern(containerName, e.logsExcludePatterns)
 }
 
-func isMatchingAnyPattern(name string, patterns []string) bool {
+func (e *DockerConfigEntity) isMatchingAnyPattern(name string, patterns []string) bool {
     for _, pattern := range patterns {
         if isMatch, err := path.Match(pattern, name); err == nil && isMatch {
             return true
         }
     }
     return false
-}
-
-func getBoolOrTrue(value *bool) bool {
-    return value == nil || *value
-}
-
-func getTrimmedStrings(values []string) []string {
-    trimmedValues := []string{}
-    for _, value := range values {
-        if trimmedValue := trim(value); trimmedValue != "" {
-            trimmedValues = append(trimmedValues, trimmedValue)
-        }
-    }
-    return trimmedValues
 }
