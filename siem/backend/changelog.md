@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.6 — 2026-11-28
+
+refactor: claves de la API y estados con sus constantes [id 9]
+
+1. CreateAgentService y UpdateAgentService montan el cuerpo y leen la respuesta con AgentsKeyEnum;
+2. FilterAgentsController lee el uuid del proyecto con DashboardKeyEnum.PROJECT_UUID; ProjectHealthEnum.VALUES y LABELS
+3. se construyen con las constantes (patron AgentStatusEnum).
+
 ## 0.20.5 — 2026-11-28
 
 refactor: nombres CQS del proyecto en curso y de las opciones de estado [id 6]

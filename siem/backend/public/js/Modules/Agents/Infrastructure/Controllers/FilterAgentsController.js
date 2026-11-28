@@ -1,6 +1,7 @@
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
 
 import { DashboardEventEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardEventEnum.js";
+import { DashboardKeyEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardKeyEnum.js";
 
 import { AgentsEventEnum } from "/js/Modules/Agents/Domain/Enums/AgentsEventEnum.js";
 import { AgentsMessageEnum } from "/js/Modules/Agents/Domain/Enums/AgentsMessageEnum.js";
@@ -36,7 +37,7 @@ export class FilterAgentsController {
         this.#subscriber.subscribe(DashboardEventEnum.PROJECT_DETAIL_RENDERED, (request) => {
             this.#agents = Array.isArray(request.agents) ? request.agents : [];
             this.#serverNow = String(request.serverNow ?? "");
-            this.#agentsTableView.renderProject(String(request.project?.project_uuid ?? ""));
+            this.#agentsTableView.renderProject(String(request.project?.[DashboardKeyEnum.PROJECT_UUID] ?? ""));
             this.invoke({ filters: this.#agentsTableView.getFilters() });
         });
         this.#subscriber.subscribe(AgentsEventEnum.AGENTS_FILTERS_CHANGED, (request) => this.invoke(request));

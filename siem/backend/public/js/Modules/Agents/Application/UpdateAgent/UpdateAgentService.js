@@ -1,4 +1,5 @@
 import { AgentFieldsEnum } from "/js/Modules/Agents/Domain/Enums/AgentFieldsEnum.js";
+import { AgentsKeyEnum } from "/js/Modules/Agents/Domain/Enums/AgentsKeyEnum.js";
 import { AgentsMessageEnum } from "/js/Modules/Agents/Domain/Enums/AgentsMessageEnum.js";
 import { UpdateAgentResultDto } from "/js/Modules/Agents/Application/UpdateAgent/UpdateAgentResultDto.js";
 import { AgentsWriterHttpRepository } from "/js/Modules/Agents/Infrastructure/Repositories/AgentsWriterHttpRepository.js";
@@ -48,9 +49,9 @@ export class UpdateAgentService {
         const apiResponse = await this.#agentsWriterHttpRepository.updateAgentByAgentUuid(
             updateAgentDto.getAgentUuid(),
             {
-                agent_name: updateAgentDto.getAgentName(),
-                heartbeat_interval_seconds: heartbeatIntervalSeconds,
-                is_enabled: updateAgentDto.isEnabled(),
+                [AgentsKeyEnum.AGENT_NAME]: updateAgentDto.getAgentName(),
+                [AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS]: heartbeatIntervalSeconds,
+                [AgentsKeyEnum.IS_ENABLED]: updateAgentDto.isEnabled(),
             },
             updateAgentDto.getDashboardToken()
         );
@@ -60,8 +61,8 @@ export class UpdateAgentService {
 
         const agent = apiResponse.data ?? {};
         return UpdateAgentResultDto.fromPrimitives({
-            agentUuid: agent.agent_uuid,
-            agentName: agent.agent_name,
+            agentUuid: agent[AgentsKeyEnum.AGENT_UUID],
+            agentName: agent[AgentsKeyEnum.AGENT_NAME],
         });
     }
 }
