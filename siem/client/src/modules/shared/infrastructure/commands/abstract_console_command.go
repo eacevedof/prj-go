@@ -10,7 +10,7 @@ import (
     "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/traits"
-    "siem-client/src/modules/shared/infrastructure/exceptions"
+    "siem-client/src/modules/shared/domain/exceptions"
 )
 
 const (
@@ -44,12 +44,15 @@ func (c *AbstractConsoleCommand) GetOptionValue(optionName string) string {
 }
 
 // PrintResult JSON con 4 espacios sin escapar unicode ni barras.
-func (c *AbstractConsoleCommand) PrintResult(result any) {
+// Si el ResultDto no se puede pasar a JSON es un fallo de infraestructura: sale con 2 (como cualquier inesperado).
+func (c *AbstractConsoleCommand) PrintResult(resultPrimitives any) {
     var jsonBuffer bytes.Buffer
     jsonEncoder := json.NewEncoder(&jsonBuffer)
     jsonEncoder.SetEscapeHTML(false)
     jsonEncoder.SetIndent("", "    ")
-    _ = jsonEncoder.Encode(result)
+    if err := jsonEncoder.Encode(resultPrimitives); err != nil {
+        c.ExitWithUnexpectedError(err, "AbstractConsoleCommand.PrintResult")
+    }
     fmt.Print(jsonBuffer.String())
 }
 

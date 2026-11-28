@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.15 — 2026-11-28
+
+refactor: consola y bucle del agente: AgentStepEnum compartido, resumen calculado en CheckAgentConfigResultDto, excepciones shared en domain [ids 7, 9, 10, 11, 13, 20, 21, 29, 32, 33]
+
+AgentStepEnum lo leen run_agent_command y console/commands.go; AgentLimitEnum; HELP_COMMAND_ALIAS; os.Exit con EXIT_CODE_INFRASTRUCTURE_ERROR; NO_COMMAND_FOUND_FOR_ALIAS_X. CheckAgentConfigResultDto trae app, version, cuentas y flags ya calculados por el servicio. InterfaceException a shared/domain/exceptions; FieldsException y FIELDS_VALIDATION_ERRORS borrados. PrintResult(resultPrimitives) sale con 2 si Encode falla.
+
 ## 0.6.14 — 2026-11-28
 
 refactor: shipper y logs: ServerIdentifier con errores, Logger sin configuracion, LogTrait con enums y colores [ids 2, 9, 10, 19, 20, 24, 25]

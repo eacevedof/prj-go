@@ -7,11 +7,15 @@ import (
     "runtime/debug"
     "strings"
 
-    "siem-client/src/console/application"
     "siem-client/src/core/boot"
     "siem-client/src/core/config"
+    "siem-client/src/console/application"
+
+    sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/components/uuid"
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
+    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
 )
 
 // ConsoleMain ./console <alias> --clave=valor ... -> el command del alias.
@@ -32,14 +36,14 @@ func (m *ConsoleMain) Exec() {
             err := fmt.Errorf("%v", recovered)
             debugError(err)
             onError(err)
-            os.Exit(2)
+            os.Exit(sharedcommands.EXIT_CODE_INFRASTRUCTURE_ERROR)
         }
     }()
 
     if err := m.invokeConsoleServiceWithArgs(); err != nil {
         debugError(err)
         onError(err)
-        os.Exit(2)
+        os.Exit(sharedcommands.EXIT_CODE_INFRASTRUCTURE_ERROR)
     }
 }
 
@@ -49,7 +53,7 @@ func (m *ConsoleMain) invokeConsoleServiceWithArgs() error {
         alias = strings.TrimSpace(m.argv[1])
     }
     if alias == "" {
-        alias = "help"
+        alias = application.HELP_COMMAND_ALIAS
     }
 
     for _, commandConfig := range m.commandConfigs {
@@ -64,7 +68,7 @@ func (m *ConsoleMain) invokeConsoleServiceWithArgs() error {
         commandConfig.Service(input).Run()
         return nil
     }
-    return errors.New("no command found for alias " + alias)
+    return errors.New(sharedservices.Tr(sharedenums.SharedMessageEnum.NO_COMMAND_FOUND_FOR_ALIAS_X, alias))
 }
 
 func onError(err error) {

@@ -20,6 +20,7 @@ import (
 
     shippercommands "siem-client/src/modules/shipper/infrastructure/commands"
 
+    agentenums "siem-client/src/modules/agent/domain/enums"
     agentcommands "siem-client/src/modules/agent/infrastructure/commands"
 )
 
@@ -27,7 +28,7 @@ import (
 func GetCommands() []application.CommandConfig {
     return []application.CommandConfig{
         {
-            Alias: "help",
+            Alias: application.HELP_COMMAND_ALIAS,
             Service: func(input []string) application.InterfaceConsole {
                 return application.HelpCommandGetInstance(input, GetCommands())
             },
@@ -52,7 +53,7 @@ func GetCommands() []application.CommandConfig {
         },
 
         {
-            Alias: "config-sync",
+            Alias: agentenums.AgentStepEnum.CONFIG_SYNC,
             Service: func(input []string) application.InterfaceConsole {
                 return agentconfigcommands.SyncRemoteConfigCommandGetInstance(input)
             },
@@ -72,7 +73,7 @@ func GetCommands() []application.CommandConfig {
 
         // los pasos del bucle, sueltos (pruebas, cron)
         {
-            Alias: "files-collect",
+            Alias: agentenums.AgentStepEnum.FILES_COLLECT,
             Service: func(input []string) application.InterfaceConsole {
                 return collectorscommands.CollectFileLinesCommandGetInstance(input)
             },
@@ -80,7 +81,7 @@ func GetCommands() []application.CommandConfig {
             Example: "",
         },
         {
-            Alias: "commands-run",
+            Alias: agentenums.AgentStepEnum.COMMANDS_RUN,
             Service: func(input []string) application.InterfaceConsole {
                 return collectorscommands.RunDueCommandsCommandGetInstance(input)
             },
@@ -88,7 +89,7 @@ func GetCommands() []application.CommandConfig {
             Example: "--force=1",
         },
         {
-            Alias: "metrics-collect",
+            Alias: agentenums.AgentStepEnum.METRICS_COLLECT,
             Service: func(input []string) application.InterfaceConsole {
                 return hostmetricscommands.CollectHostMetricsCommandGetInstance(input)
             },
@@ -96,7 +97,7 @@ func GetCommands() []application.CommandConfig {
             Example: "--force=1",
         },
         {
-            Alias: "connections-collect",
+            Alias: agentenums.AgentStepEnum.CONNECTIONS_COLLECT,
             Service: func(input []string) application.InterfaceConsole {
                 return connectionscommands.CollectConnectionChangesCommandGetInstance(input)
             },
@@ -104,7 +105,7 @@ func GetCommands() []application.CommandConfig {
             Example: "--force=1",
         },
         {
-            Alias: "infra-versions-collect",
+            Alias: agentenums.AgentStepEnum.INFRA_VERSIONS_COLLECT,
             Service: func(input []string) application.InterfaceConsole {
                 return infraversionscommands.CollectInfraVersionsCommandGetInstance(input)
             },
@@ -112,7 +113,7 @@ func GetCommands() []application.CommandConfig {
             Example: "--force=1",
         },
         {
-            Alias: "docker-collect",
+            Alias: agentenums.AgentStepEnum.DOCKER_COLLECT,
             Service: func(input []string) application.InterfaceConsole {
                 return dockercommands.CollectDockerCommandGetInstance(input)
             },
@@ -120,7 +121,7 @@ func GetCommands() []application.CommandConfig {
             Example: "--force_stats=1",
         },
         {
-            Alias: "events-send",
+            Alias: agentenums.AgentStepEnum.EVENTS_SEND,
             Service: func(input []string) application.InterfaceConsole {
                 return shippercommands.SendSpooledEventsCommandGetInstance(input)
             },

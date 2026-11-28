@@ -5,14 +5,16 @@ import (
     "fmt"
     "os"
 
-    "siem-client/console"
     "siem-client/src/core/config"
+    "siem-client/console"
+
+    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
 )
 
 func main() {
     if err := config.AppbootLoadenv(); err != nil {
         fmt.Fprintln(os.Stderr, err)
-        os.Exit(2)
+        os.Exit(sharedcommands.EXIT_CODE_INFRASTRUCTURE_ERROR)
     }
     ConsoleMainGetInstance(os.Args, console.GetCommands()).Exec()
 }

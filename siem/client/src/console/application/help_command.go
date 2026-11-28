@@ -8,6 +8,9 @@ import (
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
 )
 
+// HELP_COMMAND_ALIAS el alias de la ayuda: tambien lo que corre ./console sin alias.
+const HELP_COMMAND_ALIAS = "help"
+
 // HelpCommand ./console help (o sin alias): en verde el comando, en amarillo la llamada que se copia.
 type HelpCommand struct {
     commands.AbstractConsoleCommand

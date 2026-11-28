@@ -12,9 +12,7 @@ import (
 
     sharedenums "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
-    "siem-client/src/modules/shared/infrastructure/repositories/configuration"
     sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
-    sharedexceptions "siem-client/src/modules/shared/infrastructure/exceptions"
 
     "siem-client/src/modules/agentconfig/application/checkagentconfig"
     "siem-client/src/modules/agentconfig/application/syncremoteconfig"
@@ -39,12 +37,6 @@ import (
     shipperexceptions "siem-client/src/modules/shipper/domain/exceptions"
 
     "siem-client/src/modules/agent/domain/enums"
-)
-
-const (
-    // cada cuanto se pide al backend la config remota (los monitores del panel)
-    remoteConfigSyncInterval = 60 * time.Second
-    stepRemoteMonitors       = "config-monitors"
 )
 
 // RunAgentCommand ./console agent-run   el agente: un bucle que hasta Ctrl+C (o SIGTERM del servicio) hace
@@ -85,10 +77,9 @@ func (c *RunAgentCommand) Run() {
         c.ExitWithUnexpectedError(err, "RunAgentCommand.Run")
     }
 
-    environment := configuration.GetInstance()
     c.printLine(c.GetBlue(sharedservices.Tr(
         enums.AgentMessageEnum.STARTED_X_X_X_X_X_X_X_X_X_X_X_X,
-        environment.GetAppName(), environment.GetAppVersion(), checkAgentConfigResultDto.GetEndpointUrl(),
+        checkAgentConfigResultDto.GetAppName(), checkAgentConfigResultDto.GetAppVersion(), checkAgentConfigResultDto.GetEndpointUrl(),
         checkAgentConfigResultDto.GetWatchersCount(), checkAgentConfigResultDto.GetCommandsCount(),
         checkAgentConfigResultDto.GetMetricMonitorsCount(), c.getOnOff(checkAgentConfigResultDto.IsConnectionsEnabled()),
         c.getOnOff(checkAgentConfigResultDto.IsInfraVersionsEnabled()),
@@ -96,7 +87,7 @@ func (c *RunAgentCommand) Run() {
         c.getOnOff(checkAgentConfigResultDto.IsRemoteConfigEnabled()),
         checkAgentConfigResultDto.GetCollectIntervalSeconds(), checkAgentConfigResultDto.GetSendIntervalSeconds(),
     )))
-    c.printStepWarningIfChanged(stepRemoteMonitors, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), enums.AgentMessageEnum.PARTS_SEPARATOR))
+    c.printStepWarningIfChanged(enums.AgentStepEnum.CONFIG_MONITORS, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), enums.AgentMessageEnum.PARTS_SEPARATOR))
 
     stopContext, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
     defer stop()
@@ -104,6 +95,7 @@ func (c *RunAgentCommand) Run() {
     collectInterval := time.Duration(checkAgentConfigResultDto.GetCollectIntervalSeconds()) * time.Second
     sendInterval := time.Duration(checkAgentConfigResultDto.GetSendIntervalSeconds()) * time.Second
     var nextCollectAt, nextSendAt time.Time
+    remoteConfigSyncInterval := time.Duration(enums.AgentLimitEnum.REMOTE_CONFIG_SYNC_INTERVAL_SECONDS) * time.Second
     nextSyncAt := time.Now().Add(remoteConfigSyncInterval)
     ticker := time.NewTicker(time.Second)
     defer ticker.Stop()
@@ -137,10 +129,10 @@ func (c *RunAgentCommand) Run() {
     }
 }
 
-// syncRemoteConfig baja del backend los monitores del panel (al arrancar y cada remoteConfigSyncInterval). Si falla,
-// el agente sigue con la ultima config guardada y se avisa una vez.
+// syncRemoteConfig baja del backend los monitores del panel (al arrancar y cada REMOTE_CONFIG_SYNC_INTERVAL_SECONDS).
+// Si falla, el agente sigue con la ultima config guardada y se avisa una vez.
 func (c *RunAgentCommand) syncRemoteConfig() {
-    const step = "config-sync"
+    step := enums.AgentStepEnum.CONFIG_SYNC
     syncRemoteConfigResultDto, err := syncremoteconfig.SyncRemoteConfigServiceGetInstance().Invoke(
         syncremoteconfig.SyncRemoteConfigDtoFromPrimitives(map[string]any{}),
     )
@@ -168,14 +160,14 @@ func (c *RunAgentCommand) printRemoteMonitorsWarnings() {
         checkagentconfig.CheckAgentConfigDtoFromPrimitives(map[string]any{}),
     )
     if err != nil {
-        c.printStepError(stepRemoteMonitors, err)
+        c.printStepError(enums.AgentStepEnum.CONFIG_MONITORS, err)
         return
     }
-    c.printStepWarningIfChanged(stepRemoteMonitors, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), enums.AgentMessageEnum.PARTS_SEPARATOR))
+    c.printStepWarningIfChanged(enums.AgentStepEnum.CONFIG_MONITORS, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), enums.AgentMessageEnum.PARTS_SEPARATOR))
 }
 
 func (c *RunAgentCommand) collectHostMetrics() {
-    const step = "metrics-collect"
+    step := enums.AgentStepEnum.METRICS_COLLECT
     collectHostMetricsResultDto, err := collecthostmetrics.CollectHostMetricsServiceGetInstance().Invoke(
         collecthostmetrics.CollectHostMetricsDtoFromPrimitives(map[string]any{}),
     )
@@ -193,8 +185,8 @@ func (c *RunAgentCommand) collectHostMetrics() {
 // collectConnectionChanges el monitor connections del panel: sin el no hace nada (y olvida la foto). Los procesos que
 // no se han podido leer (sin root) se avisan cuando cambia su numero, no en cada pasada.
 func (c *RunAgentCommand) collectConnectionChanges() {
-    const step = "connections-collect"
-    const stepUnreadable = "connections-processes"
+    step := enums.AgentStepEnum.CONNECTIONS_COLLECT
+    stepUnreadable := enums.AgentStepEnum.CONNECTIONS_PROCESSES
     collectConnectionChangesResultDto, err := collectconnectionchanges.CollectConnectionChangesServiceGetInstance().Invoke(
         collectconnectionchanges.CollectConnectionChangesDtoFromPrimitives(map[string]any{}),
     )
@@ -225,10 +217,10 @@ func (c *RunAgentCommand) collectConnectionChanges() {
 // respuesta, los procesos que no se han podido leer y los fallos parciales de la pasada (warnings) se avisan cuando
 // cambian, no en cada pasada.
 func (c *RunAgentCommand) collectInfraVersions() {
-    const step = "infra-versions-collect"
-    const stepDocker = "infra-versions-docker"
-    const stepUnreadable = "infra-versions-processes"
-    const stepWarnings = "infra-versions-warnings"
+    step := enums.AgentStepEnum.INFRA_VERSIONS_COLLECT
+    stepDocker := enums.AgentStepEnum.INFRA_VERSIONS_DOCKER
+    stepUnreadable := enums.AgentStepEnum.INFRA_VERSIONS_PROCESSES
+    stepWarnings := enums.AgentStepEnum.INFRA_VERSIONS_WARNINGS
     collectInfraVersionsResultDto, err := collectinfraversions.CollectInfraVersionsServiceGetInstance().Invoke(
         collectinfraversions.CollectInfraVersionsDtoFromPrimitives(map[string]any{"agentPid": os.Getpid()}),
     )
@@ -259,7 +251,7 @@ func (c *RunAgentCommand) collectInfraVersions() {
 }
 
 func (c *RunAgentCommand) collectFileLines() {
-    const step = "files-collect"
+    step := enums.AgentStepEnum.FILES_COLLECT
     collectFileLinesResultDto, err := collectfilelines.CollectFileLinesServiceGetInstance().Invoke(
         collectfilelines.CollectFileLinesDtoFromPrimitives(map[string]any{}),
     )
@@ -283,7 +275,7 @@ func (c *RunAgentCommand) collectFileLines() {
 }
 
 func (c *RunAgentCommand) runDueCommands() {
-    const step = "commands-run"
+    step := enums.AgentStepEnum.COMMANDS_RUN
     runDueCommandsResultDto, err := runduecommands.RunDueCommandsServiceGetInstance().Invoke(
         runduecommands.RunDueCommandsDtoFromPrimitives(map[string]any{}),
     )
@@ -301,7 +293,7 @@ func (c *RunAgentCommand) runDueCommands() {
 // collectDocker los cuatro colectores de Docker; con el bloque docker apagado no hacen nada. Si Docker no responde se
 // avisa una vez (como el backend caido) y el resto del agente sigue.
 func (c *RunAgentCommand) collectDocker() {
-    const step = "docker-collect"
+    step := enums.AgentStepEnum.DOCKER_COLLECT
     collectContainerStatesResultDto, err := collectcontainerstates.CollectContainerStatesServiceGetInstance().Invoke(
         collectcontainerstates.CollectContainerStatesDtoFromPrimitives(map[string]any{}),
     )
@@ -351,7 +343,7 @@ func (c *RunAgentCommand) collectDocker() {
 }
 
 func (c *RunAgentCommand) sendSpooledEvents() {
-    const step = "events-send"
+    step := enums.AgentStepEnum.EVENTS_SEND
     sendSpooledEventsResultDto, err := sendspooledevents.SendSpooledEventsServiceGetInstance().Invoke(
         sendspooledevents.SendSpooledEventsDtoFromPrimitives(map[string]any{}),
     )
@@ -376,9 +368,8 @@ func (c *RunAgentCommand) sendSpooledEvents() {
 func (c *RunAgentCommand) printStepError(step string, err error) {
     var agentConfigException *agentconfigexceptions.AgentConfigException
     var shipperException *shipperexceptions.ShipperException
-    var fieldsException *sharedexceptions.FieldsException
     var dockerException *dockerexceptions.DockerException
-    isDomainError := errors.As(err, &agentConfigException) || errors.As(err, &shipperException) || errors.As(err, &fieldsException) ||
+    isDomainError := errors.As(err, &agentConfigException) || errors.As(err, &shipperException) ||
         errors.As(err, &dockerException)
     if !isDomainError {
         c.LogException(err, "RunAgentCommand."+step)

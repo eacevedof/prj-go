@@ -23,6 +23,8 @@ type CheckAgentConfigPrimitives struct {
     RemoteConfigWarnings  []string                       `json:"remote_config_warnings"`
 }
 
+// CheckAgentConfigResultDto ademas de lo que imprime config-check, el resumen que pinta agent-run al arrancar (app,
+// version, cuantos watchers, comandos y metricas, que esta activo y los intervalos), ya calculado por el servicio.
 type CheckAgentConfigResultDto struct {
     configPath            string
     endpointUrl           string
@@ -33,6 +35,17 @@ type CheckAgentConfigResultDto struct {
     connectionsMonitor    map[string]any
     infraVersionsMonitor  map[string]any
     remoteConfigWarnings  []string
+
+    appName                string
+    appVersion             string
+    watchersCount          int
+    commandsCount          int
+    metricMonitorsCount    int
+    isConnectionsEnabled   bool
+    isInfraVersionsEnabled bool
+    isDockerEnabled        bool
+    collectIntervalSeconds int
+    sendIntervalSeconds    int
 }
 
 func CheckAgentConfigResultDtoFromPrimitives(primitives map[string]any) *CheckAgentConfigResultDto {
@@ -57,37 +70,56 @@ func CheckAgentConfigResultDtoFromPrimitives(primitives map[string]any) *CheckAg
         connectionsMonitor:    connectionsMonitor,
         infraVersionsMonitor:  infraVersionsMonitor,
         remoteConfigWarnings:  remoteConfigWarnings,
+
+        appName:                sharedservices.GetTrimmedString(primitives, "appName"),
+        appVersion:             sharedservices.GetTrimmedString(primitives, "appVersion"),
+        watchersCount:          sharedservices.GetInt(primitives, "watchersCount"),
+        commandsCount:          sharedservices.GetInt(primitives, "commandsCount"),
+        metricMonitorsCount:    sharedservices.GetInt(primitives, "metricMonitorsCount"),
+        isConnectionsEnabled:   sharedservices.GetInt(primitives, "isConnectionsEnabled") == 1,
+        isInfraVersionsEnabled: sharedservices.GetInt(primitives, "isInfraVersionsEnabled") == 1,
+        isDockerEnabled:        sharedservices.GetInt(primitives, "isDockerEnabled") == 1,
+        collectIntervalSeconds: sharedservices.GetInt(primitives, "collectIntervalSeconds"),
+        sendIntervalSeconds:    sharedservices.GetInt(primitives, "sendIntervalSeconds"),
     }
+}
+
+func (d *CheckAgentConfigResultDto) GetAppName() string {
+    return d.appName
+}
+
+func (d *CheckAgentConfigResultDto) GetAppVersion() string {
+    return d.appVersion
 }
 
 // IsInfraVersionsEnabled hay un monitor infra_versions en la config remota.
 func (d *CheckAgentConfigResultDto) IsInfraVersionsEnabled() bool {
-    return d.infraVersionsMonitor != nil
+    return d.isInfraVersionsEnabled
 }
 
 // IsConnectionsEnabled hay un monitor connections en la config remota.
 func (d *CheckAgentConfigResultDto) IsConnectionsEnabled() bool {
-    return d.connectionsMonitor != nil
+    return d.isConnectionsEnabled
 }
 
 func (d *CheckAgentConfigResultDto) GetCollectIntervalSeconds() int {
-    return d.agentConfig.CollectIntervalSeconds
+    return d.collectIntervalSeconds
 }
 
 func (d *CheckAgentConfigResultDto) GetSendIntervalSeconds() int {
-    return d.agentConfig.SendIntervalSeconds
+    return d.sendIntervalSeconds
 }
 
 func (d *CheckAgentConfigResultDto) GetWatchersCount() int {
-    return len(d.agentConfig.Watchers)
+    return d.watchersCount
 }
 
 func (d *CheckAgentConfigResultDto) GetCommandsCount() int {
-    return len(d.agentConfig.Commands)
+    return d.commandsCount
 }
 
 func (d *CheckAgentConfigResultDto) GetMetricMonitorsCount() int {
-    return len(d.metricMonitors)
+    return d.metricMonitorsCount
 }
 
 func (d *CheckAgentConfigResultDto) GetRemoteConfigWarnings() []string {
@@ -99,7 +131,7 @@ func (d *CheckAgentConfigResultDto) GetEndpointUrl() string {
 }
 
 func (d *CheckAgentConfigResultDto) IsDockerEnabled() bool {
-    return d.agentConfig.Docker.IsEnabled
+    return d.isDockerEnabled
 }
 
 func (d *CheckAgentConfigResultDto) IsRemoteConfigEnabled() bool {
