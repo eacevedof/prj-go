@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.13 — 2026-11-28
+
+refactor: lo que deja el instalador del cliente en Projects ClientInstallEnum [id 23]
+
+1. Nuevo Projects/Domain/Enums/ClientInstallEnum (servicio, carpetas por sistema, carpetas del instalador y rutas por
+2. defecto), sacado de ClientOsEnum (queda solo con los host_os). Lo leen ClientUninstallCommandBuilder, ProjectDeletedView
+3. y, desde Downloads, InstallInstructionsBuilder y DownloadsTextEnum, que repetian carpetas y nombre del servicio.
+
 ## 0.20.12 — 2026-11-28
 
 refactor: UNEXPECTED_ERROR en SharedMessageEnum [id 23]

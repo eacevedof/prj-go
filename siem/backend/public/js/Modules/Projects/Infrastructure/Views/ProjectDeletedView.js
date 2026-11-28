@@ -1,6 +1,7 @@
 import { Htmler } from "/js/Modules/Shared/Infrastructure/Components/Htmler.js";
 import { TextFormatter } from "/js/Modules/Shared/Infrastructure/Components/TextFormatter.js";
 
+import { ClientInstallEnum } from "/js/Modules/Projects/Domain/Enums/ClientInstallEnum.js";
 import { ClientOsEnum } from "/js/Modules/Projects/Domain/Enums/ClientOsEnum.js";
 import { ProjectsTextEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsTextEnum.js";
 import { ClientUninstallCommandBuilder } from "/js/Modules/Projects/Domain/Services/ClientUninstallCommandBuilder.js";
@@ -79,7 +80,7 @@ export class ProjectDeletedView {
         if (!agent.hostOs) {
             return `<li>${this.#getHtmlAgentTitle(agent.agentName, ProjectsTextEnum.DELETED_HOST_UNKNOWN)}
                 <div class="muted">${h.getEscaped(this.#textFormatter.getFormatted(
-                    ProjectsTextEnum.DELETED_NEVER_SEEN, ClientOsEnum.DEFAULT_PATH_LINUX, ClientOsEnum.DEFAULT_PATH_WINDOWS
+                    ProjectsTextEnum.DELETED_NEVER_SEEN, ClientInstallEnum.DEFAULT_PATH_LINUX, ClientInstallEnum.DEFAULT_PATH_WINDOWS
                 ))}</div>
             </li>`;
         }

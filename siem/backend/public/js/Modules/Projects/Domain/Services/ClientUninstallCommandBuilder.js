@@ -1,3 +1,4 @@
+import { ClientInstallEnum } from "/js/Modules/Projects/Domain/Enums/ClientInstallEnum.js";
 import { ClientOsEnum } from "/js/Modules/Projects/Domain/Enums/ClientOsEnum.js";
 
 const UNIX_PATH_SEPARATOR = "/";
@@ -40,14 +41,14 @@ export class ClientUninstallCommandBuilder {
      */
     getClientPathOrDefault(hostOs, clientPath) {
         if (clientPath) return clientPath;
-        return hostOs === ClientOsEnum.WINDOWS ? ClientOsEnum.DEFAULT_PATH_WINDOWS : ClientOsEnum.DEFAULT_PATH_LINUX;
+        return hostOs === ClientOsEnum.WINDOWS ? ClientInstallEnum.DEFAULT_PATH_WINDOWS : ClientInstallEnum.DEFAULT_PATH_LINUX;
     }
 
     #getUnixCommand(hostOs, clientPath) {
         const lines = [];
         if (hostOs !== ClientOsEnum.MACOS) {
-            lines.push(`sudo systemctl disable --now ${ClientOsEnum.SERVICE_NAME}`);
-            lines.push(`sudo rm -f /etc/systemd/system/${ClientOsEnum.SERVICE_NAME}.service && sudo systemctl daemon-reload`);
+            lines.push(`sudo systemctl disable --now ${ClientInstallEnum.SERVICE_NAME}`);
+            lines.push(`sudo rm -f /etc/systemd/system/${ClientInstallEnum.SERVICE_NAME}.service && sudo systemctl daemon-reload`);
         }
         const installDirectory = this.#getParentDirectory(clientPath, UNIX_PATH_SEPARATOR);
         lines.push(this.#isInstallerDirectory(installDirectory, UNIX_PATH_SEPARATOR)
@@ -59,8 +60,8 @@ export class ClientUninstallCommandBuilder {
     #getWindowsCommand(clientPath) {
         const installDirectory = this.#getParentDirectory(clientPath, WINDOWS_PATH_SEPARATOR);
         return [
-            `Stop-ScheduledTask -TaskName ${ClientOsEnum.SERVICE_NAME} -ErrorAction SilentlyContinue`,
-            `Unregister-ScheduledTask -TaskName ${ClientOsEnum.SERVICE_NAME} -Confirm:$false`,
+            `Stop-ScheduledTask -TaskName ${ClientInstallEnum.SERVICE_NAME} -ErrorAction SilentlyContinue`,
+            `Unregister-ScheduledTask -TaskName ${ClientInstallEnum.SERVICE_NAME} -Confirm:$false`,
             this.#isInstallerDirectory(installDirectory, WINDOWS_PATH_SEPARATOR)
                 ? `Remove-Item -Recurse -Force ${this.#getPowerShellQuoted(installDirectory)}`
                 : `Remove-Item -Force ${this.#getPowerShellQuoted(clientPath)}`,
@@ -74,7 +75,7 @@ export class ClientUninstallCommandBuilder {
 
     #isInstallerDirectory(directory, separator) {
         const directoryName = directory.slice(directory.lastIndexOf(separator) + 1);
-        return ClientOsEnum.INSTALL_DIR_NAMES.includes(directoryName.toLowerCase());
+        return ClientInstallEnum.INSTALL_DIR_NAMES.includes(directoryName.toLowerCase());
     }
 
     #getShellQuoted(value) {
