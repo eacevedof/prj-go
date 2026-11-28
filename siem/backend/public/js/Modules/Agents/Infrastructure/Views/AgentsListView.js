@@ -10,6 +10,8 @@ import { AgentsKeyEnum } from "/js/Modules/Agents/Domain/Enums/AgentsKeyEnum.js"
 import { AgentsTextEnum } from "/js/Modules/Agents/Domain/Enums/AgentsTextEnum.js";
 
 const CSS_HIDDEN = "hidden";
+// el filtro de texto espera a que se deje de escribir (como la tabla de agentes del proyecto)
+const TEXT_FILTER_DEBOUNCE_MS = 300;
 
 /**
  * Pantalla Agentes (#/agents): todos los agentes de todos los proyectos en una tabla de solo lectura (nombre, proyecto,
@@ -27,6 +29,7 @@ export class AgentsListView {
     #textFormatter;
     #navigationView;
     #elements = {};
+    #textFilterTimeoutId = null;
 
     constructor() {
         this.#dispatcher = Dispatcher.getInstance();
@@ -58,13 +61,10 @@ export class AgentsListView {
         const h = this.#htmler;
         this.#elements.selectFilterAllAgentStatus.innerHTML = `<option value="">${h.getEscaped(AgentsTextEnum.STATUS_ALL)}</option>`
             + AgentStatusEnum.VALUES.map((status) => `<option value="${h.getEscaped(status)}">${h.getEscaped(AgentsTextEnum.STATUS_LABELS[status])}</option>`).join("");
-        this.#elements.formAllAgentsFilters.addEventListener("submit", (event) => event.preventDefault());
-        this.#elements.inputFilterAllAgentText.addEventListener("input", () => this.#dispatchFiltersChanged());
+        this.#elements.formAllAgentsFilters.addEventListener("submit", (event) => this.#onFiltersSubmit(event));
+        this.#elements.inputFilterAllAgentText.addEventListener("input", () => this.#onTextFilterInput());
         this.#elements.selectFilterAllAgentStatus.addEventListener("change", () => this.#dispatchFiltersChanged());
-        this.#elements.buttonClearAllAgentsFilters.addEventListener("click", () => {
-            this.#elements.formAllAgentsFilters.reset();
-            this.#dispatchFiltersChanged();
-        });
+        this.#elements.buttonClearAllAgentsFilters.addEventListener("click", () => this.#onClearFiltersClick());
     }
 
     /**
@@ -133,6 +133,23 @@ export class AgentsListView {
             <td class="num">${h.getEscaped(agent[AgentsKeyEnum.CRITICALS_24H] ?? 0)}</td>
             <td class="row-actions is-compact"><a class="button button-small button-view" href="${h.getEscaped(projectHash)}">${h.getEscaped(AgentsTextEnum.OPEN_PROJECT)}</a></td>
         </tr>`;
+    }
+
+    #onFiltersSubmit(event) {
+        event.preventDefault();
+        clearTimeout(this.#textFilterTimeoutId);
+        this.#dispatchFiltersChanged();
+    }
+
+    #onTextFilterInput() {
+        clearTimeout(this.#textFilterTimeoutId);
+        this.#textFilterTimeoutId = setTimeout(() => this.#dispatchFiltersChanged(), TEXT_FILTER_DEBOUNCE_MS);
+    }
+
+    #onClearFiltersClick() {
+        clearTimeout(this.#textFilterTimeoutId);
+        this.#elements.formAllAgentsFilters.reset();
+        this.#dispatchFiltersChanged();
     }
 
     #dispatchFiltersChanged() {

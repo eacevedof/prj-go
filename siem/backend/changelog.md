@@ -3,6 +3,13 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.17 — 2026-11-28
+
+refactor: filtro de texto de la pantalla Agentes con debounce de 300 ms [otros: AgentsListView]
+
+1. AgentsListView refiltraba a cada tecla; ahora espera 300 ms como AgentsTableView (enviar el formulario o limpiar
+2. filtros aplican al momento y cancelan el pendiente).
+
 ## 0.20.16 — 2026-11-28
 
 refactor: enlaces al visor de eventos con NavigationView.getEventsHash [id 36]
