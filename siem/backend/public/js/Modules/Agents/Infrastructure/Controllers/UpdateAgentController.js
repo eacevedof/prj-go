@@ -73,7 +73,7 @@ export class UpdateAgentController {
             this.#navigationView.renderCurrentScreen();
         }
         catch (error) {
-            this.#agentFormView.renderBusy(false);
+            this.#agentFormView.renderIdle();
             if (error instanceof AgentsException && error.getCode() === HttpCodeEnum.UNAUTHORIZED) {
                 this.#dispatcher.dispatch(SessionEventEnum.SESSION_EXPIRED);
                 return;

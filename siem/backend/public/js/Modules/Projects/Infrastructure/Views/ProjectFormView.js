@@ -108,12 +108,15 @@ export class ProjectFormView {
         this.#elements.pProjectFormErrors.classList.toggle(CSS_HIDDEN, errors.length === 0);
     }
 
-    /**
-     * @param {boolean} isBusy
-     */
-    renderBusy(isBusy) {
-        this.#elements.buttonProjectSubmit.disabled = isBusy;
-        this.#elements.buttonProjectCancel.disabled = isBusy;
+    // guardando: sin volver a enviar ni cerrar hasta que conteste la API
+    renderBusy() {
+        this.#elements.buttonProjectSubmit.disabled = true;
+        this.#elements.buttonProjectCancel.disabled = true;
+    }
+
+    renderIdle() {
+        this.#elements.buttonProjectSubmit.disabled = false;
+        this.#elements.buttonProjectCancel.disabled = false;
     }
 
     #openDialog() {
@@ -133,7 +136,7 @@ export class ProjectFormView {
         this.#editingProjectId = "";
         this.#renderFormTitle();
         this.renderErrors([]);
-        this.renderBusy(false);
+        this.renderIdle();
     }
 
     /**
@@ -149,7 +152,7 @@ export class ProjectFormView {
     #onProjectSubmit(event) {
         event.preventDefault();
         this.renderErrors([]);
-        this.renderBusy(true);
+        this.renderBusy();
         const project = {
             projectName: this.#elements.inputProjectName.value,
             projectDescription: this.#elements.textareaProjectDescription.value,

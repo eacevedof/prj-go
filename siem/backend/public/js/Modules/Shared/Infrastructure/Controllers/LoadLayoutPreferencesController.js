@@ -28,10 +28,14 @@ export class LoadLayoutPreferencesController {
 
     invoke() {
         try {
-            this.#layoutView.renderSidenavCollapsed(this.#preferencesStorer.isSidenavCollapsed());
+            if (this.#preferencesStorer.isSidenavCollapsed()) {
+                this.#layoutView.renderSidenavCollapsed();
+                return;
+            }
+            this.#layoutView.renderSidenavExpanded();
         }
         catch (error) {
-            this.#layoutView.renderSidenavCollapsed(false);
+            this.#layoutView.renderSidenavExpanded();
         }
     }
 }

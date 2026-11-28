@@ -59,11 +59,13 @@ export class LayoutView {
         window.addEventListener("hashchange", () => this.#closeMenu());
     }
 
-    /**
-     * @param {boolean} isSidenavCollapsed el plegado que dejo este navegador (LoadLayoutPreferencesController)
-     */
-    renderSidenavCollapsed(isSidenavCollapsed) {
-        this.#elements.divApp.classList.toggle(CSS_COLLAPSED, isSidenavCollapsed);
+    // el plegado que dejo este navegador (LoadLayoutPreferencesController)
+    renderSidenavCollapsed() {
+        this.#elements.divApp.classList.add(CSS_COLLAPSED);
+    }
+
+    renderSidenavExpanded() {
+        this.#elements.divApp.classList.remove(CSS_COLLAPSED);
     }
 
     /**

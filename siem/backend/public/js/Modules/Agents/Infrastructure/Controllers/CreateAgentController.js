@@ -91,7 +91,7 @@ export class CreateAgentController {
      * @returns {Promise<CreateAgentResultDto|null>}
      */
     async #getCreatedAgentOrNull(request) {
-        this.#agentFormView.renderBusy(true);
+        this.#agentFormView.renderBusy();
         try {
             return await CreateAgentService.getInstance().invoke(
                 CreateAgentDto.fromPrimitives({
@@ -116,7 +116,7 @@ export class CreateAgentController {
             return null;
         }
         finally {
-            this.#agentFormView.renderBusy(false);
+            this.#agentFormView.renderIdle();
         }
     }
 }

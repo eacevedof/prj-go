@@ -129,7 +129,7 @@ export class AgentFormView {
         }
         this.#renderFormMode();
         this.renderErrors([]);
-        this.renderBusy(false);
+        this.renderIdle();
     }
 
     /**
@@ -225,12 +225,15 @@ export class AgentFormView {
         this.#elements.pAgentFormErrors.classList.toggle(CSS_HIDDEN, errors.length === 0);
     }
 
-    /**
-     * @param {boolean} isBusy
-     */
-    renderBusy(isBusy) {
-        this.#elements.buttonAgentSubmit.disabled = isBusy;
-        this.#elements.buttonAgentCancel.disabled = isBusy;
+    // guardando: sin volver a enviar ni cerrar hasta que conteste la API
+    renderBusy() {
+        this.#elements.buttonAgentSubmit.disabled = true;
+        this.#elements.buttonAgentCancel.disabled = true;
+    }
+
+    renderIdle() {
+        this.#elements.buttonAgentSubmit.disabled = false;
+        this.#elements.buttonAgentCancel.disabled = false;
     }
 
     #hideToken() {
@@ -273,7 +276,7 @@ export class AgentFormView {
     #onAgentSubmit(event) {
         event.preventDefault();
         this.renderErrors([]);
-        this.renderBusy(true);
+        this.renderBusy();
         const agentUuid = this.#elements.hiddenAgentUuid.value;
         if (!agentUuid) {
             this.#dispatcher.dispatch(this.#createRequestedEvent, {

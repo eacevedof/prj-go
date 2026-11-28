@@ -221,14 +221,18 @@ export class NavigationView {
     }
 
     /**
-     * @param {boolean} isAutoRefreshed
      * @param {string} renderedAt "YYYY-MM-DD HH:MM:SS" UTC del ultimo pintado
-     * @param {number} intervalSeconds
+     * @param {number} intervalSeconds cada cuanto se repinta sola
      */
-    renderRefreshInfo(isAutoRefreshed, renderedAt, intervalSeconds) {
-        this.#elements.spanRefreshInfo.textContent = isAutoRefreshed
-            ? this.#textFormatter.getFormatted(SharedTextEnum.REFRESH_INFO_AUTO, renderedAt, intervalSeconds)
-            : this.#textFormatter.getFormatted(SharedTextEnum.REFRESH_INFO_OFF, renderedAt);
+    renderAutoRefreshInfo(renderedAt, intervalSeconds) {
+        this.#elements.spanRefreshInfo.textContent = this.#textFormatter.getFormatted(SharedTextEnum.REFRESH_INFO_AUTO, renderedAt, intervalSeconds);
+    }
+
+    /**
+     * @param {string} renderedAt "YYYY-MM-DD HH:MM:SS" UTC del ultimo pintado; la pantalla no se repinta sola
+     */
+    renderRefreshOffInfo(renderedAt) {
+        this.#elements.spanRefreshInfo.textContent = this.#textFormatter.getFormatted(SharedTextEnum.REFRESH_INFO_OFF, renderedAt);
     }
 
     /**

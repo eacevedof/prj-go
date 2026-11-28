@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.10 — 2026-11-28
+
+refactor: sin argumentos flag en vistas de Shared, Projects y Agents [id 22]
+
+1. NavigationView renderRefreshInfo(isAutoRefreshed, ...) -> renderAutoRefreshInfo / renderRefreshOffInfo;
+2. LayoutView renderSidenavCollapsed(bool) -> renderSidenavCollapsed / renderSidenavExpanded; AgentFormView y
+3. ProjectFormView renderBusy(isBusy) -> renderBusy / renderIdle (tech-debt 25). Los controllers eligen el metodo.
+
 ## 0.20.9 — 2026-11-28
 
 refactor: equivalencias de tiempo compartidas en TimeUnitEnum [id 20]

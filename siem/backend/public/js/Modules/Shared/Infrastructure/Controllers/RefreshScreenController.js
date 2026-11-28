@@ -43,11 +43,14 @@ export class RefreshScreenController {
      */
     invoke(request) {
         this.#cancel();
-        const isAutoRefreshed = request.isAutoRefreshed === true;
-        const intervalSeconds = Number(request.intervalSeconds) > 0 ? Number(request.intervalSeconds) : RefreshEnum.INTERVAL_SECONDS;
-        this.#navigationView.renderRefreshInfo(isAutoRefreshed, this.#dateTimer.getUtcDateTimeNow(), intervalSeconds);
-        if (!isAutoRefreshed) return;
+        const renderedAt = this.#dateTimer.getUtcDateTimeNow();
+        if (request.isAutoRefreshed !== true) {
+            this.#navigationView.renderRefreshOffInfo(renderedAt);
+            return;
+        }
 
+        const intervalSeconds = Number(request.intervalSeconds) > 0 ? Number(request.intervalSeconds) : RefreshEnum.INTERVAL_SECONDS;
+        this.#navigationView.renderAutoRefreshInfo(renderedAt, intervalSeconds);
         this.#timeoutId = setTimeout(() => this.#navigationView.renderCurrentScreen(), intervalSeconds * TimeUnitEnum.MILLISECONDS_PER_SECOND);
     }
 

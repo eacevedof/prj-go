@@ -70,7 +70,7 @@ export class CreateProjectController {
             this.#navigationView.renderCurrentScreen();
         }
         catch (error) {
-            this.#projectFormView.renderBusy(false);
+            this.#projectFormView.renderIdle();
             if (error instanceof ProjectsException && error.getCode() === HttpCodeEnum.UNAUTHORIZED) {
                 this.#dispatcher.dispatch(SessionEventEnum.SESSION_EXPIRED);
                 return;
