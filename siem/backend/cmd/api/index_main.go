@@ -40,10 +40,10 @@ func (m *IndexMain) ServeHTTP(responseWriter http.ResponseWriter, request *http.
         }
     }()
 
-    m.exec(httpRequester).EchoHeadersAndBody(responseWriter)
+    m.getHttpResponder(httpRequester).EchoHeadersAndBody(responseWriter)
 }
 
-func (m *IndexMain) exec(httpRequester *httprequester.HttpRequester) *httpresponder.HttpResponder {
+func (m *IndexMain) getHttpResponder(httpRequester *httprequester.HttpRequester) *httpresponder.HttpResponder {
     requestMethod := httpRequester.GetRequestMethod()
     if requestMethod == enums.HttpEnum.METHOD_OPTIONS {
         return m.getWithCommonHeaders(httpRequester, httpresponder.NoContent())

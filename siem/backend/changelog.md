@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.39 — 2026-11-28
+
+refactor: nombres por lo que devuelven en IndexMain y en la carga del .env [id 6]
+
+IndexMain.exec devuelve el HttpResponder -> getHttpResponder. En core/config los privados appboot* pasan a loadEnvFile, getEnvFileValue, failIfMissingRequiredEnvKeys y getMissingEnvKeys (solo renombrados: siguen siendo funciones de paquete, bloqueado 44). Ficheros: cmd/api/index_main.go, src/core/config/global.go.
+
 ## 0.20.38 — 2026-11-28
 
 refactor: version de la app en constantes privadas appVersion/appVersionUpdate [id 1]

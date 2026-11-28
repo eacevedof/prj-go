@@ -24,8 +24,8 @@ var (
 // en el entorno, arranca.
 func AppbootLoadenv() error {
     pathEnv := filepath.Join(boot.BootPathsEnum.PATH_ROOT, ".env")
-    appbootLoadenvfile(pathEnv)
-    return appbootAssertrequiredenvkeys(pathEnv)
+    loadEnvFile(pathEnv)
+    return failIfMissingRequiredEnvKeys(pathEnv)
 }
 
 // Lgerr storage/logs/YYYY-MM-DD-<type>.log (mismo esquema que LogTrait/Logger).
@@ -55,7 +55,7 @@ func Tr(msgId string, args ...any) string {
     return translatedMessage
 }
 
-func appbootLoadenvfile(pathEnv string) {
+func loadEnvFile(pathEnv string) {
     envFile, err := os.Open(pathEnv)
     if err != nil {
         return
@@ -85,13 +85,13 @@ func appbootLoadenvfile(pathEnv string) {
         if _, isSet := os.LookupEnv(name); isSet {
             continue
         }
-        _ = os.Setenv(name, replacer.Replace(appbootGetenvfilevalue(value)))
+        _ = os.Setenv(name, replacer.Replace(getEnvFileValue(value)))
     }
 }
 
-// appbootGetenvfilevalue valor tal cual lo escribiria dotenv: entre comillas ("x" o 'x') se toma el interior literal;
+// getEnvFileValue valor tal cual lo escribiria dotenv: entre comillas ("x" o 'x') se toma el interior literal;
 // sin comillas se corta el comentario en linea (" # ..." o un valor que empieza por "#").
-func appbootGetenvfilevalue(rawValue string) string {
+func getEnvFileValue(rawValue string) string {
     value := strings.TrimSpace(rawValue)
     if matches := quotedEnvValuePattern.FindStringSubmatch(value); matches != nil {
         // equivale a /^(["'])(.*)\1/: el interior hasta la ULTIMA comilla igual a la de apertura
@@ -102,8 +102,8 @@ func appbootGetenvfilevalue(rawValue string) string {
     return strings.TrimSpace(envCommentPattern.ReplaceAllString(value, ""))
 }
 
-func appbootAssertrequiredenvkeys(pathEnv string) error {
-    missingKeys := appbootGetmissingenvkeys()
+func failIfMissingRequiredEnvKeys(pathEnv string) error {
+    missingKeys := getMissingEnvKeys()
     if len(missingKeys) == 0 {
         return nil
     }
@@ -115,8 +115,8 @@ func appbootAssertrequiredenvkeys(pathEnv string) error {
     return fmt.Errorf("appboot_loadenv: required env keys not set (%s): %s", strings.Join(missingKeys, ", "), reason)
 }
 
-// appbootGetmissingenvkeys claves obligatorias ausentes o vacias.
-func appbootGetmissingenvkeys() []string {
+// getMissingEnvKeys claves obligatorias ausentes o vacias.
+func getMissingEnvKeys() []string {
     requiredKeys := []string{
         enums.AppEnvKeyEnum.APP_ENV,
         enums.AppEnvKeyEnum.APP_DOMAIN,
