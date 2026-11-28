@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.8 — 2026-11-28
+
+fix: sin config_hash la config remota se compara por contenido y no cuenta como cambiada en cada pasada [id 71]
+
+Con config_hash vacio isChanged era siempre true: se reescribia state/remote-config.json y se avisaba 'updated' cada 60 s. La regla pasa a RemoteConfigParser.IsRemoteConfigChanged (hash si lo hay; si no, los monitores) con su test. Ficheros: sync_remote_config_service.go, remote_config_parser.go, remote_config_test.go.
+
 ## 0.6.7 — 2026-11-28
 
 fix: DockerConfigEntity.ToPrimitives devuelve copias, no punteros a sus campos privados [id 70]

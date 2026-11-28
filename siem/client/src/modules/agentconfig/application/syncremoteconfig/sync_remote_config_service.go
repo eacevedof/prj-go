@@ -70,8 +70,7 @@ func (s *SyncRemoteConfigService) Invoke(syncRemoteConfigDto *SyncRemoteConfigDt
         savedRemoteConfig = map[string]any{}
     }
     configHash := sharedservices.GetTrimmedString(remoteConfig, enums.RemoteConfigKeyEnum.CONFIG_HASH)
-    _, hasSavedMonitors := savedRemoteConfig[enums.RemoteConfigKeyEnum.MONITORS]
-    isChanged := !hasSavedMonitors || configHash == "" || configHash != sharedservices.GetTrimmedString(savedRemoteConfig, enums.RemoteConfigKeyEnum.CONFIG_HASH)
+    isChanged := s.remoteConfigParser.IsRemoteConfigChanged(remoteConfig, savedRemoteConfig)
     if isChanged {
         remoteConfig[enums.RemoteConfigKeyEnum.SYNCED_AT] = time.Now().UTC().Format(sharedenums.DateTimeFormatEnum.STATE_DATE_TIME)
         if err := s.stateWriterJsonRepository.SaveState(statePath, enums.RemoteConfigKeyEnum.STATE_FILE, remoteConfig); err != nil {

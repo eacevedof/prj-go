@@ -3,6 +3,7 @@ package services
 import (
     "encoding/json"
     "errors"
+    "reflect"
     "strings"
 
     sharedservices "siem-client/src/modules/shared/domain/services"
@@ -61,6 +62,20 @@ func (p *RemoteConfigParser) GetRemoteConfigOrFail(responseBody string) (map[str
         enums.RemoteConfigKeyEnum.CONFIG_HASH: sharedservices.GetTrimmedString(data, enums.RemoteConfigKeyEnum.CONFIG_HASH),
         enums.RemoteConfigKeyEnum.MONITORS:    rawMonitors,
     }, nil
+}
+
+// IsRemoteConfigChanged la config que acaba de llegar es distinta de la guardada. Con config_hash se compara el hash;
+// si el backend no lo manda, el contenido (los monitores): sin hash no puede ser "cambiada" en cada pasada.
+func (p *RemoteConfigParser) IsRemoteConfigChanged(remoteConfig map[string]any, savedRemoteConfig map[string]any) bool {
+    savedMonitors, hasSavedMonitors := savedRemoteConfig[enums.RemoteConfigKeyEnum.MONITORS]
+    if !hasSavedMonitors {
+        return true
+    }
+    configHash := sharedservices.GetTrimmedString(remoteConfig, enums.RemoteConfigKeyEnum.CONFIG_HASH)
+    if configHash != "" {
+        return configHash != sharedservices.GetTrimmedString(savedRemoteConfig, enums.RemoteConfigKeyEnum.CONFIG_HASH)
+    }
+    return !reflect.DeepEqual(remoteConfig[enums.RemoteConfigKeyEnum.MONITORS], savedMonitors)
 }
 
 // GetRemoteMonitorEntities los monitores de una config remota guardada (state/remote-config.json ya decodificado).

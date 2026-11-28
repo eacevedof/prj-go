@@ -111,3 +111,26 @@ func TestLocalWatcherMatchAndSeverityAreValidated(t *testing.T) {
     tests.AssertStringContainsString(t, "watcher logs: match is not a valid regex", errors)
     tests.AssertStringContainsString(t, "watcher logs: severity must be debug, info, warning, error or critical", errors)
 }
+
+func TestRemoteConfigWithoutHashIsComparedByContent(t *testing.T) {
+    remoteConfigParser := services.RemoteConfigParserGetInstance()
+    monitors := []any{map[string]any{"monitor_uuid": "monitor-1", "monitor_type": "disk"}}
+    otherMonitors := []any{map[string]any{"monitor_uuid": "monitor-2", "monitor_type": "disk"}}
+
+    // sin nada guardado: siempre cambia
+    tests.AssertEquals(t, true, remoteConfigParser.IsRemoteConfigChanged(map[string]any{"config_hash": "abc", "monitors": monitors}, map[string]any{}))
+    // con hash: manda el hash
+    tests.AssertEquals(t, false, remoteConfigParser.IsRemoteConfigChanged(
+        map[string]any{"config_hash": "abc", "monitors": monitors}, map[string]any{"config_hash": "abc", "monitors": monitors},
+    ))
+    tests.AssertEquals(t, true, remoteConfigParser.IsRemoteConfigChanged(
+        map[string]any{"config_hash": "def", "monitors": monitors}, map[string]any{"config_hash": "abc", "monitors": monitors},
+    ))
+    // sin hash: el contenido (antes cambiaba en cada pasada)
+    tests.AssertEquals(t, false, remoteConfigParser.IsRemoteConfigChanged(
+        map[string]any{"config_hash": "", "monitors": monitors}, map[string]any{"config_hash": "", "monitors": monitors},
+    ))
+    tests.AssertEquals(t, true, remoteConfigParser.IsRemoteConfigChanged(
+        map[string]any{"config_hash": "", "monitors": otherMonitors}, map[string]any{"config_hash": "", "monitors": monitors},
+    ))
+}
