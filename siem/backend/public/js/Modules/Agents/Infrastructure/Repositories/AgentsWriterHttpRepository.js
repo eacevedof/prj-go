@@ -1,7 +1,6 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
 
-const PATH_PROJECTS = "/api/v1/projects";
-const PATH_AGENTS = "/api/v1/agents";
 const PATH_AGENTS_SEGMENT = "agents";
 const PATH_TOKEN_SEGMENT = "token";
 
@@ -27,7 +26,7 @@ export class AgentsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async createAgentInProject(projectUuid, agent, dashboardToken) {
-        return this.#httpRequester.postResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}/${PATH_AGENTS_SEGMENT}`, agent, dashboardToken);
+        return this.#httpRequester.postResult(`${ApiPathEnum.PROJECTS}/${encodeURIComponent(projectUuid)}/${PATH_AGENTS_SEGMENT}`, agent, dashboardToken);
     }
 
     /**
@@ -37,7 +36,7 @@ export class AgentsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async updateAgentByAgentUuid(agentUuid, agent, dashboardToken) {
-        return this.#httpRequester.putResult(`${PATH_AGENTS}/${encodeURIComponent(agentUuid)}`, agent, dashboardToken);
+        return this.#httpRequester.putResult(`${ApiPathEnum.AGENTS}/${encodeURIComponent(agentUuid)}`, agent, dashboardToken);
     }
 
     /**
@@ -46,7 +45,7 @@ export class AgentsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async renewAgentTokenByAgentUuid(agentUuid, dashboardToken) {
-        return this.#httpRequester.postResult(`${PATH_AGENTS}/${encodeURIComponent(agentUuid)}/${PATH_TOKEN_SEGMENT}`, {}, dashboardToken);
+        return this.#httpRequester.postResult(`${ApiPathEnum.AGENTS}/${encodeURIComponent(agentUuid)}/${PATH_TOKEN_SEGMENT}`, {}, dashboardToken);
     }
 
     /**
@@ -55,6 +54,6 @@ export class AgentsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async deleteAgentByAgentUuid(agentUuid, dashboardToken) {
-        return this.#httpRequester.deleteResult(`${PATH_AGENTS}/${encodeURIComponent(agentUuid)}`, dashboardToken);
+        return this.#httpRequester.deleteResult(`${ApiPathEnum.AGENTS}/${encodeURIComponent(agentUuid)}`, dashboardToken);
     }
 }

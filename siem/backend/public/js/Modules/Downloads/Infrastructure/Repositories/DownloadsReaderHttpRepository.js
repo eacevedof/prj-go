@@ -1,6 +1,5 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
-
-const PATH_DOWNLOADS = "/api/v1/downloads";
 
 export class DownloadsReaderHttpRepository {
 
@@ -22,6 +21,6 @@ export class DownloadsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getDownloads(dashboardToken) {
-        return this.#httpRequester.getResult(PATH_DOWNLOADS, {}, dashboardToken);
+        return this.#httpRequester.getResult(ApiPathEnum.DOWNLOADS, {}, dashboardToken);
     }
 }

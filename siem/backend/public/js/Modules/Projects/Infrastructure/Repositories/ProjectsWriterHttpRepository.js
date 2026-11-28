@@ -1,6 +1,5 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
-
-const PATH_PROJECTS = "/api/v1/projects";
 
 export class ProjectsWriterHttpRepository {
 
@@ -23,7 +22,7 @@ export class ProjectsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async createProject(project, dashboardToken) {
-        return this.#httpRequester.postResult(PATH_PROJECTS, project, dashboardToken);
+        return this.#httpRequester.postResult(ApiPathEnum.PROJECTS, project, dashboardToken);
     }
 
     /**
@@ -33,7 +32,7 @@ export class ProjectsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async updateProjectByProjectUuid(projectUuid, project, dashboardToken) {
-        return this.#httpRequester.putResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}`, project, dashboardToken);
+        return this.#httpRequester.putResult(`${ApiPathEnum.PROJECTS}/${encodeURIComponent(projectUuid)}`, project, dashboardToken);
     }
 
     /**
@@ -42,6 +41,6 @@ export class ProjectsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async deleteProjectByProjectUuid(projectUuid, dashboardToken) {
-        return this.#httpRequester.deleteResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}`, dashboardToken);
+        return this.#httpRequester.deleteResult(`${ApiPathEnum.PROJECTS}/${encodeURIComponent(projectUuid)}`, dashboardToken);
     }
 }

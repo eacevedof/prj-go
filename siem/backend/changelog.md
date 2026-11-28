@@ -3,6 +3,13 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.11 — 2026-11-28
+
+refactor: rutas de la API en Shared ApiPathEnum [id 23]
+
+1. Nuevo Shared/Domain/Enums/ApiPathEnum con todas las rutas /api/v1/...; lo usan los repos HTTP de Session, Projects,
+2. Agents y Downloads, y AgentsIngestEnum. Los de Dashboard, Monitors, Cves y Events quedan para quien los integre.
+
 ## 0.20.10 — 2026-11-28
 
 refactor: sin argumentos flag en vistas de Shared, Projects y Agents [id 22]

@@ -1,6 +1,5 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
-
-const PATH_AGENTS = "/api/v1/agents";
 
 export class AgentsReaderHttpRepository {
 
@@ -22,6 +21,6 @@ export class AgentsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getAllAgents(dashboardToken) {
-        return this.#httpRequester.getResult(PATH_AGENTS, {}, dashboardToken);
+        return this.#httpRequester.getResult(ApiPathEnum.AGENTS, {}, dashboardToken);
     }
 }

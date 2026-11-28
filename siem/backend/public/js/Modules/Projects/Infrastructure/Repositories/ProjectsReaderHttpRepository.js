@@ -1,6 +1,5 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
-
-const PATH_PROJECTS = "/api/v1/projects";
 
 export class ProjectsReaderHttpRepository {
 
@@ -23,6 +22,6 @@ export class ProjectsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getProjectDetailByProjectUuid(projectUuid, dashboardToken) {
-        return this.#httpRequester.getResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}`, {}, dashboardToken);
+        return this.#httpRequester.getResult(`${ApiPathEnum.PROJECTS}/${encodeURIComponent(projectUuid)}`, {}, dashboardToken);
     }
 }
