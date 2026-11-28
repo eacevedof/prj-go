@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.3 — 2026-11-28
+
+fix: una sesion corrupta en sessionStorage cuenta como ausente [id 64]
+
+1. SessionStorer.getSession hacia JSON.parse sin proteger y el arranque se quedaba en blanco. Lo captura main.js (el
+2. punto de entrada, unico que ya captura): borra la sesion y muestra la entrada. SessionStorer sigue sin capturar
+3. (norma de componentes); tras borrarla, el resto de controllers leen una sesion valida o ninguna.
+
 ## 0.20.2 — 2026-11-28
 
 fix: la pantalla Agentes emite SCREEN_RENDERED [id 63]

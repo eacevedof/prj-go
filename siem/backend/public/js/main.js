@@ -101,12 +101,30 @@ const start = async function () {
         ShowDocsController,
     ].forEach((controller) => controller.getInstance().init());
 
-    const dashboardToken = SessionStorer.getInstance().getDashboardToken();
+    const dashboardToken = getStoredDashboardToken(SessionStorer.getInstance());
     if (!dashboardToken) {
         AuthView.getInstance().show();
         return;
     }
     Dispatcher.getInstance().dispatch(SessionEventEnum.LOG_IN_REQUESTED, { dashboardToken });
+};
+
+/**
+ * Token guardado en la pestaña. Una sesion corrupta (JSON roto en sessionStorage) cuenta como ausente y se borra:
+ * sale la entrada en vez de una pantalla en blanco. Se captura aqui, en el arranque, porque un componente no captura
+ * (SessionStorer) y, una vez borrada, el resto de controllers ya leen una sesion valida o ninguna.
+ * @param {SessionStorer} sessionStorer
+ * @returns {string} "" si no hay sesion o estaba corrupta
+ */
+const getStoredDashboardToken = function (sessionStorer) {
+    try {
+        return sessionStorer.getDashboardToken();
+    }
+    catch (error) {
+        console.error("main.getStoredDashboardToken", error);
+        sessionStorer.removeSession();
+        return "";
+    }
 };
 
 start().catch((error) => {
