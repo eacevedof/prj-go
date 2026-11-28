@@ -3,8 +3,9 @@ package services
 import (
     "testing"
 
-    "siem-backend/src/modules/dashboard/domain/services"
     "siem-backend/tests"
+
+    "siem-backend/src/modules/dashboard/domain/services"
 )
 
 func TestProjectHealth(t *testing.T) {

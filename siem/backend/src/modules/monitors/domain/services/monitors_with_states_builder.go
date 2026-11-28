@@ -6,8 +6,8 @@ import (
 
     sharedservices "siem-backend/src/modules/shared/domain/services"
 
-    "siem-backend/src/modules/monitors/domain/entities"
     "siem-backend/src/modules/monitors/domain/enums"
+    "siem-backend/src/modules/monitors/domain/entities"
 )
 
 // MonitorsWithStatesBuilder junta los monitores de un proyecto con su ultimo valor en cada agente (las filas de

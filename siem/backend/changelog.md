@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.57 — 2026-11-28
+
+refactor: orden de imports en monitors_with_states_builder y project_health_resolver_test [id 7]
+
+Enum antes que Entity en el grupo de monitors y el paquete tests en su propio grupo tras la stdlib, como el resto de tests.
+
 ## 0.20.56 — 2026-11-28
 
 refactor: nombres CQS de los metodos que pueden abortar o que aplican umbrales [id 6]
