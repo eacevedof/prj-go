@@ -39,6 +39,11 @@ var AgentConfigMessageEnum = struct {
     REMOTE_CONFIG_UNAVAILABLE_X       string
     REMOTE_CONFIG_UNEXPECTED_STATUS_X string
     REMOTE_CONFIG_IS_NOT_VALID_X      string
+    // por que no vale la respuesta de la config remota (va en REMOTE_CONFIG_IS_NOT_VALID_X)
+    REMOTE_RESPONSE_IS_NOT_JSON         string
+    REMOTE_RESPONSE_DATA_IS_MISSING     string
+    REMOTE_RESPONSE_MONITORS_NOT_ARRAY  string
+    REMOTE_RESPONSE_MONITORS_NOT_OBJECTS string
 }{
     CONFIG_FILE_X_NOT_FOUND:         "Config file {0} not found (copy config/siem-client.example.json)",
     CONFIG_FILE_X_IS_NOT_VALID_X:    "Config file {0} is not valid: {1}",
@@ -75,4 +80,8 @@ var AgentConfigMessageEnum = struct {
     REMOTE_CONFIG_UNAVAILABLE_X:       "Remote config unavailable (using the last one saved): {0}",
     REMOTE_CONFIG_UNEXPECTED_STATUS_X: "Remote config: backend answered {0} (using the last one saved)",
     REMOTE_CONFIG_IS_NOT_VALID_X:      "Remote config: unexpected response (using the last one saved): {0}",
+    REMOTE_RESPONSE_IS_NOT_JSON:          "response is not json",
+    REMOTE_RESPONSE_DATA_IS_MISSING:      "data is missing",
+    REMOTE_RESPONSE_MONITORS_NOT_ARRAY:   "data.monitors must be an array",
+    REMOTE_RESPONSE_MONITORS_NOT_OBJECTS: "data.monitors must contain objects",
 }

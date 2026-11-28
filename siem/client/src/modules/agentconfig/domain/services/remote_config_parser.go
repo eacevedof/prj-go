@@ -12,11 +12,6 @@ import (
     "siem-client/src/modules/agentconfig/domain/entities"
 )
 
-const (
-    ingestPathSuffix      = "/ingest-batches"
-    agentConfigPathSuffix = "/agent-config"
-)
-
 // RemoteConfigParser lo que tiene de regla la config remota: de donde se baja y que forma tiene que traer.
 type RemoteConfigParser struct{}
 
@@ -27,14 +22,16 @@ func RemoteConfigParserGetInstance() *RemoteConfigParser {
 // GetAgentConfigUrl la url de la config remota sale de la de ingesta (APP_SIEM_ENDPOINT_URL) cambiando el final
 // /ingest-batches por /agent-config. Si la de ingesta no acaba asi, se cambia su ultimo tramo.
 func (p *RemoteConfigParser) GetAgentConfigUrl(ingestEndpointUrl string) string {
-    endpointUrl := strings.TrimRight(strings.TrimSpace(ingestEndpointUrl), "/")
-    if strings.HasSuffix(endpointUrl, ingestPathSuffix) {
-        return strings.TrimSuffix(endpointUrl, ingestPathSuffix) + agentConfigPathSuffix
+    endpointUrl := strings.TrimRight(strings.TrimSpace(ingestEndpointUrl), enums.RemoteConfigPathEnum.PATH_SEPARATOR)
+    if strings.HasSuffix(endpointUrl, enums.RemoteConfigPathEnum.INGEST_PATH_SUFFIX) {
+        return strings.TrimSuffix(endpointUrl, enums.RemoteConfigPathEnum.INGEST_PATH_SUFFIX) + enums.RemoteConfigPathEnum.AGENT_CONFIG_PATH_SUFFIX
     }
-    if lastSlash := strings.LastIndex(endpointUrl, "/"); lastSlash > strings.Index(endpointUrl, "://")+2 {
-        return endpointUrl[:lastSlash] + agentConfigPathSuffix
+    // el ultimo tramo de la ruta: una barra que no sea la del esquema (http://host)
+    hostStartIndex := strings.Index(endpointUrl, enums.RemoteConfigPathEnum.SCHEME_SEPARATOR) + len(enums.RemoteConfigPathEnum.SCHEME_SEPARATOR)
+    if lastSlash := strings.LastIndex(endpointUrl, enums.RemoteConfigPathEnum.PATH_SEPARATOR); lastSlash >= hostStartIndex {
+        return endpointUrl[:lastSlash] + enums.RemoteConfigPathEnum.AGENT_CONFIG_PATH_SUFFIX
     }
-    return endpointUrl + agentConfigPathSuffix
+    return endpointUrl + enums.RemoteConfigPathEnum.AGENT_CONFIG_PATH_SUFFIX
 }
 
 // GetRemoteConfigOrFail del body de la respuesta ({code, status, errors, data: {config_hash, monitors: [...]}}) a lo
@@ -43,23 +40,23 @@ func (p *RemoteConfigParser) GetAgentConfigUrl(ingestEndpointUrl string) string 
 func (p *RemoteConfigParser) GetRemoteConfigOrFail(responseBody string) (map[string]any, error) {
     response := map[string]any{}
     if err := json.Unmarshal([]byte(responseBody), &response); err != nil {
-        return nil, errors.New("response is not json")
+        return nil, errors.New(enums.AgentConfigMessageEnum.REMOTE_RESPONSE_IS_NOT_JSON)
     }
-    data, isObject := response[enums.RemoteConfigKeyEnum.DATA].(map[string]any)
+    remoteConfigData, isObject := response[enums.RemoteConfigKeyEnum.DATA].(map[string]any)
     if !isObject {
-        return nil, errors.New("data is missing")
+        return nil, errors.New(enums.AgentConfigMessageEnum.REMOTE_RESPONSE_DATA_IS_MISSING)
     }
-    rawMonitors, isList := data[enums.RemoteConfigKeyEnum.MONITORS].([]any)
+    rawMonitors, isList := remoteConfigData[enums.RemoteConfigKeyEnum.MONITORS].([]any)
     if !isList {
-        return nil, errors.New("data.monitors must be an array")
+        return nil, errors.New(enums.AgentConfigMessageEnum.REMOTE_RESPONSE_MONITORS_NOT_ARRAY)
     }
     for _, rawMonitor := range rawMonitors {
         if _, isMonitorObject := rawMonitor.(map[string]any); !isMonitorObject {
-            return nil, errors.New("data.monitors must contain objects")
+            return nil, errors.New(enums.AgentConfigMessageEnum.REMOTE_RESPONSE_MONITORS_NOT_OBJECTS)
         }
     }
     return map[string]any{
-        enums.RemoteConfigKeyEnum.CONFIG_HASH: sharedservices.GetTrimmedString(data, enums.RemoteConfigKeyEnum.CONFIG_HASH),
+        enums.RemoteConfigKeyEnum.CONFIG_HASH: sharedservices.GetTrimmedString(remoteConfigData, enums.RemoteConfigKeyEnum.CONFIG_HASH),
         enums.RemoteConfigKeyEnum.MONITORS:    rawMonitors,
     }, nil
 }

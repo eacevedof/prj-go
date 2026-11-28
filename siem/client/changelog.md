@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.17 — 2026-11-28
+
+refactor: RemoteConfigParser con mensajes y rutas en enums [ids 10, 11, 20]
+
+AgentConfigMessageEnum.REMOTE_RESPONSE_*, RemoteConfigPathEnum (sufijos, separadores) y data->remoteConfigData. Mismo comportamiento.
+
 ## 0.6.16 — 2026-11-28
 
 refactor: AgentConfigLoaderTrait con colaboradores cableados y sin argumentos flag en trait y validador [ids 8, 11, 14, 22]
