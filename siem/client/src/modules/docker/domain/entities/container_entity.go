@@ -50,7 +50,7 @@ func ContainerEntityFromInspect(inspect map[string]any) *ContainerEntity {
 func ContainerEntityFromStatePrimitives(containerId string, primitives map[string]any) *ContainerEntity {
     isOomKilled, _ := primitives[enums.DockerAttributeEnum.IS_OOM_KILLED].(bool)
     return &ContainerEntity{
-        id:           containerId,
+        id:           strings.TrimSpace(containerId),
         name:         sharedservices.GetTrimmedString(primitives, enums.DockerAttributeEnum.NAME),
         image:        sharedservices.GetTrimmedString(primitives, enums.DockerAttributeEnum.IMAGE),
         status:       sharedservices.GetTrimmedString(primitives, enums.DockerAttributeEnum.STATUS),

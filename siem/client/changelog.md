@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.26 — 2026-11-28
+
+refactor: trim de los textos al construir las entidades de docker y hostmetrics [id 12]
+
+ContainerChangeEntity (changeKind, previousStatus, previousHealth), ContainerEntityFromStatePrimitives (containerId), ContainerLogLineEntity (solo stream: el texto del log no se recorta, bloqueado 53) y HostMetricSampleEntity (unit, message).
+
 ## 0.6.25 — 2026-11-28
 
 refactor: mensajes de error de hostmetrics en HostMetricsMessageEnum [id 10]

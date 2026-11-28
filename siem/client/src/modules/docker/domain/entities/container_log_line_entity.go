@@ -1,6 +1,9 @@
 package entities
 
-import "time"
+import (
+    "strings"
+    "time"
+)
 
 // ContainerLogLineEntity una linea del log de un contenedor: su stream (stdout / stderr), la marca de tiempo que pone
 // Docker (UTC, con nanosegundos: sirve de cursor para no repetir lineas) y el texto.
@@ -11,7 +14,7 @@ type ContainerLogLineEntity struct {
 }
 
 func ContainerLogLineEntityFromPrimitives(stream string, occurredAt time.Time, text string) *ContainerLogLineEntity {
-    return &ContainerLogLineEntity{stream: stream, occurredAt: occurredAt, text: text}
+    return &ContainerLogLineEntity{stream: strings.TrimSpace(stream), occurredAt: occurredAt, text: text}
 }
 
 func (e *ContainerLogLineEntity) GetStream() string {

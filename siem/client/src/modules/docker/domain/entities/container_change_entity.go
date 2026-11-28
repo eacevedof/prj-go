@@ -1,5 +1,7 @@
 package entities
 
+import "strings"
+
 // ContainerChangeEntity lo que le ha pasado a un contenedor desde la pasada anterior: su estado actual, el tipo de
 // cambio (ContainerChangeKindEnum) y como estaba antes.
 type ContainerChangeEntity struct {
@@ -12,9 +14,9 @@ type ContainerChangeEntity struct {
 func ContainerChangeEntityFromPrimitives(containerEntity *ContainerEntity, changeKind string, previousStatus string, previousHealth string) *ContainerChangeEntity {
     return &ContainerChangeEntity{
         containerEntity: containerEntity,
-        changeKind:      changeKind,
-        previousStatus:  previousStatus,
-        previousHealth:  previousHealth,
+        changeKind:      strings.TrimSpace(changeKind),
+        previousStatus:  strings.TrimSpace(previousStatus),
+        previousHealth:  strings.TrimSpace(previousHealth),
     }
 }
 
