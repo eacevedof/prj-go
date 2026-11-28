@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.36 — 2026-11-28
+
+fix: el router compila los patrones de ruta una vez al arrancar [id 60]
+
+GetRunData compilaba una regex por ruta en cada peticion. ApiRouterGetInstance las compila al crear el router e IndexMain guarda un solo router para todas las peticiones. Ficheros: src/core/boot/api_router.go, cmd/api/index_main.go.
+
 ## 0.20.35 — 2026-11-28
 
 fix: la consola sale con 1 o 2 y avisa por stderr ante alias desconocido o panic [id 59]

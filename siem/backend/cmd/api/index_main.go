@@ -20,11 +20,12 @@ const maxRequestBodyBytes = 8 << 20
 
 // IndexMain front controller de la API (el public/index.php de task-php). Sin sesion ni vistas: solo JSON.
 type IndexMain struct {
-    routes []boot.Route
+    // un solo router para todas las peticiones: compila los patrones de las rutas una vez, al arrancar
+    apiRouter *boot.ApiRouter
 }
 
 func IndexMainGetInstance(routes []boot.Route) *IndexMain {
-    return &IndexMain{routes: routes}
+    return &IndexMain{apiRouter: boot.ApiRouterGetInstance(routes)}
 }
 
 func (m *IndexMain) ServeHTTP(responseWriter http.ResponseWriter, request *http.Request) {
@@ -48,7 +49,7 @@ func (m *IndexMain) exec(httpRequester *httprequester.HttpRequester) *httprespon
         return m.getWithCommonHeaders(httpRequester, httpresponder.NoContent())
     }
 
-    runData := boot.ApiRouterGetInstance(m.routes).GetRunData(requestMethod, httpRequester.GetRequestUri())
+    runData := m.apiRouter.GetRunData(requestMethod, httpRequester.GetRequestUri())
     if runData.Route == nil && len(runData.Allowed) == 0 {
         return m.getWithCommonHeaders(httpRequester, m.getErrorResponse(
             enums.ExceptionEnum.CODE_NOT_FOUND,

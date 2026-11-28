@@ -35,12 +35,19 @@ type RunData struct {
 //     ninguna url -> vacio (404).
 type ApiRouter struct {
     routes []Route
+    // el patron de cada ruta, compilado una sola vez al crear el router (mismo indice que routes)
+    routeRegexps []*regexp.Regexp
 }
 
 var routeTagPattern = regexp.MustCompile(`:([a-zA-Z_][a-zA-Z0-9_]*)`)
 
 func ApiRouterGetInstance(routes []Route) *ApiRouter {
-    return &ApiRouter{routes: routes}
+    routeRegexps := make([]*regexp.Regexp, len(routes))
+    for i, route := range routes {
+        pattern := routeTagPattern.ReplaceAllString(regexp.QuoteMeta(route.Url), `(?P<$1>[^/]+)`)
+        routeRegexps[i] = regexp.MustCompile("^" + pattern + "$")
+    }
+    return &ApiRouter{routes: routes, routeRegexps: routeRegexps}
 }
 
 func (r *ApiRouter) GetRunData(requestMethod string, requestUri string) RunData {
@@ -54,7 +61,7 @@ func (r *ApiRouter) GetRunData(requestMethod string, requestUri string) RunData 
     var allowedForPath []string
     for i := range r.routes {
         route := &r.routes[i]
-        args, isMatch := r.getArgsIfPathMatches(route.Url, path)
+        args, isMatch := r.getArgsIfPathMatches(r.routeRegexps[i], path)
         if !isMatch {
             continue
         }
@@ -87,9 +94,7 @@ func (r *ApiRouter) getPathWithoutQueryString(requestUri string) string {
     return path
 }
 
-func (r *ApiRouter) getArgsIfPathMatches(routeUrl string, path string) (map[string]string, bool) {
-    pattern := routeTagPattern.ReplaceAllString(regexp.QuoteMeta(routeUrl), `(?P<$1>[^/]+)`)
-    routeRegexp := regexp.MustCompile("^" + pattern + "$")
+func (r *ApiRouter) getArgsIfPathMatches(routeRegexp *regexp.Regexp, path string) (map[string]string, bool) {
     matches := routeRegexp.FindStringSubmatch(path)
     if matches == nil {
         return nil, false
