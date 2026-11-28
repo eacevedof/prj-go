@@ -122,6 +122,7 @@ var MonitorsMessageEnum = struct {
     AGENT_X_NOT_FOUND_IN_PROJECT        string
     MONITOR_NAME_X_ALREADY_EXISTS       string
     MONITOR_X_ALREADY_WATCHES_IT        string
+    MONITOR_X_CONFIG_IS_NOT_A_JSON_OBJECT string
     ALL_AGENTS                          string
     MONITOR_NAME_IS_NOT_VALID           string
     MONITOR_TYPE_IS_NOT_VALID           string
@@ -144,6 +145,7 @@ var MonitorsMessageEnum = struct {
     AGENT_X_NOT_FOUND_IN_PROJECT:         "agent_uuid: agent {0} not found in this project",
     MONITOR_NAME_X_ALREADY_EXISTS:        "monitor_name: {0} already exists in this project",
     MONITOR_X_ALREADY_WATCHES_IT:         "config: monitor {0} already watches the same {1} on {2}",
+    MONITOR_X_CONFIG_IS_NOT_A_JSON_OBJECT: "monitor {0}: stored config is not a JSON object",
     ALL_AGENTS:                           "all agents",
     MONITOR_NAME_IS_NOT_VALID:            "monitor_name: required, 1-100 chars of letters, digits and . _ -",
     MONITOR_TYPE_IS_NOT_VALID:            "monitor_type: must be one of cpu, memory, disk, gpu, network, folder, log_pattern, connections, infra_versions",

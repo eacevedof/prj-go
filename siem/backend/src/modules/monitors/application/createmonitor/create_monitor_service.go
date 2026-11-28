@@ -60,7 +60,7 @@ func (s *CreateMonitorService) Invoke(createMonitorDto *CreateMonitorDto) (*Crea
     }
 
     warningThreshold, criticalThreshold := s.GetThresholdsOrNil(createMonitorDto.MonitorInput, monitorType)
-    monitorId, err := s.MonitorsWriterSqliteRepository.InsertMonitor(entities.MonitorEntityFromPrimitives(map[string]any{
+    newMonitorEntity, err := entities.MonitorEntityFromPrimitives(map[string]any{
         enums.MonitorsKeyEnum.MONITOR_UUID:       s.uuidGenerator.GetUniqueIdWithPrefix(entities.MONITOR_UUID_PREFIX),
         enums.MonitorsKeyEnum.PROJECT_ID:         projectEntity.GetId(),
         enums.MonitorsKeyEnum.AGENT_ID:           agentId,
@@ -72,7 +72,11 @@ func (s *CreateMonitorService) Invoke(createMonitorDto *CreateMonitorDto) (*Crea
         enums.MonitorsKeyEnum.WARNING_THRESHOLD:  warningThreshold,
         enums.MonitorsKeyEnum.CRITICAL_THRESHOLD: criticalThreshold,
         enums.MonitorsKeyEnum.CREATED_AT:         s.dateTimer.GetNowDtIntoTargetTz(),
-    }))
+    })
+    if err != nil {
+        return nil, err
+    }
+    monitorId, err := s.MonitorsWriterSqliteRepository.InsertMonitor(newMonitorEntity)
     if err != nil {
         return nil, err
     }

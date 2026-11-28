@@ -114,7 +114,7 @@ func (r *MonitorsReaderSqliteRepository) getFirstMonitorEntity(rows []map[string
     if err != nil || len(rows) == 0 {
         return nil, err
     }
-    return entities.MonitorEntityFromPrimitives(rows[0]), nil
+    return entities.MonitorEntityFromPrimitives(rows[0])
 }
 
 func (r *MonitorsReaderSqliteRepository) getMonitorEntities(rows []map[string]any, err error) ([]*entities.MonitorEntity, error) {
@@ -123,7 +123,11 @@ func (r *MonitorsReaderSqliteRepository) getMonitorEntities(rows []map[string]an
     }
     monitorEntities := make([]*entities.MonitorEntity, 0, len(rows))
     for _, row := range rows {
-        monitorEntities = append(monitorEntities, entities.MonitorEntityFromPrimitives(row))
+        monitorEntity, err := entities.MonitorEntityFromPrimitives(row)
+        if err != nil {
+            return nil, err
+        }
+        monitorEntities = append(monitorEntities, monitorEntity)
     }
     return monitorEntities, nil
 }

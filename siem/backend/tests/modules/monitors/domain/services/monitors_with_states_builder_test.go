@@ -9,16 +9,18 @@ import (
     "siem-backend/src/modules/monitors/domain/services"
 )
 
-func getMonitorEntity(monitorUuid string, monitorName string) *entities.MonitorEntity {
-    return entities.MonitorEntityFromPrimitives(map[string]any{
+func getMonitorEntity(t *testing.T, monitorUuid string, monitorName string) *entities.MonitorEntity {
+    monitorEntity, err := entities.MonitorEntityFromPrimitives(map[string]any{
         "id": 1, "monitor_uuid": monitorUuid, "project_id": 1, "project_uuid": "prj-1", "monitor_type": "cpu",
         "monitor_name": monitorName, "is_enabled": 1, "interval_seconds": 60,
     })
+    tests.AssertNil(t, err)
+    return monitorEntity
 }
 
 func TestStatesAreJoinedByNameIgnoringCase(t *testing.T) {
     monitors := services.MonitorsWithStatesBuilderGetInstance().GetMonitorsWithStates(
-        []*entities.MonitorEntity{getMonitorEntity("mon-1", "CPU-web"), getMonitorEntity("mon-2", "disco")},
+        []*entities.MonitorEntity{getMonitorEntity(t, "mon-1", "CPU-web"), getMonitorEntity(t, "mon-2", "disco")},
         []map[string]any{
             {"source_name": "cpu-web", "agent_uuid": "agent-1", "agent_name": "web-01", "last_event_at": "2026-11-27 10:00:00", "last_severity": "info", "last_message": "cpu 12%"},
         },
@@ -33,7 +35,7 @@ func TestWithProjectIsSortedByMonitorName(t *testing.T) {
     monitorsWithStatesBuilder := services.MonitorsWithStatesBuilderGetInstance()
     monitors := monitorsWithStatesBuilder.GetWithProjectSortedByName(
         monitorsWithStatesBuilder.GetMonitorsWithStates([]*entities.MonitorEntity{
-            getMonitorEntity("mon-1", "red"), getMonitorEntity("mon-2", "CPU"), getMonitorEntity("mon-3", "disco"),
+            getMonitorEntity(t, "mon-1", "red"), getMonitorEntity(t, "mon-2", "CPU"), getMonitorEntity(t, "mon-3", "disco"),
         }, nil),
         "infra-test",
     )

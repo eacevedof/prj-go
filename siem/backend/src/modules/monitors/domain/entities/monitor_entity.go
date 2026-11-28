@@ -1,7 +1,11 @@
 package entities
 
 import (
+    "bytes"
     "encoding/json"
+    "fmt"
+
+    "siem-backend/src/core/config"
 
     sharedservices "siem-backend/src/modules/shared/domain/services"
 
@@ -49,8 +53,8 @@ type MonitorEntity struct {
 }
 
 // MonitorEntityFromPrimitives de una fila de BD (config como texto JSON, umbrales NULL o numero) o de los primitivos
-// de un servicio (config como map, umbrales *float64).
-func MonitorEntityFromPrimitives(primitives map[string]any) *MonitorEntity {
+// de un servicio (config como map, umbrales *float64). Error si el config guardado no es un objeto JSON (fila corrupta).
+func MonitorEntityFromPrimitives(primitives map[string]any) (*MonitorEntity, error) {
     monitorEntity := &MonitorEntity{
         id:                sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.ID),
         monitorUuid:       sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_UUID),
@@ -68,8 +72,10 @@ func MonitorEntityFromPrimitives(primitives map[string]any) *MonitorEntity {
         createdAt:         sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.CREATED_AT),
         updatedAt:         sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.UPDATED_AT),
     }
-    monitorEntity.loadConfig(primitives[enums.MonitorsKeyEnum.CONFIG])
-    return monitorEntity
+    if err := monitorEntity.loadConfig(primitives[enums.MonitorsKeyEnum.CONFIG]); err != nil {
+        return nil, err
+    }
+    return monitorEntity, nil
 }
 
 func (e *MonitorEntity) ToPrimitives() MonitorPrimitives {
@@ -155,26 +161,36 @@ func (e *MonitorEntity) GetUpdatedAt() string {
     return e.updatedAt
 }
 
-// loadConfig un map tal cual; un texto JSON, decodificado; otra cosa, config vacia.
-func (e *MonitorEntity) loadConfig(rawConfig any) {
+// loadConfig un map tal cual; un texto JSON, decodificado; sin config (NULL, "" o null), config vacia. Un texto que no
+// es un objeto JSON es una fila corrupta: error, no un monitor sin config que el agente aplicaria con los valores por
+// defecto.
+func (e *MonitorEntity) loadConfig(rawConfig any) error {
+    var err error
     switch typedConfig := rawConfig.(type) {
     case map[string]any:
         e.config = typedConfig
     case string:
-        e.config = e.getConfigFromJson([]byte(typedConfig))
+        e.config, err = e.getConfigFromJson([]byte(typedConfig))
     case []byte:
-        e.config = e.getConfigFromJson(typedConfig)
+        e.config, err = e.getConfigFromJson(typedConfig)
     default:
         e.config = map[string]any{}
     }
+    return err
 }
 
-func (e *MonitorEntity) getConfigFromJson(configJson []byte) map[string]any {
-    config := map[string]any{}
-    if json.Unmarshal(configJson, &config) != nil || config == nil {
-        return map[string]any{}
+func (e *MonitorEntity) getConfigFromJson(configJson []byte) (map[string]any, error) {
+    monitorConfig := map[string]any{}
+    if len(bytes.TrimSpace(configJson)) == 0 {
+        return monitorConfig, nil
     }
-    return config
+    if err := json.Unmarshal(configJson, &monitorConfig); err != nil {
+        return nil, fmt.Errorf("%s: %w", config.Tr(enums.MonitorsMessageEnum.MONITOR_X_CONFIG_IS_NOT_A_JSON_OBJECT, e.monitorUuid), err)
+    }
+    if monitorConfig == nil {
+        return map[string]any{}, nil
+    }
+    return monitorConfig, nil
 }
 
 // GetFloatOrNil un umbral: numero (JSON o BD) -> su valor; nil, "" o algo que no es un numero -> nil (sin umbral).

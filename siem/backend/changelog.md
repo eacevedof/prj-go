@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.53 — 2026-11-28
+
+fix: un config de monitor guardado que no es un objeto JSON da error en vez de quedarse vacio [id 61]
+
+MonitorEntityFromPrimitives devuelve (entidad, error): un texto que no decodifica como objeto JSON ya no se convierte en {} en silencio (el agente aplicaria los valores por defecto). NULL, "" y null siguen siendo config vacia. Lo propagan MonitorsReaderSqliteRepository y los servicios de alta y edicion. Ficheros: monitors/domain/entities/monitor_entity.go, monitors_reader_sqlite_repository.go, create/update_monitor_service.go; test nuevo tests/modules/monitors/domain/entities/monitor_entity_test.go.
+
 ## 0.20.52 — 2026-11-28
 
 fix: el lote de la cola falla y se reintenta si no se pueden leer los monitores [id 56]

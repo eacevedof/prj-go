@@ -54,7 +54,7 @@ func (s *UpdateMonitorService) Invoke(updateMonitorDto *UpdateMonitorDto) (*Upda
     }
 
     warningThreshold, criticalThreshold := s.GetThresholdsOrNil(updateMonitorDto.MonitorInput, monitorType)
-    _, err = s.MonitorsWriterSqliteRepository.UpdateMonitorById(entities.MonitorEntityFromPrimitives(map[string]any{
+    editedMonitorEntity, err := entities.MonitorEntityFromPrimitives(map[string]any{
         enums.MonitorsKeyEnum.ID:                 monitorEntity.GetId(),
         enums.MonitorsKeyEnum.AGENT_ID:           agentId,
         enums.MonitorsKeyEnum.MONITOR_NAME:       updateMonitorDto.GetMonitorName(),
@@ -64,8 +64,11 @@ func (s *UpdateMonitorService) Invoke(updateMonitorDto *UpdateMonitorDto) (*Upda
         enums.MonitorsKeyEnum.WARNING_THRESHOLD:  warningThreshold,
         enums.MonitorsKeyEnum.CRITICAL_THRESHOLD: criticalThreshold,
         enums.MonitorsKeyEnum.UPDATED_AT:         s.dateTimer.GetNowDtIntoTargetTz(),
-    }))
+    })
     if err != nil {
+        return nil, err
+    }
+    if _, err := s.MonitorsWriterSqliteRepository.UpdateMonitorById(editedMonitorEntity); err != nil {
         return nil, err
     }
 
