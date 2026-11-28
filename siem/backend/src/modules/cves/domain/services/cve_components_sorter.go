@@ -24,8 +24,8 @@ func (s *CveComponentsSorter) SortComponents(components []entities.CveComponentP
         s.SortCves(components[index].Cves)
     }
     slices.SortStableFunc(components, func(left entities.CveComponentPrimitives, right entities.CveComponentPrimitives) int {
-        if result := cmp.Compare(s.GetWorstSeverityRank(right.Cves), s.GetWorstSeverityRank(left.Cves)); result != 0 {
-            return result
+        if worstSeverityComparison := cmp.Compare(s.GetWorstSeverityRank(right.Cves), s.GetWorstSeverityRank(left.Cves)); worstSeverityComparison != 0 {
+            return worstSeverityComparison
         }
         if left.IsExposed != right.IsExposed {
             if left.IsExposed {

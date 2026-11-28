@@ -140,17 +140,17 @@ func (s *CheckCvesService) Invoke(checkCvesDto *CheckCvesDto) (*CheckCvesResultD
 }
 
 func (s *CheckCvesService) loadProductVersions() error {
-    rows, err := s.infraComponentsReaderSqliteRepository.GetDistinctProductVersions()
+    productVersionRows, err := s.infraComponentsReaderSqliteRepository.GetDistinctProductVersions()
     if err != nil {
         return err
     }
     s.productVersions = []*productVersion{}
-    for _, row := range rows {
-        product := sharedservices.GetTrimmedString(row, enums.CvesKeyEnum.PRODUCT)
+    for _, productVersionRow := range productVersionRows {
+        product := sharedservices.GetTrimmedString(productVersionRow, enums.CvesKeyEnum.PRODUCT)
         productSource, isSupported := enums.CveProductSourceEnum[product]
         s.productVersions = append(s.productVersions, &productVersion{
             product:       product,
-            version:       sharedservices.GetTrimmedString(row, enums.CvesKeyEnum.VERSION),
+            version:       sharedservices.GetTrimmedString(productVersionRow, enums.CvesKeyEnum.VERSION),
             osvPackage:    productSource.OsvPackage,
             endOfLifeSlug: productSource.EndOfLifeSlug,
             isSupported:   isSupported,

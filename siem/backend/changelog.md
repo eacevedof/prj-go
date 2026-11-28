@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.60 — 2026-11-28
+
+refactor: nombres semanticos en CveComponentsSorter y CheckCvesService [id 11]
+
+result -> worstSeverityComparison; rows/row -> productVersionRows/productVersionRow.
+
 ## 0.20.59 — 2026-11-28
 
 refactor: separador de la clave de una pieza del inventario desde CvesKeySeparatorEnum [id 9]
