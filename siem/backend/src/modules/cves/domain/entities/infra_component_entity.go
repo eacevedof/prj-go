@@ -6,6 +6,8 @@ import (
     sharedservices "siem-backend/src/modules/shared/domain/services"
 
     eventsenums "siem-backend/src/modules/events/domain/enums"
+
+    "siem-backend/src/modules/cves/domain/enums"
 )
 
 // InfraComponentEntity una pieza de infra de un agente tal como la manda el monitor infra_versions (evento
@@ -57,7 +59,7 @@ func (e *InfraComponentEntity) GetComponentKey() string {
     if e.origin == eventsenums.InfraComponentAttributeValueEnum.ORIGIN_NATIVE && e.exe != "" {
         place = e.exe
     }
-    return strings.Join([]string{e.origin, place, e.product}, "|")
+    return strings.Join([]string{e.origin, place, e.product}, enums.CvesKeySeparatorEnum.COMPONENT_KEY)
 }
 
 // IsValid sin origen o sin producto no se puede guardar (un evento mal formado no tumba el lote: se ignora).

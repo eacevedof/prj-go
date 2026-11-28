@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.59 — 2026-11-28
+
+refactor: separador de la clave de una pieza del inventario desde CvesKeySeparatorEnum [id 9]
+
+Nuevo CvesKeySeparatorEnum.COMPONENT_KEY (origen|donde|producto) en vez del literal "|" de InfraComponentEntity.GetComponentKey; no se reutiliza PRODUCT_VERSION porque es otra clave aunque hoy tenga el mismo valor.
+
 ## 0.20.58 — 2026-11-28
 
 refactor: orden de campos de instancia (shared, luego modulos por dependencia; Repository antes que Service) [id 8]

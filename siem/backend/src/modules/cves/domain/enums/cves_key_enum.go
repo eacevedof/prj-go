@@ -153,12 +153,15 @@ var CveIdEnum = struct {
 }
 
 // CvesKeySeparatorEnum separadores de las claves que se montan en memoria: producto|version (cruce de inventario,
-// comprobaciones y vulnerabilidades) y slug/ciclo (cache de endoflife.date en la pasada).
+// comprobaciones y vulnerabilidades), origen|donde|producto (clave de una pieza del inventario: la misma que usa el
+// agente entre dos pasadas) y slug/ciclo (cache de endoflife.date en la pasada).
 var CvesKeySeparatorEnum = struct {
     PRODUCT_VERSION   string
+    COMPONENT_KEY     string
     END_OF_LIFE_CYCLE string
 }{
     PRODUCT_VERSION:   "|",
+    COMPONENT_KEY:     "|",
     END_OF_LIFE_CYCLE: "/",
 }
 
