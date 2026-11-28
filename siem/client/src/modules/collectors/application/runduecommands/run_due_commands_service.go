@@ -25,11 +25,11 @@ type RunDueCommandsService struct {
     agentconfigtraits.AgentConfigLoaderTrait
 
     uuidGenerator                       *uuid.UuidGenerator
-    collectedEventBuilder               *services.CollectedEventBuilder
-    commandResultsReaderShellRepository *repositories.CommandResultsReaderShellRepository
     stateReaderJsonRepository           *state.StateReaderJsonRepository
     stateWriterJsonRepository           *state.StateWriterJsonRepository
     spoolWriterDiskRepository           *spool.SpoolWriterDiskRepository
+    commandResultsReaderShellRepository *repositories.CommandResultsReaderShellRepository
+    collectedEventBuilder               *services.CollectedEventBuilder
 
     runDueCommandsDto *RunDueCommandsDto
 }
@@ -38,11 +38,11 @@ func RunDueCommandsServiceGetInstance() *RunDueCommandsService {
     return &RunDueCommandsService{
         AgentConfigLoaderTrait:              agentconfigtraits.NewAgentConfigLoaderTrait(),
         uuidGenerator:                       uuid.GetInstance(),
-        collectedEventBuilder:               services.CollectedEventBuilderGetInstance(),
-        commandResultsReaderShellRepository: repositories.CommandResultsReaderShellRepositoryGetInstance(),
         stateReaderJsonRepository:           state.StateReaderJsonRepositoryGetInstance(),
         stateWriterJsonRepository:           state.StateWriterJsonRepositoryGetInstance(),
         spoolWriterDiskRepository:           spool.SpoolWriterDiskRepositoryGetInstance(),
+        commandResultsReaderShellRepository: repositories.CommandResultsReaderShellRepositoryGetInstance(),
+        collectedEventBuilder:               services.CollectedEventBuilderGetInstance(),
     }
 }
 
@@ -114,8 +114,8 @@ func (s *RunDueCommandsService) getCommandResultEvent(scheduledCommandEntity *ag
     )
     if err != nil {
         commandResultEntity = entities.CommandResultEntityFromPrimitives(map[string]any{
-            "output":   "[cannot start] " + err.Error(),
-            "exitCode": -1,
+            "output":   sharedservices.Tr(enums.CollectorsMessageEnum.CANNOT_START_X, err.Error()),
+            "exitCode": enums.CollectorsLimitEnum.CANNOT_START_EXIT_CODE,
         })
     }
     return s.collectedEventBuilder.GetCommandResultEvent(

@@ -1,18 +1,14 @@
 package services
 
 import (
-    "strconv"
     "strings"
 
-    agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
-    "siem-client/src/modules/collectors/domain/entities"
-    "siem-client/src/modules/collectors/domain/enums"
-)
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
-const (
-    // el backend guarda hasta 8000 caracteres por mensaje: mandar mas es gastar red
-    MESSAGE_MAX_LENGTH   = 8000
-    EMPTY_COMMAND_OUTPUT = "(no output)"
+    agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
+
+    "siem-client/src/modules/collectors/domain/enums"
+    "siem-client/src/modules/collectors/domain/entities"
 )
 
 // CollectedEventBuilder monta los eventos con el contrato del backend. La gravedad no se manda: la deduce el backend
@@ -37,10 +33,10 @@ func (b *CollectedEventBuilder) GetLogLineEvent(sourceName string, filePath stri
 func (b *CollectedEventBuilder) GetCommandResultEvent(sourceName string, commandResultEntity *entities.CommandResultEntity, timeoutSeconds int, occurredAt string) map[string]any {
     message := strings.TrimSpace(commandResultEntity.GetOutput())
     if message == "" {
-        message = EMPTY_COMMAND_OUTPUT
+        message = enums.CollectorsMessageEnum.EMPTY_COMMAND_OUTPUT
     }
     if commandResultEntity.IsTimedOut() {
-        message = "[timeout after " + strconv.Itoa(timeoutSeconds) + " s] " + message
+        message = sharedservices.Tr(enums.CollectorsMessageEnum.TIMEOUT_AFTER_X_S_X, timeoutSeconds, message)
     }
     return map[string]any{
         enums.CollectorsKeyEnum.EVENT_TYPE:  enums.EventTypeEnum.COMMAND_RESULT,
@@ -54,10 +50,10 @@ func (b *CollectedEventBuilder) GetCommandResultEvent(sourceName string, command
 
 func (b *CollectedEventBuilder) getTruncated(text string) string {
     runes := []rune(text)
-    if len(runes) <= MESSAGE_MAX_LENGTH {
+    if len(runes) <= enums.CollectorsLimitEnum.MESSAGE_MAX_LENGTH {
         return text
     }
-    return string(runes[:MESSAGE_MAX_LENGTH])
+    return string(runes[:enums.CollectorsLimitEnum.MESSAGE_MAX_LENGTH])
 }
 
 // GetWatcherLogLineEvent una linea de un watcher. Si el watcher declara severity, viaja en el evento (el backend

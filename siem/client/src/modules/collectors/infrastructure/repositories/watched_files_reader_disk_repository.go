@@ -19,23 +19,26 @@ func (r *WatchedFilesReaderDiskRepository) DoesFolderExist(folderPath string) bo
     return err == nil && fileInfo.IsDir()
 }
 
-// GetFilePathsByPattern rutas absolutas de los ficheros cuyo NOMBRE casa con pattern (glob: *.log, app-*.txt),
-// ordenadas. Recursivo: tambien en subcarpetas (una subcarpeta sin permiso de lectura se salta).
-func (r *WatchedFilesReaderDiskRepository) GetFilePathsByPattern(folderPath string, pattern string, isRecursive bool) ([]string, error) {
-    filePaths := []string{}
-    if !isRecursive {
-        dirEntries, err := os.ReadDir(folderPath)
-        if err != nil {
-            return nil, err
-        }
-        for _, dirEntry := range dirEntries {
-            if dirEntry.Type().IsRegular() && r.isMatch(pattern, dirEntry.Name()) {
-                filePaths = append(filePaths, filepath.Join(folderPath, dirEntry.Name()))
-            }
-        }
-        return filePaths, nil
+// GetFilePathsByPattern rutas absolutas de los ficheros de la carpeta (sin subcarpetas) cuyo NOMBRE casa con pattern
+// (glob: *.log, app-*.txt), ordenadas.
+func (r *WatchedFilesReaderDiskRepository) GetFilePathsByPattern(folderPath string, pattern string) ([]string, error) {
+    dirEntries, err := os.ReadDir(folderPath)
+    if err != nil {
+        return nil, err
     }
+    filePaths := []string{}
+    for _, dirEntry := range dirEntries {
+        if dirEntry.Type().IsRegular() && r.isMatch(pattern, dirEntry.Name()) {
+            filePaths = append(filePaths, filepath.Join(folderPath, dirEntry.Name()))
+        }
+    }
+    return filePaths, nil
+}
 
+// GetFilePathsByPatternRecursively como GetFilePathsByPattern pero tambien en subcarpetas (una subcarpeta sin permiso
+// de lectura se salta).
+func (r *WatchedFilesReaderDiskRepository) GetFilePathsByPatternRecursively(folderPath string, pattern string) ([]string, error) {
+    filePaths := []string{}
     err := filepath.WalkDir(folderPath, func(path string, dirEntry fs.DirEntry, walkError error) error {
         if walkError != nil {
             if path == folderPath {

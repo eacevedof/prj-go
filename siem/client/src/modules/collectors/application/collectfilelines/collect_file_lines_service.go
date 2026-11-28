@@ -18,11 +18,6 @@ import (
     "siem-client/src/modules/collectors/infrastructure/repositories"
 )
 
-const (
-    // por fichero y pasada: un log enorme (o start_at=beginning) se va leyendo en varias pasadas sin cargarlo entero
-    MAX_BYTES_PER_FILE_PER_ROUND = 1 << 20
-)
-
 // CollectFileLinesService una pasada por las carpetas vigiladas: las lineas nuevas de cada fichero pasan al spool
 // como eventos log_line, y se guarda hasta donde se leyo cada uno (state/file-offsets.json).
 // Primero el spool y despues el estado: si el proceso muere entre medias, en el arranque se reenvian lineas (el
@@ -31,13 +26,13 @@ type CollectFileLinesService struct {
     agentconfigtraits.AgentConfigLoaderTrait
 
     uuidGenerator                    *uuid.UuidGenerator
-    collectedEventBuilder            *services.CollectedEventBuilder
-    eventsBatcher                    *services.EventsBatcher
-    watchedFilesReaderDiskRepository *repositories.WatchedFilesReaderDiskRepository
-    logLinesReaderDiskRepository     *repositories.LogLinesReaderDiskRepository
     stateReaderJsonRepository        *state.StateReaderJsonRepository
     stateWriterJsonRepository        *state.StateWriterJsonRepository
     spoolWriterDiskRepository        *spool.SpoolWriterDiskRepository
+    watchedFilesReaderDiskRepository *repositories.WatchedFilesReaderDiskRepository
+    logLinesReaderDiskRepository     *repositories.LogLinesReaderDiskRepository
+    collectedEventBuilder            *services.CollectedEventBuilder
+    eventsBatcher                    *services.EventsBatcher
 
     collectFileLinesDto *CollectFileLinesDto
     offsetsByFilePath   map[string]int64
@@ -53,13 +48,13 @@ func CollectFileLinesServiceGetInstance() *CollectFileLinesService {
     return &CollectFileLinesService{
         AgentConfigLoaderTrait:           agentconfigtraits.NewAgentConfigLoaderTrait(),
         uuidGenerator:                    uuid.GetInstance(),
-        collectedEventBuilder:            services.CollectedEventBuilderGetInstance(),
-        eventsBatcher:                    services.EventsBatcherGetInstance(),
-        watchedFilesReaderDiskRepository: repositories.WatchedFilesReaderDiskRepositoryGetInstance(),
-        logLinesReaderDiskRepository:     repositories.LogLinesReaderDiskRepositoryGetInstance(),
         stateReaderJsonRepository:        state.StateReaderJsonRepositoryGetInstance(),
         stateWriterJsonRepository:        state.StateWriterJsonRepositoryGetInstance(),
         spoolWriterDiskRepository:        spool.SpoolWriterDiskRepositoryGetInstance(),
+        watchedFilesReaderDiskRepository: repositories.WatchedFilesReaderDiskRepositoryGetInstance(),
+        logLinesReaderDiskRepository:     repositories.LogLinesReaderDiskRepositoryGetInstance(),
+        collectedEventBuilder:            services.CollectedEventBuilderGetInstance(),
+        eventsBatcher:                    services.EventsBatcherGetInstance(),
     }
 }
 
@@ -133,17 +128,23 @@ func (s *CollectFileLinesService) collectWatcher(watcherEntity *agentconfigentit
         s.missingFolders = append(s.missingFolders, watcherEntity.GetPath())
         return nil
     }
-    filePaths, err := s.watchedFilesReaderDiskRepository.GetFilePathsByPattern(
-        watcherEntity.GetPath(), watcherEntity.GetPattern(), watcherEntity.IsRecursive(),
-    )
+    getFilePathsByPattern := s.watchedFilesReaderDiskRepository.GetFilePathsByPattern
+    if watcherEntity.IsRecursive() {
+        getFilePathsByPattern = s.watchedFilesReaderDiskRepository.GetFilePathsByPatternRecursively
+    }
+    filePaths, err := getFilePathsByPattern(watcherEntity.GetPath(), watcherEntity.GetPattern())
     if err != nil {
         return err
     }
 
     isFirstScan := !slices.Contains(s.initializedWatchers, watcherEntity.GetName())
+    getStartOffset := s.getStartOffset
+    if isFirstScan && watcherEntity.IsStartAtEnd() {
+        getStartOffset = s.getStartOffsetAtEnd
+    }
     for _, filePath := range filePaths {
-        offset := s.getStartOffset(filePath, isFirstScan && watcherEntity.IsStartAtEnd())
-        lines, nextOffset, err := s.logLinesReaderDiskRepository.GetLinesFromOffset(filePath, offset, MAX_BYTES_PER_FILE_PER_ROUND)
+        offset := getStartOffset(filePath)
+        lines, nextOffset, err := s.logLinesReaderDiskRepository.GetLinesFromOffset(filePath, offset, enums.CollectorsLimitEnum.MAX_BYTES_PER_FILE_PER_ROUND)
         s.nextOffsets[filePath] = nextOffset
         if err != nil {
             s.unreadableFiles = append(s.unreadableFiles, filePath)
@@ -167,14 +168,19 @@ func (s *CollectFileLinesService) collectWatcher(watcherEntity *agentconfigentit
     return nil
 }
 
-// getStartOffset hasta donde se leyo; un fichero nuevo, desde 0, salvo en el primer escaneo con start_at=end (no se
-// reenvia el historico que ya habia al instalar el agente).
-func (s *CollectFileLinesService) getStartOffset(filePath string, isStartAtEnd bool) int64 {
+// getStartOffset hasta donde se leyo; un fichero nuevo, desde 0.
+func (s *CollectFileLinesService) getStartOffset(filePath string) int64 {
     if offset, isKnown := s.offsetsByFilePath[filePath]; isKnown {
         return offset
     }
-    if !isStartAtEnd {
-        return 0
+    return 0
+}
+
+// getStartOffsetAtEnd el primer escaneo con start_at=end: hasta donde se leyo; un fichero nuevo, desde su final (no se
+// reenvia el historico que ya habia al instalar el agente).
+func (s *CollectFileLinesService) getStartOffsetAtEnd(filePath string) int64 {
+    if offset, isKnown := s.offsetsByFilePath[filePath]; isKnown {
+        return offset
     }
     fileSize, err := s.watchedFilesReaderDiskRepository.GetFileSize(filePath)
     if err != nil {

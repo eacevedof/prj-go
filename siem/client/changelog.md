@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.11 — 2026-11-28
+
+refactor: colectores de ficheros y comandos con enums de limites y mensajes, sin argumentos flag [ids 7, 8, 10, 20, 22]
+
+CollectorsLimitEnum y CollectorsMessageEnum en vez de consts y literales; getStartOffset/getStartOffsetAtEnd y GetFilePathsByPattern/GetFilePathsByPatternRecursively en vez de bool; orden de campos. Ficheros: collect_file_lines_service.go, run_due_commands_service.go, collected_event_builder.go, watched_files_reader_disk_repository.go.
+
 ## 0.6.10 — 2026-11-28
 
 refactor: orden de imports y de campos en commands, repo de shell y SyncRemoteConfigService [ids 7, 8]
