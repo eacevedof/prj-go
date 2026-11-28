@@ -4,9 +4,10 @@ import (
     "strings"
     "testing"
 
+    "siem-client/tests"
+
     "siem-client/src/modules/agentconfig/domain/entities"
     "siem-client/src/modules/agentconfig/domain/services"
-    "siem-client/tests"
 )
 
 func TestInfraVersionsMonitorIsOnePerAgent(t *testing.T) {
@@ -26,8 +27,8 @@ func TestInfraVersionsMonitorIsOnePerAgent(t *testing.T) {
     tests.AssertEquals(t, true, infraVersionsMonitorEntity.GetConfigBoolOrTrue("is_native_included"))
     tests.AssertNil(t, toAnyMonitor(agentConfigEntity.GetConnectionsMonitorEntityOrNil()))
 
-    warnings := strings.Join(agentConfigEntity.GetRemoteConfigWarnings(), "\n")
-    tests.AssertStringContainsString(t, "versiones-2 ignored: this agent already has an infra_versions monitor (versiones)", warnings)
+    remoteConfigWarnings := strings.Join(agentConfigEntity.GetRemoteConfigWarnings(), "\n")
+    tests.AssertStringContainsString(t, "versiones-2 ignored: this agent already has an infra_versions monitor (versiones)", remoteConfigWarnings)
 }
 
 // GetConfigBoolOrTrue: un "false" o "0" de texto es false (antes cualquier cosa que no fuera bool contaba como true).

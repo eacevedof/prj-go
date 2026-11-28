@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.19 — 2026-11-28
+
+test: test del validador fuera de docker_config_entity_test; imports y nombres de los tests de agentconfig [ids 7, 11]
+
+El test de Docker del validador vive ya en agent_config_validator_test.go.
+
 ## 0.6.18 — 2026-11-28
 
 refactor: funciones de paquete de las entidades de config a EntityPrimitivesSanitizer y metodo de DockerConfigEntity [id 19]
