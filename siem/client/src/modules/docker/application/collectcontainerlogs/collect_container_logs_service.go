@@ -85,7 +85,11 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
             continue
         }
 
-        containerEvents, newestTs := s.getContainerLogEvents(socketPath, containerEntity, lastTs, dockerConfigEntity)
+        containerEvents, newestTs, err := s.getContainerLogEvents(socketPath, containerEntity, lastTs, dockerConfigEntity)
+        if err != nil {
+            // su log no se ha podido leer: se salta en esta pasada (conserva el cursor) y no cuenta como leido
+            continue
+        }
         containersRead++
         events = append(events, containerEvents...)
         if !newestTs.IsZero() {
@@ -112,10 +116,11 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
 }
 
 // getContainerLogEvents las lineas posteriores al cursor (Docker repite la del propio since) y la hora de la mas nueva.
-func (s *CollectContainerLogsService) getContainerLogEvents(socketPath string, containerEntity *entities.ContainerEntity, lastTs time.Time, dockerConfigEntity *agentconfigentities.DockerConfigEntity) ([]map[string]any, time.Time) {
+// Error si Docker no devuelve el log.
+func (s *CollectContainerLogsService) getContainerLogEvents(socketPath string, containerEntity *entities.ContainerEntity, lastTs time.Time, dockerConfigEntity *agentconfigentities.DockerConfigEntity) ([]map[string]any, time.Time, error) {
     body, err := s.containersReaderSocketRepository.GetContainerLogsBody(socketPath, containerEntity.GetId(), lastTs, dockerConfigEntity.GetLogsMaxLinesPerContainer())
     if err != nil {
-        return nil, time.Time{}
+        return nil, time.Time{}, err
     }
     events := []map[string]any{}
     var newestTs time.Time
@@ -128,7 +133,7 @@ func (s *CollectContainerLogsService) getContainerLogEvents(socketPath string, c
             newestTs = containerLogLineEntity.GetOccurredAt()
         }
     }
-    return events, newestTs
+    return events, newestTs, nil
 }
 
 // mayHaveNewLines en marcha, siempre; parado, solo si se paro despues del cursor.

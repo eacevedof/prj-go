@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.21 — 2026-11-28
+
+fix: containers_read de docker-collect no cuenta los logs que no se han podido leer [id 66]
+
+getContainerLogEvents se tragaba el error de GetContainerLogsBody y el contenedor contaba como leido. Ahora devuelve el error y el servicio salta el contenedor (conserva su cursor) sin contarlo (collect_container_logs_service.go).
+
 ## 0.6.20 — 2026-11-28
 
 fix: los eventos del daemon de Docker no se pierden si la respuesta no se lee entera [id 58]
