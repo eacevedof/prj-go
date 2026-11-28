@@ -91,16 +91,16 @@ func (s *CreateAgentService) Invoke(createAgentDto *CreateAgentDto) (*CreateAgen
 }
 
 func (s *CreateAgentService) failIfWrongInput() error {
-    errors := services.AgentFieldsValidatorGetInstance().GetErrors(
+    agentFieldsErrors := services.AgentFieldsValidatorGetInstance().GetErrors(
         s.createAgentDto.GetProjectUuid(),
         s.createAgentDto.GetAgentName(),
         s.createAgentDto.GetHeartbeatIntervalSeconds(),
     )
-    if len(errors) == 0 {
+    if len(agentFieldsErrors) == 0 {
         return nil
     }
     return sharedexceptions.FieldsExceptionBadRequestCustom(
-        s.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), errors),
+        s.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), agentFieldsErrors),
     )
 }
 

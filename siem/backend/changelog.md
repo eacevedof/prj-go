@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.43 — 2026-11-28
+
+refactor: projectFieldsErrors/agentFieldsErrors en vez de errors, primitives en el masker [id 11]
+
+Nombres por el concepto: la pila de errores de campos de proyecto/agente (servicios y validadores) y el map que enmascara SensitiveDataMasker. Ficheros: create/update_project_service, project_fields_validator, create/update_agent_service, agent_fields_validator, core/boot/sensitive_data_masker.go.
+
 ## 0.20.42 — 2026-11-28
 
 refactor: mensajes de error de la carga del .env en SharedMessageEnum [id 10]

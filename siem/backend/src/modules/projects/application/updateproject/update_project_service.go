@@ -69,14 +69,14 @@ func (s *UpdateProjectService) Invoke(updateProjectDto *UpdateProjectDto) (*Upda
 }
 
 func (s *UpdateProjectService) failIfWrongInput() error {
-    errors := services.ProjectFieldsValidatorGetInstance().GetErrors(
+    projectFieldsErrors := services.ProjectFieldsValidatorGetInstance().GetErrors(
         s.updateProjectDto.GetProjectName(), s.updateProjectDto.GetProjectDescription(),
     )
-    if len(errors) == 0 {
+    if len(projectFieldsErrors) == 0 {
         return nil
     }
     return sharedexceptions.FieldsExceptionBadRequestCustom(
-        s.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), errors),
+        s.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), projectFieldsErrors),
     )
 }
 

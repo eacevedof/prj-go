@@ -70,14 +70,14 @@ func (s *CreateProjectService) Invoke(createProjectDto *CreateProjectDto) (*Crea
 }
 
 func (s *CreateProjectService) failIfWrongInput() error {
-    errors := services.ProjectFieldsValidatorGetInstance().GetErrors(
+    projectFieldsErrors := services.ProjectFieldsValidatorGetInstance().GetErrors(
         s.createProjectDto.GetProjectName(), s.createProjectDto.GetProjectDescription(),
     )
-    if len(errors) == 0 {
+    if len(projectFieldsErrors) == 0 {
         return nil
     }
     return sharedexceptions.FieldsExceptionBadRequestCustom(
-        s.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), errors),
+        s.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), projectFieldsErrors),
     )
 }
 

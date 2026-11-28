@@ -18,9 +18,9 @@ func SensitiveDataMaskerGetInstance() *SensitiveDataMasker {
     return &SensitiveDataMasker{}
 }
 
-func (s *SensitiveDataMasker) GetMaskedArray(data map[string]any) map[string]any {
+func (s *SensitiveDataMasker) GetMaskedArray(primitives map[string]any) map[string]any {
     masked := map[string]any{}
-    for key, value := range data {
+    for key, value := range primitives {
         if s.isSensitiveKey(key) {
             masked[key] = sensitiveDataMask
             continue

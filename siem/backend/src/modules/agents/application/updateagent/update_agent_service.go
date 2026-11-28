@@ -70,18 +70,18 @@ func (s *UpdateAgentService) Invoke(updateAgentDto *UpdateAgentDto) (*UpdateAgen
 }
 
 func (s *UpdateAgentService) failIfWrongInput() error {
-    errors := services.AgentFieldsValidatorGetInstance().GetAgentFieldsErrors(
+    agentFieldsErrors := services.AgentFieldsValidatorGetInstance().GetAgentFieldsErrors(
         s.updateAgentDto.GetAgentName(),
         s.updateAgentDto.GetHeartbeatIntervalSeconds(),
     )
     if s.updateAgentDto.GetAgentUuid() == "" {
-        errors = append(errors, enums.AgentsMessageEnum.AGENT_UUID_IS_REQUIRED)
+        agentFieldsErrors = append(agentFieldsErrors, enums.AgentsMessageEnum.AGENT_UUID_IS_REQUIRED)
     }
-    if len(errors) == 0 {
+    if len(agentFieldsErrors) == 0 {
         return nil
     }
     return sharedexceptions.FieldsExceptionBadRequestCustom(
-        s.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), errors),
+        s.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), agentFieldsErrors),
     )
 }
 
