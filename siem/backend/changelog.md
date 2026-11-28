@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.37 — 2026-11-28
+
+fix: renovar token devuelve el agente releido tras el UPDATE [id 62]
+
+RenewAgentTokenService devolvia la entidad leida antes del UPDATE (updated_at viejo). Ahora la relee por id, como UpdateAgentService. Fichero: renew_agent_token_service.go.
+
 ## 0.20.36 — 2026-11-28
 
 fix: el router compila los patrones de ruta una vez al arrancar [id 60]

@@ -51,8 +51,14 @@ func (s *RenewAgentTokenService) Invoke(renewAgentTokenDto *RenewAgentTokenDto) 
     ); err != nil {
         return nil, err
     }
+
+    // se relee tras el UPDATE para devolver el agente como ha quedado (updated_at nuevo), como UpdateAgentService
+    renewedAgentEntity, err := s.agentsReaderSqliteRepository.GetAgentById(agentEntity.GetId())
+    if err != nil {
+        return nil, err
+    }
     return RenewAgentTokenResultDtoFromPrimitives(map[string]any{
-        "agent":       entities.ToPrimitivesOrEmpty(agentEntity),
+        "agent":       entities.ToPrimitivesOrEmpty(renewedAgentEntity),
         "apiToken":    apiToken,
         "endpointUrl": s.environmentReaderRawRepository.GetIngestEndpointUrl(),
     }), nil
