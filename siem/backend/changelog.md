@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.19 — 2026-11-28
+
+fix: intervalo de la comprobacion de CVE en minutos si es de menos de una hora [id 74]
+
+CvesView redondeaba siempre a horas y con menos de 30 min mostraba "cada 0 h"; ahora #getNextCheckText usa CvesTextEnum.NEXT_CHECK_AT_MINUTES por debajo de una hora (minutos hacia arriba, nunca 0).
+
 ## 0.20.18 — 2026-11-28
 
 fix: #/monitors, #/cves y la ficha de CVE emiten SCREEN_RENDERED [id 63]

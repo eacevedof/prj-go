@@ -8,6 +8,8 @@ export const CvesTextEnum = Object.freeze({
     CHECKED_AT: "Última comprobación: {0} UTC",
     NEVER_CHECKED: "Aún no se ha comprobado: la primera pasada llega poco después de arrancar el backend.",
     NEXT_CHECK_AT: "siguiente: {0} UTC (cada {1} h)",
+    // intervalo de menos de una hora
+    NEXT_CHECK_AT_MINUTES: "siguiente: {0} UTC (cada {1} min)",
     SUMMARY: "{0} piezas de infra · {1} con CVE · {2} críticas · {3} ya explotadas (KEV)",
     // filtros
     SEVERITY_ANY: "Todas las gravedades",

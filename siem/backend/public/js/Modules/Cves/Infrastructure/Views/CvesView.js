@@ -11,6 +11,7 @@ import { CvesTextEnum } from "/js/Modules/Cves/Domain/Enums/CvesTextEnum.js";
 import { CveSeverityResolver } from "/js/Modules/Cves/Domain/Services/CveSeverityResolver.js";
 
 const CSS_HIDDEN = "hidden";
+const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 const PERCENT = 100;
 
@@ -111,9 +112,21 @@ export class CvesView {
             ? this.#textFormatter.getFormatted(CvesTextEnum.CHECKED_AT, this.#dateTimer.getUtcDateTime(checkedAt))
             : CvesTextEnum.NEVER_CHECKED];
         if (nextCheckAt) {
-            parts.push(this.#textFormatter.getFormatted(CvesTextEnum.NEXT_CHECK_AT, this.#dateTimer.getUtcDateTime(nextCheckAt), Math.round(checkIntervalSeconds / SECONDS_PER_HOUR)));
+            parts.push(this.#getNextCheckText(this.#dateTimer.getUtcDateTime(nextCheckAt), checkIntervalSeconds));
         }
         this.#elements.pCvesChecked.textContent = parts.join(" · ");
+    }
+
+    // por debajo de una hora el intervalo va en minutos: en horas redondeadas saldria "cada 0 h"
+    #getNextCheckText(nextCheckDateTime, checkIntervalSeconds) {
+        if (checkIntervalSeconds < SECONDS_PER_HOUR) {
+            return this.#textFormatter.getFormatted(
+                CvesTextEnum.NEXT_CHECK_AT_MINUTES, nextCheckDateTime, Math.ceil(checkIntervalSeconds / SECONDS_PER_MINUTE)
+            );
+        }
+        return this.#textFormatter.getFormatted(
+            CvesTextEnum.NEXT_CHECK_AT, nextCheckDateTime, Math.round(checkIntervalSeconds / SECONDS_PER_HOUR)
+        );
     }
 
     /**
