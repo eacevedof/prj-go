@@ -52,12 +52,15 @@ type CheckCvesService struct {
     osvVulnerabilityParser                *services.OsvVulnerabilityParser
     endOfLifeResolver                     *services.EndOfLifeResolver
 
-    now                  string
-    today                string
-    productVersions      []*productVersion
-    knownVulnerabilities map[string]knownVulnerability
-    fetchedDetails       int
-    errors               []string
+    now                   string
+    today                 string
+    productVersions       []*productVersion
+    knownVulnerabilities  map[string]knownVulnerability
+    // un slug de endoflife.date que ya ha fallado en esta pasada no se vuelve a pedir (cada fallo es una espera de
+    // hasta el timeout HTTP)
+    endOfLifeErrorsBySlug map[string]string
+    fetchedDetails        int
+    errors                []string
 }
 
 func CheckCvesServiceGetInstance() *CheckCvesService {
@@ -71,6 +74,7 @@ func CheckCvesServiceGetInstance() *CheckCvesService {
         osvVulnerabilityParser:                services.OsvVulnerabilityParserGetInstance(),
         endOfLifeResolver:                     services.EndOfLifeResolverGetInstance(),
         knownVulnerabilities:                  map[string]knownVulnerability{},
+        endOfLifeErrorsBySlug:                 map[string]string{},
         errors:                                []string{},
     }
 }
@@ -343,8 +347,15 @@ func (s *CheckCvesService) saveChecks() (int, error) {
     return eolProductVersions, nil
 }
 
-// getEndOfLifeStatus del ciclo mas concreto que exista (8.2 y, si no, 8); sin ninguno, no se sabe.
+// getEndOfLifeStatus del ciclo mas concreto que exista (8.2 y, si no, 8); sin ninguno, no se sabe. Si endoflife.date ya
+// ha fallado con ese slug en la pasada, no se pregunta otra vez: se apunta el mismo fallo.
 func (s *CheckCvesService) getEndOfLifeStatus(currentProductVersion *productVersion, statusByCycle map[string]entities.EndOfLifeStatusPrimitives) entities.EndOfLifeStatusPrimitives {
+    if endOfLifeError, hasFailed := s.endOfLifeErrorsBySlug[currentProductVersion.endOfLifeSlug]; hasFailed {
+        if currentProductVersion.lastError == "" {
+            currentProductVersion.lastError = endOfLifeError
+        }
+        return entities.EndOfLifeStatusPrimitives{}
+    }
     for _, cycle := range s.endOfLifeResolver.GetCycles(currentProductVersion.version) {
         cycleKey := currentProductVersion.endOfLifeSlug + enums.CvesKeySeparatorEnum.END_OF_LIFE_CYCLE + cycle
         if cachedStatus, isCached := statusByCycle[cycleKey]; isCached {
@@ -356,6 +367,7 @@ func (s *CheckCvesService) getEndOfLifeStatus(currentProductVersion *productVers
         cycleInfo, isFound, err := s.cveSourcesReaderHttpRepository.GetEndOfLifeCycle(currentProductVersion.endOfLifeSlug, cycle)
         if err != nil {
             s.errors = append(s.errors, err.Error())
+            s.endOfLifeErrorsBySlug[currentProductVersion.endOfLifeSlug] = err.Error()
             if currentProductVersion.lastError == "" {
                 currentProductVersion.lastError = err.Error()
             }

@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.54 — 2026-11-28
+
+fix: la pasada de CVE no vuelve a preguntar a endoflife.date por un slug que ya ha fallado [id 65]
+
+CheckCvesService guarda en endOfLifeErrorsBySlug el fallo de cada slug durante la pasada: los demas productos+version del mismo slug se marcan con el mismo last_error sin otra espera de hasta 30 s. Fichero: cves/application/checkcves/check_cves_service.go.
+
 ## 0.20.53 — 2026-11-28
 
 fix: un config de monitor guardado que no es un objeto JSON da error en vez de quedarse vacio [id 61]
