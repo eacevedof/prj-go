@@ -4,7 +4,7 @@ import { EVENT_FILTER_FIELDS } from "/js/Modules/Events/Domain/Enums/EventFilter
  * Lo comun de la entrada de los tres casos de uso del visor (buscar, histograma, facetas): el token y los mismos
  * filtros. Solo primitivos: strings con trim y, por campo filtrable, la lista de valores a incluir y a excluir.
  */
-export class EventsFiltersDto {
+export class AbstractEventsFiltersDto {
 
     #dashboardToken;
     #from;

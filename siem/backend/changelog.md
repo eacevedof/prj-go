@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.27 — 2026-11-28
+
+refactor: EventsFiltersDto pasa a AbstractEventsFiltersDto [id 23]
+
+La base comun de SearchEventsDto, GetEventsHistogramDto y GetEventsFacetsDto no es un caso de uso: lleva el prefijo Abstract como AbstractMonitorFieldsDto (Events/Application/AbstractEventsFiltersDto.js).
+
 ## 0.20.26 — 2026-11-28
 
 refactor: alta y cambio de monitor comparten AbstractMonitorFieldsDto y MonitorPayloadResolver [id 23]

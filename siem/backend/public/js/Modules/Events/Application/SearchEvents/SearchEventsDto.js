@@ -1,10 +1,10 @@
 import { EventsPaginationEnum } from "/js/Modules/Events/Domain/Enums/EventsPaginationEnum.js";
-import { EventsFiltersDto } from "/js/Modules/Events/Application/EventsFiltersDto.js";
+import { AbstractEventsFiltersDto } from "/js/Modules/Events/Application/AbstractEventsFiltersDto.js";
 
 /**
- * Entrada del caso de uso: los filtros del visor (EventsFiltersDto) y la pagina.
+ * Entrada del caso de uso: los filtros del visor (AbstractEventsFiltersDto) y la pagina.
  */
-export class SearchEventsDto extends EventsFiltersDto {
+export class SearchEventsDto extends AbstractEventsFiltersDto {
 
     #page;
 
