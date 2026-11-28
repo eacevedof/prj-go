@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.44 — 2026-11-28
+
+refactor: errores que se ignoraban con _ se propagan [id 13]
+
+LastInsertId y Rollback (errors.Join con el original) en AbstractSqliteRepository; Close en DbFactory.CloseAll (devuelve error); Encode en PrintResult (sale con 2); Setenv y lectura del .env en core/config (sin fichero sigue sin ser error); WalkDir en PublicFilesServer (si falla, portada sin precargas).
+
 ## 0.20.43 — 2026-11-28
 
 refactor: projectFieldsErrors/agentFieldsErrors en vez de errors, primitives en el masker [id 11]

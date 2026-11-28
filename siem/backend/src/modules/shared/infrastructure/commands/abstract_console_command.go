@@ -51,13 +51,16 @@ func (c *AbstractConsoleCommand) GetOptionValue(optionName string) string {
     return ""
 }
 
-// PrintResult JSON_PRETTY_PRINT (4 espacios) sin escapar unicode ni barras.
+// PrintResult JSON_PRETTY_PRINT (4 espacios) sin escapar unicode ni barras. Si el resultado no se puede codificar es
+// un error inesperado: sale con 2 como cualquier otro.
 func (c *AbstractConsoleCommand) PrintResult(resultDto any) {
     var jsonBuffer bytes.Buffer
     jsonEncoder := json.NewEncoder(&jsonBuffer)
     jsonEncoder.SetEscapeHTML(false)
     jsonEncoder.SetIndent("", "    ")
-    _ = jsonEncoder.Encode(resultDto)
+    if err := jsonEncoder.Encode(resultDto); err != nil {
+        c.ExitWithUnexpectedError(err, "AbstractConsoleCommand.PrintResult")
+    }
     fmt.Print(jsonBuffer.String())
 }
 

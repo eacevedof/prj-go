@@ -138,8 +138,12 @@ func (s *PublicFilesServer) getIndexHtmlWithModulePreloads(pathIndexFile string)
     if err != nil {
         return nil
     }
+    moduleUrlPaths, err := s.getModuleUrlPaths()
+    if err != nil {
+        return nil
+    }
     modulePreloads := strings.Builder{}
-    for _, moduleUrlPath := range s.getModuleUrlPaths() {
+    for _, moduleUrlPath := range moduleUrlPaths {
         modulePreloads.WriteString(`    <link rel="modulepreload" href="` + html.EscapeString(moduleUrlPath) + `">` + "\n")
     }
     indexHtml := strings.Replace(string(rawIndexHtml), "</head>", modulePreloads.String()+"</head>", 1)
@@ -150,21 +154,29 @@ func (s *PublicFilesServer) getIndexHtmlWithModulePreloads(pathIndexFile string)
 }
 
 // getModuleUrlPaths /js/main.js, /js/Modules/..., por orden alfabetico (misma portada mientras no cambie la carpeta).
-func (s *PublicFilesServer) getModuleUrlPaths() []string {
+// Si la carpeta no se puede recorrer entera, error: quien llama sirve la portada sin precargas.
+func (s *PublicFilesServer) getModuleUrlPaths() ([]string, error) {
     moduleUrlPaths := []string{}
     pathJs := filepath.Join(boot.BootPathsEnum.PATH_PUBLIC, jsFolder)
-    _ = filepath.WalkDir(pathJs, func(pathFile string, dirEntry fs.DirEntry, err error) error {
-        if err != nil || dirEntry.IsDir() || !strings.HasSuffix(dirEntry.Name(), ".js") {
+    err := filepath.WalkDir(pathJs, func(pathFile string, dirEntry fs.DirEntry, err error) error {
+        if err != nil {
+            return err
+        }
+        if dirEntry.IsDir() || !strings.HasSuffix(dirEntry.Name(), ".js") {
             return nil
         }
         relativePath, err := filepath.Rel(boot.BootPathsEnum.PATH_PUBLIC, pathFile)
-        if err == nil {
-            moduleUrlPaths = append(moduleUrlPaths, "/"+filepath.ToSlash(relativePath))
+        if err != nil {
+            return err
         }
+        moduleUrlPaths = append(moduleUrlPaths, "/"+filepath.ToSlash(relativePath))
         return nil
     })
+    if err != nil {
+        return nil, err
+    }
     sort.Strings(moduleUrlPaths)
-    return moduleUrlPaths
+    return moduleUrlPaths, nil
 }
 
 // getPathPublicFile la ruta del fichero dentro de public/, o "" si no existe o no es un fichero.

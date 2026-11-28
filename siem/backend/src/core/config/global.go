@@ -26,7 +26,9 @@ var (
 // en el entorno, arranca.
 func AppbootLoadenv() error {
     pathEnv := filepath.Join(boot.BootPathsEnum.PATH_ROOT, ".env")
-    loadEnvFile(pathEnv)
+    if err := loadEnvFile(pathEnv); err != nil {
+        return err
+    }
     return failIfMissingRequiredEnvKeys(pathEnv)
 }
 
@@ -57,10 +59,15 @@ func Tr(msgId string, args ...any) string {
     return translatedMessage
 }
 
-func loadEnvFile(pathEnv string) {
+// loadEnvFile sin fichero no es un error aqui: las claves pueden venir del entorno real (lo comprueba
+// failIfMissingRequiredEnvKeys). Un fichero que no se puede leer o una variable que no se puede fijar, si.
+func loadEnvFile(pathEnv string) error {
     envFile, err := os.Open(pathEnv)
+    if errors.Is(err, os.ErrNotExist) {
+        return nil
+    }
     if err != nil {
-        return
+        return err
     }
     defer envFile.Close()
 
@@ -87,8 +94,11 @@ func loadEnvFile(pathEnv string) {
         if _, isSet := os.LookupEnv(name); isSet {
             continue
         }
-        _ = os.Setenv(name, replacer.Replace(getEnvFileValue(value)))
+        if err := os.Setenv(name, replacer.Replace(getEnvFileValue(value))); err != nil {
+            return err
+        }
     }
+    return scanner.Err()
 }
 
 // getEnvFileValue valor tal cual lo escribiria dotenv: entre comillas ("x" o 'x') se toma el interior literal;

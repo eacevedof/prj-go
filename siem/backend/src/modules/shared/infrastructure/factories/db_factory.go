@@ -47,12 +47,15 @@ func (f *DbFactory) GetSqlitePdoByEnvConfiguration() (*sql.DB, error) {
     return sqliteDb, nil
 }
 
-// CloseAll cierra las conexiones abiertas (los tests, antes de borrar el fichero de su BD).
-func (f *DbFactory) CloseAll() {
+// CloseAll cierra las conexiones abiertas (los tests, antes de borrar el fichero de su BD). Las cierra todas aunque
+// alguna falle y devuelve los errores juntos.
+func (f *DbFactory) CloseAll() error {
     sqliteDbsMutex.Lock()
     defer sqliteDbsMutex.Unlock()
+    var closeErrors []error
     for pathSqlite, sqliteDb := range sqliteDbsByPath {
-        _ = sqliteDb.Close()
+        closeErrors = append(closeErrors, sqliteDb.Close())
         delete(sqliteDbsByPath, pathSqlite)
     }
+    return errors.Join(closeErrors...)
 }

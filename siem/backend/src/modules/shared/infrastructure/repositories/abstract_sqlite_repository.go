@@ -3,6 +3,7 @@ package repositories
 import (
     "context"
     "database/sql"
+    "errors"
     "fmt"
     "regexp"
     "strconv"
@@ -89,7 +90,9 @@ func (r *AbstractSqliteRepository) Execute(sqlQuery string, params ...any) (int,
     if err != nil {
         return 0, err
     }
-    r.lastInsertId, _ = result.LastInsertId()
+    if r.lastInsertId, err = result.LastInsertId(); err != nil {
+        return 0, err
+    }
     affectedRows, err := result.RowsAffected()
     return int(affectedRows), err
 }
@@ -116,8 +119,7 @@ func (r *AbstractSqliteRepository) RunInTransaction(transactionBody func() error
     defer func() { r.sqlExecutor = r.db }()
 
     if err := transactionBody(); err != nil {
-        _ = transaction.Rollback()
-        return err
+        return errors.Join(err, transaction.Rollback())
     }
     return transaction.Commit()
 }
@@ -200,8 +202,7 @@ func (r *AbstractSqliteRepository) RunInSharedTransaction(transactionBody func()
     }()
 
     if err := transactionBody(); err != nil {
-        _ = transaction.Rollback()
-        return err
+        return errors.Join(err, transaction.Rollback())
     }
     return transaction.Commit()
 }
