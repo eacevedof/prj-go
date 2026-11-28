@@ -59,7 +59,7 @@ func (s *UpdateMonitorService) Invoke(updateMonitorDto *UpdateMonitorDto) (*Upda
         enums.MonitorsKeyEnum.AGENT_ID:           agentId,
         enums.MonitorsKeyEnum.MONITOR_NAME:       updateMonitorDto.GetMonitorName(),
         enums.MonitorsKeyEnum.IS_ENABLED:         updateMonitorDto.IsEnabled(),
-        enums.MonitorsKeyEnum.INTERVAL_SECONDS:   updateMonitorDto.GetIntervalSeconds(),
+        enums.MonitorsKeyEnum.INTERVAL_SECONDS:   s.GetIntervalSeconds(updateMonitorDto.MonitorInput, monitorType),
         enums.MonitorsKeyEnum.CONFIG:             normalizedConfig,
         enums.MonitorsKeyEnum.WARNING_THRESHOLD:  warningThreshold,
         enums.MonitorsKeyEnum.CRITICAL_THRESHOLD: criticalThreshold,

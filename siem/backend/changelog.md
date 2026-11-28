@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.66 — 2026-11-28
+
+refactor: sin logica en los DTO de monitors e ingest [id 29]
+
+MonitorInput ya no elige el intervalo por defecto por tipo: guarda si llega interval_seconds y el valor lo decide MonitorFieldsValidator.GetDefaultIntervalSeconds via MonitorSaverTrait.GetIntervalSeconds, con el tipo real del monitor (al editar, el guardado: antes se usaba el monitor_type del body). Borrado ProcessIngestQueueResultDto.GetTotalBatches (sin uso).
+
 ## 0.20.65 — 2026-11-28
 
 refactor: errores de serializacion y de JSON guardado que se tragaban pasan a propagarse [id 27]

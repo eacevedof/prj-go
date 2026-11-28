@@ -67,7 +67,7 @@ func (s *CreateMonitorService) Invoke(createMonitorDto *CreateMonitorDto) (*Crea
         enums.MonitorsKeyEnum.MONITOR_TYPE:       monitorType,
         enums.MonitorsKeyEnum.MONITOR_NAME:       createMonitorDto.GetMonitorName(),
         enums.MonitorsKeyEnum.IS_ENABLED:         createMonitorDto.IsEnabled(),
-        enums.MonitorsKeyEnum.INTERVAL_SECONDS:   createMonitorDto.GetIntervalSeconds(),
+        enums.MonitorsKeyEnum.INTERVAL_SECONDS:   s.GetIntervalSeconds(createMonitorDto.MonitorInput, monitorType),
         enums.MonitorsKeyEnum.CONFIG:             normalizedConfig,
         enums.MonitorsKeyEnum.WARNING_THRESHOLD:  warningThreshold,
         enums.MonitorsKeyEnum.CRITICAL_THRESHOLD: criticalThreshold,

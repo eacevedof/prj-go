@@ -42,7 +42,7 @@ func NewMonitorSaverTrait() MonitorSaverTrait {
 // tiene el monitor (no cambia).
 func (t MonitorSaverTrait) FailIfWrongInput(monitorInput monitorinput.MonitorInput, monitorType string) error {
     errors := t.MonitorFieldsValidator.GetErrors(
-        monitorInput.GetMonitorName(), monitorType, monitorInput.GetIntervalSeconds(), monitorInput.GetMonitorConfig(),
+        monitorInput.GetMonitorName(), monitorType, t.GetIntervalSeconds(monitorInput, monitorType), monitorInput.GetMonitorConfig(),
         monitorInput.GetWarningThreshold(), monitorInput.GetCriticalThreshold(),
     )
     if len(errors) == 0 {
@@ -51,6 +51,15 @@ func (t MonitorSaverTrait) FailIfWrongInput(monitorInput monitorinput.MonitorInp
     return sharedexceptions.FieldsExceptionBadRequestCustom(
         t.GetErrorStackMessage(config.Tr(sharedenums.SharedMessageEnum.FIELDS_VALIDATION_ERRORS), errors),
     )
+}
+
+// GetIntervalSeconds el que llega o, sin interval_seconds, el de su tipo. monitorType: el del alta o, al editar, el
+// que ya tiene el monitor.
+func (t MonitorSaverTrait) GetIntervalSeconds(monitorInput monitorinput.MonitorInput, monitorType string) int {
+    if monitorInput.HasIntervalSeconds() {
+        return monitorInput.GetIntervalSeconds()
+    }
+    return t.MonitorFieldsValidator.GetDefaultIntervalSeconds(monitorType)
 }
 
 // TryToGetAgentIdOrFail 0 si el monitor es de todos los agentes (agent_uuid vacio); *FieldsException (400) si el agente no

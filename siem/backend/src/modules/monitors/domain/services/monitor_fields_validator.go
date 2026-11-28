@@ -98,6 +98,18 @@ func (v *MonitorFieldsValidator) getBoolOrTrue(monitorConfig map[string]any, key
     return sharedservices.ToInt(rawValue) == 1
 }
 
+// GetDefaultIntervalSeconds el intervalo de un monitor que se crea o edita sin interval_seconds: 60 s; connections, 30
+// s (casi en tiempo real); infra_versions, 6 h (el inventario cambia poco).
+func (v *MonitorFieldsValidator) GetDefaultIntervalSeconds(monitorType string) int {
+    switch monitorType {
+    case enums.MonitorTypeEnum.CONNECTIONS:
+        return enums.MonitorFieldsLimitEnum.CONNECTIONS_INTERVAL_SECONDS_DEFAULT
+    case enums.MonitorTypeEnum.INFRA_VERSIONS:
+        return enums.MonitorFieldsLimitEnum.INFRA_INTERVAL_SECONDS_DEFAULT
+    }
+    return enums.MonitorFieldsLimitEnum.INTERVAL_SECONDS_DEFAULT
+}
+
 // IsMetricType true si el tipo manda un valor numerico (admite umbrales).
 func (v *MonitorFieldsValidator) IsMetricType(monitorType string) bool {
     return slices.Contains(enums.MonitorTypeEnum.METRIC_VALUES, monitorType)

@@ -42,12 +42,6 @@ func (d *ProcessIngestQueueResultDto) GetSkippedEvents() int {
     return d.skippedEvents
 }
 
-// GetTotalBatches lotes que salieron de pending en esta pasada (bien o mal): si iguala al maximo pedido, puede
-// quedar cola.
-func (d *ProcessIngestQueueResultDto) GetTotalBatches() int {
-    return d.processedBatches + d.failedBatches
-}
-
 func (d *ProcessIngestQueueResultDto) ToArray() ProcessIngestQueuePrimitives {
     return ProcessIngestQueuePrimitives{
         ProcessedBatches: d.processedBatches,

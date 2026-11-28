@@ -76,3 +76,10 @@ func TestThresholdRules(t *testing.T) {
     // folder no tiene valor numerico: sus umbrales se ignoran
     tests.AssertEmpty(t, monitorFieldsValidator.GetErrors("logs", "folder", 60, map[string]any{"path": "/var/log"}, getThreshold(500), getThreshold(1)))
 }
+
+func TestDefaultIntervalSecondsByMonitorType(t *testing.T) {
+    monitorFieldsValidator := services.MonitorFieldsValidatorGetInstance()
+    tests.AssertEquals(t, 60, monitorFieldsValidator.GetDefaultIntervalSeconds("cpu"))
+    tests.AssertEquals(t, 30, monitorFieldsValidator.GetDefaultIntervalSeconds("connections"))
+    tests.AssertEquals(t, 21600, monitorFieldsValidator.GetDefaultIntervalSeconds("infra_versions"))
+}

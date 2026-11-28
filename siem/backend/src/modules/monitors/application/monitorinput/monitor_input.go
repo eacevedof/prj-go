@@ -3,21 +3,22 @@ package monitorinput
 import (
     sharedservices "siem-backend/src/modules/shared/domain/services"
 
-    "siem-backend/src/modules/monitors/domain/enums"
     "siem-backend/src/modules/monitors/domain/entities"
 )
 
 // MonitorInput los campos editables de un monitor, comunes al alta y a la edicion: los embeben CreateMonitorDto y
-// UpdateMonitorDto. Solo primitivos. is_enabled ausente = activo; interval_seconds ausente = 60 (connections, 30; infra_versions, 21600).
+// UpdateMonitorDto. Solo primitivos. is_enabled ausente = activo; interval_seconds ausente = hasIntervalSeconds false (el
+// valor por defecto de cada tipo lo decide MonitorFieldsValidator.GetDefaultIntervalSeconds).
 type MonitorInput struct {
-    agentUuid         string
-    monitorType       string
-    monitorName       string
-    isEnabled         bool
-    intervalSeconds   int
-    monitorConfig     map[string]any
-    warningThreshold  *float64
-    criticalThreshold *float64
+    agentUuid          string
+    monitorType        string
+    monitorName        string
+    isEnabled          bool
+    intervalSeconds    int
+    hasIntervalSeconds bool
+    monitorConfig      map[string]any
+    warningThreshold   *float64
+    criticalThreshold  *float64
 }
 
 func MonitorInputFromPrimitives(primitives map[string]any) MonitorInput {
@@ -29,24 +30,18 @@ func MonitorInputFromPrimitives(primitives map[string]any) MonitorInput {
     if monitorConfig == nil {
         monitorConfig = map[string]any{}
     }
-    monitorType := sharedservices.GetTrimmedString(primitives, "monitorType")
     monitorThresholdCaster := entities.MonitorThresholdCasterGetInstance()
-    defaultIntervalSeconds := enums.MonitorFieldsLimitEnum.INTERVAL_SECONDS_DEFAULT
-    switch monitorType {
-    case enums.MonitorTypeEnum.CONNECTIONS:
-        defaultIntervalSeconds = enums.MonitorFieldsLimitEnum.CONNECTIONS_INTERVAL_SECONDS_DEFAULT
-    case enums.MonitorTypeEnum.INFRA_VERSIONS:
-        defaultIntervalSeconds = enums.MonitorFieldsLimitEnum.INFRA_INTERVAL_SECONDS_DEFAULT
-    }
+    rawIntervalSeconds, isIntervalSecondsSet := primitives["intervalSeconds"]
     return MonitorInput{
-        agentUuid:         sharedservices.GetTrimmedString(primitives, "agentUuid"),
-        monitorType:       monitorType,
-        monitorName:       sharedservices.GetTrimmedString(primitives, "monitorName"),
-        isEnabled:         isEnabled,
-        intervalSeconds:   sharedservices.GetIntOrDefault(primitives, "intervalSeconds", defaultIntervalSeconds),
-        monitorConfig:     monitorConfig,
-        warningThreshold:  monitorThresholdCaster.GetFloatOrNil(primitives["warningThreshold"]),
-        criticalThreshold: monitorThresholdCaster.GetFloatOrNil(primitives["criticalThreshold"]),
+        agentUuid:          sharedservices.GetTrimmedString(primitives, "agentUuid"),
+        monitorType:        sharedservices.GetTrimmedString(primitives, "monitorType"),
+        monitorName:        sharedservices.GetTrimmedString(primitives, "monitorName"),
+        isEnabled:          isEnabled,
+        intervalSeconds:    sharedservices.GetInt(primitives, "intervalSeconds"),
+        hasIntervalSeconds: isIntervalSecondsSet && rawIntervalSeconds != nil,
+        monitorConfig:      monitorConfig,
+        warningThreshold:   monitorThresholdCaster.GetFloatOrNil(primitives["warningThreshold"]),
+        criticalThreshold:  monitorThresholdCaster.GetFloatOrNil(primitives["criticalThreshold"]),
     }
 }
 
@@ -67,8 +62,13 @@ func (i MonitorInput) IsEnabled() bool {
     return i.isEnabled
 }
 
+// GetIntervalSeconds el que llega; solo vale si HasIntervalSeconds.
 func (i MonitorInput) GetIntervalSeconds() int {
     return i.intervalSeconds
+}
+
+func (i MonitorInput) HasIntervalSeconds() bool {
+    return i.hasIntervalSeconds
 }
 
 func (i MonitorInput) GetMonitorConfig() map[string]any {
