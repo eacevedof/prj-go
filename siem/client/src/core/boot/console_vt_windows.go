@@ -16,7 +16,7 @@ func enableVirtualTerminal() bool {
     getConsoleMode := kernel32.NewProc("GetConsoleMode")
     setConsoleMode := kernel32.NewProc("SetConsoleMode")
 
-    enabled := false
+    isVirtualTerminalEnabled := false
     for _, file := range []*os.File{os.Stdout, os.Stderr} {
         handle := file.Fd()
         var mode uint32
@@ -24,12 +24,12 @@ func enableVirtualTerminal() bool {
             continue
         }
         if mode&enableVirtualTerminalProcessing != 0 {
-            enabled = true
+            isVirtualTerminalEnabled = true
             continue
         }
         if ok, _, _ := setConsoleMode.Call(handle, uintptr(mode|enableVirtualTerminalProcessing)); ok != 0 {
-            enabled = true
+            isVirtualTerminalEnabled = true
         }
     }
-    return enabled
+    return isVirtualTerminalEnabled
 }

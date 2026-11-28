@@ -14,7 +14,7 @@ import (
 // Version del cliente: la muestran `version` y `help`, viaja al backend en cada envio (agent.client_version) y da
 // nombre a los binarios de make dist. Al subirla, anotar el cambio en changelog.md.
 const (
-    appVersion       = "0.6.8"
+    appVersion       = "0.6.9"
     appVersionUpdate = "2026-11-28"
 )
 

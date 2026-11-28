@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.9 — 2026-11-28
+
+refactor: booleanos y CQS de los colores de consola; claves sin uso fuera de AgentConfigKeyEnum [ids 3, 6]
+
+colorsEnabled->areColorsEnabled, enabled->isVirtualTerminalEnabled, paint->getPainted; AgentConfigKeyEnum sin las 10 claves que nadie lee. Ficheros: console_colors.go, console_vt_windows.go, cli_color_trait.go, agent_config_key_enum.go.
+
 ## 0.6.8 — 2026-11-28
 
 fix: sin config_hash la config remota se compara por contenido y no cuenta como cambiada en cada pasada [id 71]

@@ -10,7 +10,7 @@ import (
 // Si la terminal no los soporta (boot.AreColorsEnabled), devuelve el texto tal cual.
 type CliColorTrait struct{}
 
-func (t CliColorTrait) paint(code string, text string) string {
+func (t CliColorTrait) getPainted(code string, text string) string {
     if !boot.AreColorsEnabled() {
         return text
     }
@@ -22,7 +22,7 @@ func (t CliColorTrait) EchoRed(text string) {
 }
 
 func (t CliColorTrait) GetRed(text string) string {
-    return t.paint("\033[91m", text)
+    return t.getPainted("\033[91m", text)
 }
 
 func (t CliColorTrait) EchoGreen(text string) {
@@ -30,7 +30,7 @@ func (t CliColorTrait) EchoGreen(text string) {
 }
 
 func (t CliColorTrait) GetGreen(text string) string {
-    return t.paint("\033[92m", text)
+    return t.getPainted("\033[92m", text)
 }
 
 func (t CliColorTrait) EchoYellow(text string) {
@@ -38,7 +38,7 @@ func (t CliColorTrait) EchoYellow(text string) {
 }
 
 func (t CliColorTrait) GetYellow(text string) string {
-    return t.paint("\033[93m", text)
+    return t.getPainted("\033[93m", text)
 }
 
 func (t CliColorTrait) EchoBlue(text string) {
@@ -46,7 +46,7 @@ func (t CliColorTrait) EchoBlue(text string) {
 }
 
 func (t CliColorTrait) GetBlue(text string) string {
-    return t.paint("\033[94m", text)
+    return t.getPainted("\033[94m", text)
 }
 
 // EchoOrange/GetOrange naranja (256 colores, 208): lo que la app pregunta al usuario en el menu.
@@ -55,7 +55,7 @@ func (t CliColorTrait) EchoOrange(text string) {
 }
 
 func (t CliColorTrait) GetOrange(text string) string {
-    return t.paint("\033[38;5;208m", text)
+    return t.getPainted("\033[38;5;208m", text)
 }
 
 func (t CliColorTrait) EchoWhite(text string) {
@@ -63,5 +63,5 @@ func (t CliColorTrait) EchoWhite(text string) {
 }
 
 func (t CliColorTrait) GetWhite(text string) string {
-    return t.paint("\033[97m", text)
+    return t.getPainted("\033[97m", text)
 }
