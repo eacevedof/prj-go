@@ -54,18 +54,18 @@ func (c *EnqueueIngestBatchRestController) getEnqueueIngestBatchResultDto() (*en
         return nil, err
     }
 
-    httpRequest := c.GetHttpRequest()
-    agentPrimitives, _ := httpRequest.GetPostValue(enums.IngestKeyEnum.AGENT, map[string]any{}).(map[string]any)
+    httpRequester := c.GetHttpRequester()
+    agentPrimitives, _ := httpRequester.GetPostValue(enums.IngestKeyEnum.AGENT, map[string]any{}).(map[string]any)
     eventsJson, eventsCount, err := c.getEventsJsonAndCount()
     if err != nil {
         return nil, err
     }
     return enqueueingestbatch.EnqueueIngestBatchServiceGetInstance().Invoke(
         enqueueingestbatch.EnqueueIngestBatchDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(),
+            httpRequester.GetMetadata(),
             authAgentPrimitives,
             map[string]any{
-                "batchUuid":     httpRequest.GetPostString(enums.IngestKeyEnum.BATCH_UUID),
+                "batchUuid":     httpRequester.GetPostString(enums.IngestKeyEnum.BATCH_UUID),
                 "hostName":      sharedservices.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.HOST_NAME),
                 "hostOs":        sharedservices.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.HOST_OS),
                 "clientVersion": sharedservices.GetTrimmedString(agentPrimitives, enums.IngestKeyEnum.CLIENT_VERSION),
@@ -80,7 +80,7 @@ func (c *EnqueueIngestBatchRestController) getEnqueueIngestBatchResultDto() (*en
 // getEventsJsonAndCount el array "events" del body tal cual, serializado (un dto solo lleva primitivos), y cuantos
 // trae. Sin "events" = 0 eventos (latido); si no es un array, -1 (lo rechaza el servicio con un 400).
 func (c *EnqueueIngestBatchRestController) getEventsJsonAndCount() (string, int, error) {
-    rawEvents := c.GetHttpRequest().GetPostValue(enums.IngestKeyEnum.EVENTS, []any{})
+    rawEvents := c.GetHttpRequester().GetPostValue(enums.IngestKeyEnum.EVENTS, []any{})
     events, isArray := rawEvents.([]any)
     if !isArray {
         return enums.IngestFormatEnum.EMPTY_EVENTS_JSON, enums.IngestLimitEnum.EVENTS_COUNT_NOT_AN_ARRAY, nil

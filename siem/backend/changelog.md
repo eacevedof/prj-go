@@ -3,6 +3,12 @@
 La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.73 — 2026-11-28
+
+refactor: GetHttpRequest pasa a GetHttpRequester y httpRequest a httpRequester en todos los controllers [id 11]
+
+El getter de AbstractHttpController devuelve un *HttpRequester: el nombre del metodo y de las variables repite el tipo completo.
+
 ## 0.20.72 — 2026-11-28
 
 refactor: tryToLoadProject en CreateAgentService y UpdateProjectService [id 6]

@@ -41,7 +41,7 @@ func (c *GetDashboardRestController) getDashboardResultDto() (*getdashboard.GetD
     }
     return getdashboard.GetDashboardServiceGetInstance().Invoke(
         getdashboard.GetDashboardDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(),
+            c.GetHttpRequester().GetMetadata(),
             dashboardAuthPrimitives,
         )),
     )

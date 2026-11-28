@@ -41,7 +41,7 @@ func (c *GetAllAgentsRestController) getAllAgentsResultDto() (*getallagents.GetA
     }
     return getallagents.GetAllAgentsServiceGetInstance().Invoke(
         getallagents.GetAllAgentsDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(),
+            c.GetHttpRequester().GetMetadata(),
             dashboardAuthPrimitives,
         )),
     )

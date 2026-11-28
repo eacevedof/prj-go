@@ -41,7 +41,7 @@ func (c *GetProjectDetailRestController) getProjectDetailResultDto(projectUuid s
     }
     return getprojectdetail.GetProjectDetailServiceGetInstance().Invoke(
         getprojectdetail.GetProjectDetailDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(),
+            c.GetHttpRequester().GetMetadata(),
             dashboardAuthPrimitives,
             map[string]any{"projectUuid": projectUuid},
         )),

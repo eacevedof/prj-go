@@ -25,7 +25,7 @@ func (c *GetDownloadsRestController) Invoke() *httpresponder.HttpResponder {
         return c.RespondError(err, "GetDownloadsRestController.Invoke")
     }
     getDownloadsResultDto, err := getdownloads.GetDownloadsServiceGetInstance().Invoke(
-        getdownloads.GetDownloadsDtoFromPrimitives(sharedservices.MergePrimitives(c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives)),
+        getdownloads.GetDownloadsDtoFromPrimitives(sharedservices.MergePrimitives(c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives)),
     )
     if err != nil {
         return c.RespondError(err, "GetDownloadsRestController.Invoke")

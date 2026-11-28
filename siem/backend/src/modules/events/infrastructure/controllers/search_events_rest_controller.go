@@ -23,15 +23,15 @@ import (
 type eventsFilterQueryTrait struct{}
 
 // getFilterPrimitives los parametros de filtro de la query tal cual (clave de la API -> valor).
-func (t eventsFilterQueryTrait) getFilterPrimitives(httpRequest *httprequester.HttpRequester) map[string]any {
+func (t eventsFilterQueryTrait) getFilterPrimitives(httpRequester *httprequester.HttpRequester) map[string]any {
     filters := map[string]any{
-        enums.EventsKeyEnum.FROM:   httpRequest.GetGetString(enums.EventsKeyEnum.FROM),
-        enums.EventsKeyEnum.TO:     httpRequest.GetGetString(enums.EventsKeyEnum.TO),
-        enums.EventsKeyEnum.SEARCH: httpRequest.GetGetString(enums.EventsKeyEnum.SEARCH),
+        enums.EventsKeyEnum.FROM:   httpRequester.GetGetString(enums.EventsKeyEnum.FROM),
+        enums.EventsKeyEnum.TO:     httpRequester.GetGetString(enums.EventsKeyEnum.TO),
+        enums.EventsKeyEnum.SEARCH: httpRequester.GetGetString(enums.EventsKeyEnum.SEARCH),
     }
     for _, field := range enums.EventsFilterFieldEnum.VALUES {
-        filters[field] = httpRequest.GetGetString(field)
-        filters[enums.EventsFilterFieldEnum.NOT_PREFIX+field] = httpRequest.GetGetString(enums.EventsFilterFieldEnum.NOT_PREFIX + field)
+        filters[field] = httpRequester.GetGetString(field)
+        filters[enums.EventsFilterFieldEnum.NOT_PREFIX+field] = httpRequester.GetGetString(enums.EventsFilterFieldEnum.NOT_PREFIX + field)
     }
     return filters
 }
@@ -51,15 +51,15 @@ func (c *SearchEventsRestController) Invoke() *httpresponder.HttpResponder {
     if err != nil {
         return c.RespondError(err, "SearchEventsRestController.Invoke")
     }
-    httpRequest := c.GetHttpRequest()
+    httpRequester := c.GetHttpRequester()
     searchEventsResultDto, err := searchevents.SearchEventsServiceGetInstance().Invoke(
         searchevents.SearchEventsDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(),
+            httpRequester.GetMetadata(),
             dashboardAuthPrimitives,
             map[string]any{
-                "filters":  c.getFilterPrimitives(httpRequest),
-                "page":     httpRequest.GetGetString(enums.EventsKeyEnum.PAGE),
-                "pageSize": httpRequest.GetGetString(enums.EventsKeyEnum.PAGE_SIZE),
+                "filters":  c.getFilterPrimitives(httpRequester),
+                "page":     httpRequester.GetGetString(enums.EventsKeyEnum.PAGE),
+                "pageSize": httpRequester.GetGetString(enums.EventsKeyEnum.PAGE_SIZE),
             },
         )),
     )
@@ -85,10 +85,10 @@ func (c *GetEventsHistogramRestController) Invoke() *httpresponder.HttpResponder
     if err != nil {
         return c.RespondError(err, "GetEventsHistogramRestController.Invoke")
     }
-    httpRequest := c.GetHttpRequest()
+    httpRequester := c.GetHttpRequester()
     getEventsHistogramResultDto, err := geteventshistogram.GetEventsHistogramServiceGetInstance().Invoke(
         geteventshistogram.GetEventsHistogramDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": c.getFilterPrimitives(httpRequest)},
+            httpRequester.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": c.getFilterPrimitives(httpRequester)},
         )),
     )
     if err != nil {
@@ -113,10 +113,10 @@ func (c *GetEventsFacetsRestController) Invoke() *httpresponder.HttpResponder {
     if err != nil {
         return c.RespondError(err, "GetEventsFacetsRestController.Invoke")
     }
-    httpRequest := c.GetHttpRequest()
+    httpRequester := c.GetHttpRequester()
     getEventsFacetsResultDto, err := geteventsfacets.GetEventsFacetsServiceGetInstance().Invoke(
         geteventsfacets.GetEventsFacetsDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": c.getFilterPrimitives(httpRequest)},
+            httpRequester.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": c.getFilterPrimitives(httpRequester)},
         )),
     )
     if err != nil {
@@ -143,7 +143,7 @@ func (c *GetEventsFilterOptionsRestController) Invoke() *httpresponder.HttpRespo
     }
     getEventsFilterOptionsResultDto, err := geteventsfilteroptions.GetEventsFilterOptionsServiceGetInstance().Invoke(
         geteventsfilteroptions.GetEventsFilterOptionsDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives,
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives,
         )),
     )
     if err != nil {

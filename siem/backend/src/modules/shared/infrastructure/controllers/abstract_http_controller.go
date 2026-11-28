@@ -31,7 +31,7 @@ func NewAbstractHttpController(httpRequester *httprequester.HttpRequester) Abstr
     }
 }
 
-func (c *AbstractHttpController) GetHttpRequest() *httprequester.HttpRequester {
+func (c *AbstractHttpController) GetHttpRequester() *httprequester.HttpRequester {
     return c.httpRequester
 }
 

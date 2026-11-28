@@ -28,7 +28,7 @@ func (c *GetCvesRestController) Invoke() *httpresponder.HttpResponder {
         return c.RespondError(err, "GetCvesRestController.Invoke")
     }
     getCvesResultDto, err := getcves.GetCvesServiceGetInstance().Invoke(
-        getcves.GetCvesDtoFromPrimitives(sharedservices.MergePrimitives(c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives)),
+        getcves.GetCvesDtoFromPrimitives(sharedservices.MergePrimitives(c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives)),
     )
     if err != nil {
         return c.RespondError(err, "GetCvesRestController.Invoke")
@@ -52,7 +52,7 @@ func (c *GetCveRestController) Invoke(cveId string) *httpresponder.HttpResponder
     }
     getCveResultDto, err := getcve.GetCveServiceGetInstance().Invoke(
         getcve.GetCveDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"cveId": cveId},
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives, map[string]any{"cveId": cveId},
         )),
     )
     if err != nil {

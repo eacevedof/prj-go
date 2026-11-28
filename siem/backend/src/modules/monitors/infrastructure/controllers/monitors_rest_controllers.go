@@ -23,8 +23,8 @@ import (
 type monitorInputBodyTrait struct{}
 
 // getMonitorInputPrimitives el body JSON (snake_case, contrato de la API) a los primitivos del dto.
-func (t monitorInputBodyTrait) getMonitorInputPrimitives(httpRequest *httprequester.HttpRequester) map[string]any {
-    body := httpRequest.GetPost()
+func (t monitorInputBodyTrait) getMonitorInputPrimitives(httpRequester *httprequester.HttpRequester) map[string]any {
+    body := httpRequester.GetPost()
     return map[string]any{
         "agentUuid":         body[enums.MonitorsKeyEnum.AGENT_UUID],
         "monitorType":       body[enums.MonitorsKeyEnum.MONITOR_TYPE],
@@ -53,7 +53,7 @@ func (c *GetProjectMonitorsRestController) Invoke(projectUuid string) *httprespo
     }
     getProjectMonitorsResultDto, err := getprojectmonitors.GetProjectMonitorsServiceGetInstance().Invoke(
         getprojectmonitors.GetProjectMonitorsDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"projectUuid": projectUuid},
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives, map[string]any{"projectUuid": projectUuid},
         )),
     )
     if err != nil {
@@ -77,7 +77,7 @@ func (c *GetAllMonitorsRestController) Invoke() *httpresponder.HttpResponder {
         return c.RespondError(err, "GetAllMonitorsRestController.Invoke")
     }
     getAllMonitorsResultDto, err := getallmonitors.GetAllMonitorsServiceGetInstance().Invoke(
-        getallmonitors.GetAllMonitorsDtoFromPrimitives(sharedservices.MergePrimitives(c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives)),
+        getallmonitors.GetAllMonitorsDtoFromPrimitives(sharedservices.MergePrimitives(c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives)),
     )
     if err != nil {
         return c.RespondError(err, "GetAllMonitorsRestController.Invoke")
@@ -102,7 +102,7 @@ func (c *CreateMonitorRestController) Invoke(projectUuid string) *httpresponder.
     }
     createMonitorResultDto, err := createmonitor.CreateMonitorServiceGetInstance().Invoke(
         createmonitor.CreateMonitorDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, c.getMonitorInputPrimitives(c.GetHttpRequest()),
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives, c.getMonitorInputPrimitives(c.GetHttpRequester()),
             map[string]any{"projectUuid": projectUuid},
         )),
     )
@@ -129,7 +129,7 @@ func (c *UpdateMonitorRestController) Invoke(monitorUuid string) *httpresponder.
     }
     updateMonitorResultDto, err := updatemonitor.UpdateMonitorServiceGetInstance().Invoke(
         updatemonitor.UpdateMonitorDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, c.getMonitorInputPrimitives(c.GetHttpRequest()),
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives, c.getMonitorInputPrimitives(c.GetHttpRequester()),
             map[string]any{"monitorUuid": monitorUuid},
         )),
     )
@@ -155,7 +155,7 @@ func (c *DeleteMonitorRestController) Invoke(monitorUuid string) *httpresponder.
     }
     deleteMonitorResultDto, err := deletemonitor.DeleteMonitorServiceGetInstance().Invoke(
         deletemonitor.DeleteMonitorDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"monitorUuid": monitorUuid},
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives, map[string]any{"monitorUuid": monitorUuid},
         )),
     )
     if err != nil {
@@ -180,7 +180,7 @@ func (c *GetAgentConfigRestController) Invoke() *httpresponder.HttpResponder {
     }
     getAgentConfigResultDto, err := getagentconfig.GetAgentConfigServiceGetInstance().Invoke(
         getagentconfig.GetAgentConfigDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), authAgentPrimitives,
+            c.GetHttpRequester().GetMetadata(), authAgentPrimitives,
         )),
     )
     if err != nil {

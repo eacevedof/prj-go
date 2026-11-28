@@ -27,13 +27,13 @@ func (c *CreateProjectRestController) Invoke() *httpresponder.HttpResponder {
     if err != nil {
         return c.RespondError(err, "CreateProjectRestController.Invoke")
     }
-    httpRequest := c.GetHttpRequest()
+    httpRequester := c.GetHttpRequester()
     createProjectResultDto, err := createproject.CreateProjectServiceGetInstance().Invoke(
         createproject.CreateProjectDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(), dashboardAuthPrimitives,
+            httpRequester.GetMetadata(), dashboardAuthPrimitives,
             map[string]any{
-                "projectName":        httpRequest.GetPostString(enums.ProjectsKeyEnum.PROJECT_NAME),
-                "projectDescription": httpRequest.GetPostString(enums.ProjectsKeyEnum.PROJECT_DESCRIPTION),
+                "projectName":        httpRequester.GetPostString(enums.ProjectsKeyEnum.PROJECT_NAME),
+                "projectDescription": httpRequester.GetPostString(enums.ProjectsKeyEnum.PROJECT_DESCRIPTION),
             },
         )),
     )
@@ -58,14 +58,14 @@ func (c *UpdateProjectRestController) Invoke(projectUuid string) *httpresponder.
     if err != nil {
         return c.RespondError(err, "UpdateProjectRestController.Invoke")
     }
-    httpRequest := c.GetHttpRequest()
+    httpRequester := c.GetHttpRequester()
     updateProjectResultDto, err := updateproject.UpdateProjectServiceGetInstance().Invoke(
         updateproject.UpdateProjectDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(), dashboardAuthPrimitives,
+            httpRequester.GetMetadata(), dashboardAuthPrimitives,
             map[string]any{
                 "projectUuid":        projectUuid,
-                "projectName":        httpRequest.GetPostString(enums.ProjectsKeyEnum.PROJECT_NAME),
-                "projectDescription": httpRequest.GetPostString(enums.ProjectsKeyEnum.PROJECT_DESCRIPTION),
+                "projectName":        httpRequester.GetPostString(enums.ProjectsKeyEnum.PROJECT_NAME),
+                "projectDescription": httpRequester.GetPostString(enums.ProjectsKeyEnum.PROJECT_DESCRIPTION),
             },
         )),
     )
@@ -92,7 +92,7 @@ func (c *DeleteProjectRestController) Invoke(projectUuid string) *httpresponder.
     }
     deleteProjectResultDto, err := deleteproject.DeleteProjectServiceGetInstance().Invoke(
         deleteproject.DeleteProjectDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"projectUuid": projectUuid},
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives, map[string]any{"projectUuid": projectUuid},
         )),
     )
     if err != nil {

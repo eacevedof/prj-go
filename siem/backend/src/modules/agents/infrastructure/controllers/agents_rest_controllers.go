@@ -29,14 +29,14 @@ func (c *CreateAgentRestController) Invoke(projectUuid string) *httpresponder.Ht
     if err != nil {
         return c.RespondError(err, "CreateAgentRestController.Invoke")
     }
-    httpRequest := c.GetHttpRequest()
+    httpRequester := c.GetHttpRequester()
     createAgentResultDto, err := createagent.CreateAgentServiceGetInstance().Invoke(
         createagent.CreateAgentDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(), dashboardAuthPrimitives,
+            httpRequester.GetMetadata(), dashboardAuthPrimitives,
             map[string]any{
                 "projectUuid":              projectUuid,
-                "agentName":                httpRequest.GetPostString(enums.AgentsKeyEnum.AGENT_NAME),
-                "heartbeatIntervalSeconds": httpRequest.GetPostString(enums.AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS),
+                "agentName":                httpRequester.GetPostString(enums.AgentsKeyEnum.AGENT_NAME),
+                "heartbeatIntervalSeconds": httpRequester.GetPostString(enums.AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS),
             },
         )),
     )
@@ -63,7 +63,7 @@ func (c *RenewAgentTokenRestController) Invoke(agentUuid string) *httpresponder.
     }
     renewAgentTokenResultDto, err := renewagenttoken.RenewAgentTokenServiceGetInstance().Invoke(
         renewagenttoken.RenewAgentTokenDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"agentUuid": agentUuid},
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives, map[string]any{"agentUuid": agentUuid},
         )),
     )
     if err != nil {
@@ -87,15 +87,15 @@ func (c *UpdateAgentRestController) Invoke(agentUuid string) *httpresponder.Http
     if err != nil {
         return c.RespondError(err, "UpdateAgentRestController.Invoke")
     }
-    httpRequest := c.GetHttpRequest()
+    httpRequester := c.GetHttpRequester()
     updateAgentResultDto, err := updateagent.UpdateAgentServiceGetInstance().Invoke(
         updateagent.UpdateAgentDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(), dashboardAuthPrimitives,
+            httpRequester.GetMetadata(), dashboardAuthPrimitives,
             map[string]any{
                 "agentUuid":                agentUuid,
-                "agentName":                httpRequest.GetPostString(enums.AgentsKeyEnum.AGENT_NAME),
-                "heartbeatIntervalSeconds": httpRequest.GetPostString(enums.AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS),
-                "isEnabled":                httpRequest.GetPost()[enums.AgentsKeyEnum.IS_ENABLED],
+                "agentName":                httpRequester.GetPostString(enums.AgentsKeyEnum.AGENT_NAME),
+                "heartbeatIntervalSeconds": httpRequester.GetPostString(enums.AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS),
+                "isEnabled":                httpRequester.GetPost()[enums.AgentsKeyEnum.IS_ENABLED],
             },
         )),
     )
@@ -121,7 +121,7 @@ func (c *DeleteAgentRestController) Invoke(agentUuid string) *httpresponder.Http
     }
     deleteAgentResultDto, err := deleteagent.DeleteAgentServiceGetInstance().Invoke(
         deleteagent.DeleteAgentDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, map[string]any{"agentUuid": agentUuid},
+            c.GetHttpRequester().GetMetadata(), dashboardAuthPrimitives, map[string]any{"agentUuid": agentUuid},
         )),
     )
     if err != nil {
