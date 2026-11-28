@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.67 — 2026-11-28
+
+refactor: la regla de monitores repetidos y la de umbrales salen del trait a servicios de dominio [id 30]
+
+Nuevo MonitorCollisionFinder (choque por recurso y ambito, con test); umbrales NULL en tipos sin valor numerico -> MonitorFieldsValidator.GetNormalizedThresholds. MonitorSaverTrait solo lee el repo y lanza la excepcion.
+
 ## 0.20.66 — 2026-11-28
 
 refactor: sin logica en los DTO de monitors e ingest [id 29]

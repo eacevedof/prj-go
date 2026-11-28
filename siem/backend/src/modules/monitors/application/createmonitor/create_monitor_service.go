@@ -59,7 +59,9 @@ func (s *CreateMonitorService) Invoke(createMonitorDto *CreateMonitorDto) (*Crea
         return nil, err
     }
 
-    warningThreshold, criticalThreshold := s.GetThresholdsOrNil(createMonitorDto.MonitorInput, monitorType)
+    warningThreshold, criticalThreshold := s.MonitorFieldsValidator.GetNormalizedThresholds(
+        monitorType, createMonitorDto.GetWarningThreshold(), createMonitorDto.GetCriticalThreshold(),
+    )
     newMonitorEntity, err := entities.MonitorEntityFromPrimitives(map[string]any{
         enums.MonitorsKeyEnum.MONITOR_UUID:       s.uuidGenerator.GetUniqueIdWithPrefix(enums.MonitorUuidEnum.PREFIX),
         enums.MonitorsKeyEnum.PROJECT_ID:         projectEntity.GetId(),

@@ -53,7 +53,9 @@ func (s *UpdateMonitorService) Invoke(updateMonitorDto *UpdateMonitorDto) (*Upda
         return nil, err
     }
 
-    warningThreshold, criticalThreshold := s.GetThresholdsOrNil(updateMonitorDto.MonitorInput, monitorType)
+    warningThreshold, criticalThreshold := s.MonitorFieldsValidator.GetNormalizedThresholds(
+        monitorType, updateMonitorDto.GetWarningThreshold(), updateMonitorDto.GetCriticalThreshold(),
+    )
     editedMonitorEntity, err := entities.MonitorEntityFromPrimitives(map[string]any{
         enums.MonitorsKeyEnum.ID:                 monitorEntity.GetId(),
         enums.MonitorsKeyEnum.AGENT_ID:           agentId,

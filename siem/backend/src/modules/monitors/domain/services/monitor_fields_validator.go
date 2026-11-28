@@ -110,6 +110,15 @@ func (v *MonitorFieldsValidator) GetDefaultIntervalSeconds(monitorType string) i
     return enums.MonitorFieldsLimitEnum.INTERVAL_SECONDS_DEFAULT
 }
 
+// GetNormalizedThresholds los umbrales que se guardan: los recibidos en los tipos con valor numerico; folder,
+// log_pattern, connections e infra_versions, siempre NULL.
+func (v *MonitorFieldsValidator) GetNormalizedThresholds(monitorType string, warningThreshold *float64, criticalThreshold *float64) (*float64, *float64) {
+    if !v.IsMetricType(monitorType) {
+        return nil, nil
+    }
+    return warningThreshold, criticalThreshold
+}
+
 // IsMetricType true si el tipo manda un valor numerico (admite umbrales).
 func (v *MonitorFieldsValidator) IsMetricType(monitorType string) bool {
     return slices.Contains(enums.MonitorTypeEnum.METRIC_VALUES, monitorType)
