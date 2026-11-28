@@ -83,7 +83,12 @@ func (t LogTrait) writeLevelLog(fileName string, level string, mixed any, title 
 // getRemoteClientIp la misma ip que llega a los dtos (HttpRequester.GetClientIp).
 func (t LogTrait) getRemoteClientIp() string {
     if boot.IsCli() {
-        return "cli-" + server.GetInstance().GetServerIp()
+        // el log no debe fallar por no resolver la ip de la maquina (bloqueado 38): sin ip, "cli-unknown"
+        serverIp, err := server.GetInstance().GetServerIp()
+        if err != nil {
+            return "cli-unknown"
+        }
+        return "cli-" + serverIp
     }
     if t.httpRequester == nil {
         return "unknown"

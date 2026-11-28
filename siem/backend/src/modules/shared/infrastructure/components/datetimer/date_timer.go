@@ -55,17 +55,17 @@ func (d *DateTimer) IsFullDt(dt string) bool {
     return err == nil
 }
 
-// GetSecondsBetween segundos de fromDt a toDt (0 si alguna no es "Y-m-d H:i:s").
-func (d *DateTimer) GetSecondsBetween(fromDt string, toDt string) int {
+// GetSecondsBetween segundos de fromDt a toDt. Error si alguna no es "Y-m-d H:i:s".
+func (d *DateTimer) GetSecondsBetween(fromDt string, toDt string) (int, error) {
     fromTime, err := time.Parse(FORMAT_FULL_DT, fromDt)
     if err != nil {
-        return 0
+        return 0, err
     }
     toTime, err := time.Parse(FORMAT_FULL_DT, toDt)
     if err != nil {
-        return 0
+        return 0, err
     }
-    return int(toTime.Sub(fromTime).Seconds())
+    return int(toTime.Sub(fromTime).Seconds()), nil
 }
 
 // GetNowOnlyDateIntoTargetTz la fecha actual en UTC ("Y-m-d"): el "hoy" con el que se compara una fecha de fin de

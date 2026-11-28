@@ -15,6 +15,8 @@ var SharedMessageEnum = struct {
     REQUIRED_ENV_KEYS_X_NOT_SET_Y    string
     ENV_FILE_LACKS_REQUIRED_KEYS     string
     ENV_FILE_X_IS_MISSING            string
+    REQUEST_BODY_TOO_LARGE           string
+    REQUEST_BODY_IS_NOT_A_JSON_OBJECT string
 }{
     AN_UNEXPECTED_ERROR_HAS_OCCURRED: "An unexpected error has occurred",
     FIELDS_VALIDATION_ERRORS:         "Fields validation errors",
@@ -28,4 +30,6 @@ var SharedMessageEnum = struct {
     REQUIRED_ENV_KEYS_X_NOT_SET_Y:    "appboot_loadenv: required env keys not set ({0}): {1}",
     ENV_FILE_LACKS_REQUIRED_KEYS:     "the .env file lacks them",
     ENV_FILE_X_IS_MISSING:            "missing file {0} (copy .env.example to .env)",
+    REQUEST_BODY_TOO_LARGE:           "Request body is too large",
+    REQUEST_BODY_IS_NOT_A_JSON_OBJECT: "Request body is not a valid JSON object",
 }

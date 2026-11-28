@@ -13,25 +13,25 @@ func GetInstance() *ServerIdentifier {
     return &ServerIdentifier{}
 }
 
-func (s *ServerIdentifier) GetServerName() string {
-    hostname, err := os.Hostname()
-    if err != nil {
-        return ""
-    }
-    return hostname
+func (s *ServerIdentifier) GetServerName() (string, error) {
+    return os.Hostname()
 }
 
-// GetServerIp como gethostbyname(): la primera IPv4 del hostname, o el propio nombre si no se resuelve.
-func (s *ServerIdentifier) GetServerIp() string {
-    serverName := s.GetServerName()
+// GetServerIp la primera IPv4 del hostname. Error si no hay hostname o no se resuelve; si se resuelve pero sin
+// IPv4, el propio nombre (como gethostbyname()).
+func (s *ServerIdentifier) GetServerIp() (string, error) {
+    serverName, err := s.GetServerName()
+    if err != nil {
+        return "", err
+    }
     addresses, err := net.LookupHost(serverName)
     if err != nil {
-        return serverName
+        return "", err
     }
     for _, address := range addresses {
         if ip := net.ParseIP(address); ip != nil && ip.To4() != nil {
-            return address
+            return address, nil
         }
     }
-    return serverName
+    return serverName, nil
 }

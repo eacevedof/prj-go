@@ -64,13 +64,14 @@ func (c *AbstractHttpController) GetDashboardAuthOrFail() (map[string]any, error
     return authenticateDashboardResultDto.ToAuthPrimitives(), nil
 }
 
-// GetJsonEncoded json_encode con JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES: sin escapar <, > ni &.
-func GetJsonEncoded(value any) string {
+// GetJsonEncoded json_encode con JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES: sin escapar <, > ni &. Error si el
+// valor no se puede codificar (p. ej. un float NaN).
+func GetJsonEncoded(value any) (string, error) {
     var jsonBuffer bytes.Buffer
     jsonEncoder := json.NewEncoder(&jsonBuffer)
     jsonEncoder.SetEscapeHTML(false)
     if err := jsonEncoder.Encode(value); err != nil {
-        return ""
+        return "", err
     }
-    return string(bytes.TrimRight(jsonBuffer.Bytes(), "\n"))
+    return string(bytes.TrimRight(jsonBuffer.Bytes(), "\n")), nil
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+    "errors"
     "fmt"
     "net/http"
     "runtime/debug"
@@ -67,7 +68,9 @@ func (m *IndexMain) getHttpResponder(httpRequester *httprequester.HttpRequester)
         ))
     }
 
-    httpRequester.LoadJsonBodyIntoPost()
+    if err := httpRequester.LoadJsonBodyIntoPost(); err != nil {
+        return m.getWithCommonHeaders(httpRequester, m.getRequestBodyErrorResponse(err))
+    }
     return m.getWithCommonHeaders(httpRequester, runData.Route.Controller(httpRequester, runData.Args))
 }
 
@@ -135,15 +138,34 @@ func (m *IndexMain) logDebugError(httpRequester *httprequester.HttpRequester, er
     }, "index-debug", "debug")
 }
 
-func (m *IndexMain) getErrorResponse(code int, errorMessage string, headers map[string]string) *httpresponder.HttpResponder {
-    return httpresponder.Json(
-        controllers.GetJsonEncoded(controllers.JsonEnvelope{
-            Code:   code,
-            Status: false,
-            Errors: []string{errorMessage},
-            Data:   []any{},
-        }),
-        code,
-        headers,
+// getRequestBodyErrorResponse un body que pasa de maxRequestBodyBytes es un 413; uno que no se puede leer o no es un
+// objeto JSON, un 400.
+func (m *IndexMain) getRequestBodyErrorResponse(err error) *httpresponder.HttpResponder {
+    var maxBytesError *http.MaxBytesError
+    if errors.As(err, &maxBytesError) {
+        return m.getErrorResponse(
+            enums.ExceptionEnum.CODE_PAYLOAD_TOO_LARGE,
+            config.Tr(enums.SharedMessageEnum.REQUEST_BODY_TOO_LARGE),
+            map[string]string{},
+        )
+    }
+    return m.getErrorResponse(
+        enums.ExceptionEnum.CODE_BAD_REQUEST,
+        config.Tr(enums.SharedMessageEnum.REQUEST_BODY_IS_NOT_A_JSON_OBJECT),
+        map[string]string{},
     )
+}
+
+// getErrorResponse el envelope solo lleva textos: si aun asi no se pudiera codificar, al recover de ServeHTTP.
+func (m *IndexMain) getErrorResponse(code int, errorMessage string, headers map[string]string) *httpresponder.HttpResponder {
+    jsonBody, err := controllers.GetJsonEncoded(controllers.JsonEnvelope{
+        Code:   code,
+        Status: false,
+        Errors: []string{errorMessage},
+        Data:   []any{},
+    })
+    if err != nil {
+        panic(err)
+    }
+    return httpresponder.Json(jsonBody, code, headers)
 }

@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.47 — 2026-11-28
+
+refactor: componentes que se tragaban errores devuelven (valor, error) [id 25]
+
+HttpRequester.LoadJsonBodyIntoPost devuelve error: IndexMain responde 413 si el body pasa de MaxBytesReader y 400 si no es un objeto JSON. ServerIdentifier, DateTimer.GetSecondsBetween, el adjunto de FuncMailer y GetJsonEncoded propagan; llamadas ajustadas en log_trait, send_alert_email_service, abstract_rest_controller, get_dashboard_service y enqueue_ingest_batch_rest_controller. Probado con curl: 400 y 413.
+
 ## 0.20.46 — 2026-11-28
 
 refactor: la lectura de la carpeta de migraciones pasa a MigrationsFilesReaderDiskRepository [id 28]

@@ -32,35 +32,42 @@ func GetInstance(request *http.Request) *HttpRequester {
 }
 
 // LoadJsonBodyIntoPost un form-data en POST se lee como tal; la API habla JSON (tambien en PUT/PATCH/DELETE):
-// se decodifica el body y, si no es un objeto JSON, el post queda vacio.
-func (h *HttpRequester) LoadJsonBodyIntoPost() {
+// se decodifica el body. Sin body (o "null") el post queda vacio. Error si el body no se puede leer (p. ej. pasa del
+// limite de http.MaxBytesReader: *http.MaxBytesError) o no es un objeto JSON: quien llama decide la respuesta.
+func (h *HttpRequester) LoadJsonBodyIntoPost() error {
     if len(h.post) > 0 {
-        return
+        return nil
     }
     if h.isFormPost() {
-        if err := h.request.ParseForm(); err == nil {
-            for key, values := range h.request.PostForm {
-                h.post[key] = values[len(values)-1]
-            }
+        if err := h.request.ParseForm(); err != nil {
+            return err
+        }
+        for key, values := range h.request.PostForm {
+            h.post[key] = values[len(values)-1]
         }
         if len(h.post) > 0 {
-            return
+            return nil
         }
     }
     if h.request.Body == nil {
-        return
+        return nil
     }
     rawBody, err := io.ReadAll(h.request.Body)
-    if err != nil || len(rawBody) == 0 {
-        return
+    if err != nil {
+        return err
+    }
+    if len(rawBody) == 0 {
+        return nil
     }
 
     var body map[string]any
-    if err := json.Unmarshal(rawBody, &body); err != nil || body == nil {
-        h.post = map[string]any{}
-        return
+    if err := json.Unmarshal(rawBody, &body); err != nil {
+        return err
     }
-    h.post = body
+    if body != nil {
+        h.post = body
+    }
+    return nil
 }
 
 // GetPost el body entero.

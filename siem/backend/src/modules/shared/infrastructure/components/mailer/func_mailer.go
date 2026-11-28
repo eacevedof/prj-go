@@ -43,7 +43,11 @@ func (m *FuncMailer) Send() error {
     content := m.getMultipart() + "\n"
     content += m.content + "\n"
     for _, attachment := range m.attachments {
-        content += m.getAttachment(attachment)
+        attachmentContent, err := m.getAttachment(attachment)
+        if err != nil {
+            return err
+        }
+        content += attachmentContent
     }
 
     return m.sendmail(strings.Join(m.emailsTo, ", "), m.subject, content, strings.Join(m.headers, "\n"))
@@ -125,10 +129,14 @@ func (m *FuncMailer) getMultipart() string {
     }, "\n")
 }
 
-func (m *FuncMailer) getAttachment(attachment MailAttachment) string {
+// getAttachment el adjunto en base64 entre sus boundaries. Un fichero vacio no se adjunta; uno ilegible es un error.
+func (m *FuncMailer) getAttachment(attachment MailAttachment) (string, error) {
     content, err := os.ReadFile(attachment.Path)
-    if err != nil || len(content) == 0 {
-        return ""
+    if err != nil {
+        return "", err
+    }
+    if len(content) == 0 {
+        return "", nil
     }
 
     mimeType := attachment.Mime
@@ -149,7 +157,7 @@ func (m *FuncMailer) getAttachment(attachment MailAttachment) string {
         m.getChunkSplit(base64.StdEncoding.EncodeToString(content), 76),
         "--" + m.boundary + "--",
         "",
-    }, "\n")
+    }, "\n"), nil
 }
 
 // getChunkSplit chunk_split(): trozos de chunkLength con "\r\n" detras de cada uno.

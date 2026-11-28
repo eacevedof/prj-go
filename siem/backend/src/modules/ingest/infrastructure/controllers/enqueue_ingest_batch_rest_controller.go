@@ -56,7 +56,10 @@ func (c *EnqueueIngestBatchRestController) getEnqueueIngestBatchResultDto() (*en
 
     httpRequest := c.GetHttpRequest()
     agentPrimitives, _ := httpRequest.GetPostValue(enums.IngestKeyEnum.AGENT, map[string]any{}).(map[string]any)
-    eventsJson, eventsCount := c.getEventsJsonAndCount()
+    eventsJson, eventsCount, err := c.getEventsJsonAndCount()
+    if err != nil {
+        return nil, err
+    }
     return enqueueingestbatch.EnqueueIngestBatchServiceGetInstance().Invoke(
         enqueueingestbatch.EnqueueIngestBatchDtoFromPrimitives(sharedservices.MergePrimitives(
             httpRequest.GetMetadata(),
@@ -76,11 +79,12 @@ func (c *EnqueueIngestBatchRestController) getEnqueueIngestBatchResultDto() (*en
 
 // getEventsJsonAndCount el array "events" del body tal cual, serializado (un dto solo lleva primitivos), y cuantos
 // trae. Sin "events" = 0 eventos (latido); si no es un array, -1 (lo rechaza el servicio con un 400).
-func (c *EnqueueIngestBatchRestController) getEventsJsonAndCount() (string, int) {
+func (c *EnqueueIngestBatchRestController) getEventsJsonAndCount() (string, int, error) {
     rawEvents := c.GetHttpRequest().GetPostValue(enums.IngestKeyEnum.EVENTS, []any{})
     events, isArray := rawEvents.([]any)
     if !isArray {
-        return "[]", enums.IngestLimitEnum.EVENTS_COUNT_NOT_AN_ARRAY
+        return "[]", enums.IngestLimitEnum.EVENTS_COUNT_NOT_AN_ARRAY, nil
     }
-    return sharedcontrollers.GetJsonEncoded(events), len(events)
+    eventsJson, err := sharedcontrollers.GetJsonEncoded(events)
+    return eventsJson, len(events), err
 }

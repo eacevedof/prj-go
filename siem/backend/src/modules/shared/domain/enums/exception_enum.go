@@ -11,6 +11,7 @@ var ExceptionEnum = struct {
     CODE_NOT_FOUND             int
     CODE_METHOD_NOT_ALLOWED    int
     CODE_CONFLICT              int
+    CODE_PAYLOAD_TOO_LARGE     int
     CODE_INTERNAL_SERVER_ERROR int
 }{
     CODE_OK:                    200,
@@ -22,5 +23,6 @@ var ExceptionEnum = struct {
     CODE_NOT_FOUND:             404,
     CODE_METHOD_NOT_ALLOWED:    405,
     CODE_CONFLICT:              409,
+    CODE_PAYLOAD_TOO_LARGE:     413,
     CODE_INTERNAL_SERVER_ERROR: 500,
 }

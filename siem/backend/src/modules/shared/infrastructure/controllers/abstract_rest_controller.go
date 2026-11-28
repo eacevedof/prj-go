@@ -63,11 +63,16 @@ func (c *AbstractRestController) getJsonResponse(code int, isSuccess bool, error
     if code == enums.ExceptionEnum.CODE_UNAUTHORIZED {
         headers[enums.HttpEnum.HEADER_WWW_AUTHENTICATE] = enums.HttpEnum.AUTH_SCHEME_BEARER
     }
-    return httpresponder.Json(
-        GetJsonEncoded(JsonEnvelope{Code: code, Status: isSuccess, Errors: errorMessages, Data: data}),
-        code,
-        headers,
-    )
+    jsonBody, err := GetJsonEncoded(JsonEnvelope{Code: code, Status: isSuccess, Errors: errorMessages, Data: data})
+    if err == nil {
+        return httpresponder.Json(jsonBody, code, headers)
+    }
+    // lo que no se puede codificar es un 500 como cualquier otro; el 500 solo lleva textos: si ni eso se codifica,
+    // al recover de IndexMain
+    if code == enums.ExceptionEnum.CODE_INTERNAL_SERVER_ERROR {
+        panic(err)
+    }
+    return c.RespondUnexpectedError(err, "AbstractRestController.getJsonResponse")
 }
 
 // RespondAccepted 202: lo recibido queda en cola y se procesa despues (ingest).

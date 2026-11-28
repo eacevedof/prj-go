@@ -96,13 +96,17 @@ func (s *GetDashboardService) getServer() (map[string]any, error) {
     }
 
     startedAt := s.environmentReaderRawRepository.GetAppStartedAt()
+    uptimeSeconds, err := s.dateTimer.GetSecondsBetween(startedAt, s.nowDt)
+    if err != nil {
+        return nil, err
+    }
     server := map[string]any{
         enums.DashboardKeyEnum.APP_NAME:                s.environmentReaderRawRepository.GetAppName(),
         enums.DashboardKeyEnum.APP_VERSION:             s.environmentReaderRawRepository.GetAppVersion(),
         enums.DashboardKeyEnum.APP_ENV:                 s.environmentReaderRawRepository.GetEnvironment(),
         enums.DashboardKeyEnum.NOW:                     s.nowDt,
         enums.DashboardKeyEnum.STARTED_AT:              startedAt,
-        enums.DashboardKeyEnum.UPTIME_SECONDS:          s.dateTimer.GetSecondsBetween(startedAt, s.nowDt),
+        enums.DashboardKeyEnum.UPTIME_SECONDS:          uptimeSeconds,
         enums.DashboardKeyEnum.DB_SIZE_BYTES:           dbSizeBytes,
         enums.DashboardKeyEnum.EVENTS_TOTAL:            eventsTotal,
         enums.DashboardKeyEnum.EVENTS_RETENTION_DAYS:   s.environmentReaderRawRepository.GetEventsRetentionDays(),

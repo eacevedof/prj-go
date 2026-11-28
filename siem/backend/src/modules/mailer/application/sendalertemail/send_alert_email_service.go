@@ -79,8 +79,21 @@ func (s *SendAlertEmailService) failIfWrongInput() error {
 
 func (s *SendAlertEmailService) getSubject(environment string) string {
     subjectTag := enums.AlertEmailTypeEnum.SUBJECT_TAGS[s.sendAlertEmailDto.GetAlertType()]
-    serverInfo := s.serverIdentifier.GetServerName() + " (" + s.serverIdentifier.GetServerIp() + ")"
-    return subjectTag + " (" + environment + ") " + serverInfo + " - " + s.sendAlertEmailDto.GetSubject()
+    return subjectTag + " (" + environment + ") " + s.getServerInfo() + " - " + s.sendAlertEmailDto.GetSubject()
+}
+
+// getServerInfo "nombre (ip)" de la maquina. La alerta sale aunque no se sepa (excepcion del servicio de alerta, vault
+// ddd-structure): en su lugar va el motivo, para que quede anotado y no se pierda en silencio.
+func (s *SendAlertEmailService) getServerInfo() string {
+    serverName, err := s.serverIdentifier.GetServerName()
+    if err != nil {
+        return err.Error()
+    }
+    serverIp, err := s.serverIdentifier.GetServerIp()
+    if err != nil {
+        return serverName + " (" + err.Error() + ")"
+    }
+    return serverName + " (" + serverIp + ")"
 }
 
 func (s *SendAlertEmailService) getHtmlBody() string {
