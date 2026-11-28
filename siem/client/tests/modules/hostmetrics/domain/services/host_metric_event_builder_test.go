@@ -19,30 +19,30 @@ func getRemoteMonitorEntity(monitorType string, monitorName string) *agentconfig
 
 func TestDiskMetricEventFollowsTheContract(t *testing.T) {
     hostMetricSampleEntity := services.HostMetricSampleBuilderGetInstance().GetDiskSample("/", 81.2, 174376673280, 214748364800)
-    event := services.HostMetricEventBuilderGetInstance().GetMetricEvent(getRemoteMonitorEntity("disk", "disco-raiz"), hostMetricSampleEntity, occurredAt)
+    hostMetricEvent := services.HostMetricEventBuilderGetInstance().GetMetricEvent(getRemoteMonitorEntity("disk", "disco-raiz"), hostMetricSampleEntity, occurredAt)
 
-    tests.AssertEquals(t, "host_metric", event["event_type"])
-    tests.AssertEquals(t, "disco-raiz", event["source_name"])
-    tests.AssertEquals(t, "disk / 81.2% used (162.4 GiB of 200.0 GiB)", event["message"])
-    tests.AssertEquals(t, "2026-11-15 18:00:00", event["occurred_at"])
-    attributes := event["attributes"].(map[string]any)
+    tests.AssertEquals(t, "host_metric", hostMetricEvent["event_type"])
+    tests.AssertEquals(t, "disco-raiz", hostMetricEvent["source_name"])
+    tests.AssertEquals(t, "disk / 81.2% used (162.4 GiB of 200.0 GiB)", hostMetricEvent["message"])
+    tests.AssertEquals(t, "2026-11-15 18:00:00", hostMetricEvent["occurred_at"])
+    attributes := hostMetricEvent["attributes"].(map[string]any)
     tests.AssertEquals(t, "monitor-abc", attributes["monitor_uuid"])
     tests.AssertEquals(t, "disk", attributes["monitor_type"])
     tests.AssertEquals(t, 81.2, attributes["value"])
     tests.AssertEquals(t, "percent", attributes["unit"])
     tests.AssertEquals(t, "/", attributes["path"])
     tests.AssertEquals(t, int64(214748364800), attributes["total_bytes"])
-    _, hasSeverity := event["severity"]
+    _, hasSeverity := hostMetricEvent["severity"]
     tests.AssertEquals(t, false, hasSeverity)
 }
 
 func TestNetworkValueIsTheHighestOfRxAndTx(t *testing.T) {
     hostMetricSampleEntity := services.HostMetricSampleBuilderGetInstance().GetNetworkSample("", 1.2, 3.45)
-    event := services.HostMetricEventBuilderGetInstance().GetMetricEvent(getRemoteMonitorEntity("network", "red"), hostMetricSampleEntity, occurredAt)
-    attributes := event["attributes"].(map[string]any)
+    hostMetricEvent := services.HostMetricEventBuilderGetInstance().GetMetricEvent(getRemoteMonitorEntity("network", "red"), hostMetricSampleEntity, occurredAt)
+    attributes := hostMetricEvent["attributes"].(map[string]any)
     tests.AssertEquals(t, 3.45, attributes["value"])
     tests.AssertEquals(t, "mbit_per_second", attributes["unit"])
-    tests.AssertEquals(t, "network all rx 1.20 Mbit/s tx 3.45 Mbit/s", event["message"])
+    tests.AssertEquals(t, "network all rx 1.20 Mbit/s tx 3.45 Mbit/s", hostMetricEvent["message"])
 }
 
 func TestCpuMemoryAndGpuMessages(t *testing.T) {
@@ -58,11 +58,11 @@ func TestCpuMemoryAndGpuMessages(t *testing.T) {
 }
 
 func TestUnavailableEventHasNoValue(t *testing.T) {
-    event := services.HostMetricEventBuilderGetInstance().GetUnavailableEvent(getRemoteMonitorEntity("gpu", "gpu"), "nvidia-smi not available: not found", occurredAt)
-    attributes := event["attributes"].(map[string]any)
+    hostMetricEvent := services.HostMetricEventBuilderGetInstance().GetUnavailableEvent(getRemoteMonitorEntity("gpu", "gpu"), "nvidia-smi not available: not found", occurredAt)
+    attributes := hostMetricEvent["attributes"].(map[string]any)
     tests.AssertEquals(t, true, attributes["is_unavailable"])
     _, hasValue := attributes["value"]
     tests.AssertEquals(t, false, hasValue)
-    tests.AssertEquals(t, "gpu not available: nvidia-smi not available: not found", event["message"])
+    tests.AssertEquals(t, "gpu not available: nvidia-smi not available: not found", hostMetricEvent["message"])
     tests.AssertEquals(t, "gpu", attributes["monitor_type"])
 }

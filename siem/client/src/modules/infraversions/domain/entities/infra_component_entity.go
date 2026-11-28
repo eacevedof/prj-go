@@ -38,29 +38,29 @@ func InfraComponentEntityFromPrimitives(primitives map[string]any) *InfraCompone
         exe:           sharedservices.GetTrimmedString(primitives, enums.InfraComponentAttributeEnum.EXE),
         isExposed:     isExposed,
     }
-    infraComponentEntity.ports = infraComponentEntity.getSortedStrings(primitives[enums.InfraComponentAttributeEnum.PORTS])
+    infraComponentEntity.ports = infraComponentEntity.getSortedPorts(primitives[enums.InfraComponentAttributeEnum.PORTS])
     return infraComponentEntity
 }
 
-// getSortedStrings los puertos sin vacios ni repetidos y ordenados (el diff no ve cambios por el orden).
-func (e *InfraComponentEntity) getSortedStrings(rawValue any) []string {
-    items := []string{}
-    switch typedValue := rawValue.(type) {
+// getSortedPorts los puertos sin vacios ni repetidos y ordenados (el diff no ve cambios por el orden).
+func (e *InfraComponentEntity) getSortedPorts(rawPortsValue any) []string {
+    rawPorts := []string{}
+    switch typedValue := rawPortsValue.(type) {
     case []string:
-        items = append(items, typedValue...)
+        rawPorts = append(rawPorts, typedValue...)
     case []any:
-        for _, rawItem := range typedValue {
-            items = append(items, sharedservices.ToString(rawItem))
+        for _, rawPort := range typedValue {
+            rawPorts = append(rawPorts, sharedservices.ToString(rawPort))
         }
     }
-    cleanItems := []string{}
-    for _, item := range items {
-        if item = strings.TrimSpace(item); item != "" && !slices.Contains(cleanItems, item) {
-            cleanItems = append(cleanItems, item)
+    cleanPorts := []string{}
+    for _, port := range rawPorts {
+        if port = strings.TrimSpace(port); port != "" && !slices.Contains(cleanPorts, port) {
+            cleanPorts = append(cleanPorts, port)
         }
     }
-    slices.Sort(cleanItems)
-    return cleanItems
+    slices.Sort(cleanPorts)
+    return cleanPorts
 }
 
 // ToPrimitives lo que viaja en los attributes del evento y lo que se guarda en state/infra-versions.json.

@@ -16,10 +16,10 @@ const (
 
 func getSocketEntities(t *testing.T, lines ...string) []*entities.SocketEntity {
     t.Helper()
-    parser := services.ProcNetLineParserGetInstance()
+    procNetLineParser := services.ProcNetLineParserGetInstance()
     socketEntities := []*entities.SocketEntity{}
     for _, line := range lines {
-        socketEntity := parser.GetSocketEntityOrNil("tcp", line)
+        socketEntity := procNetLineParser.GetSocketEntityOrNil("tcp", line)
         if socketEntity == nil {
             t.Fatalf("line not parsed: %s", line)
         }

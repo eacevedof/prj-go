@@ -85,20 +85,20 @@ func (b *DockerEventBuilder) getContainerStateMessage(containerChangeEntity *ent
 
 // getStateLabel "exited (exit 137, OOM killed)", "running (unhealthy)".
 func (b *DockerEventBuilder) getStateLabel(containerEntity *entities.ContainerEntity) string {
-    details := []string{}
+    stateDetails := []string{}
     if containerEntity.IsExited() {
-        details = append(details, fmt.Sprintf("exit %d", containerEntity.GetExitCode()))
+        stateDetails = append(stateDetails, fmt.Sprintf("exit %d", containerEntity.GetExitCode()))
     }
     if containerEntity.IsOomKilled() {
-        details = append(details, "OOM killed")
+        stateDetails = append(stateDetails, "OOM killed")
     }
     if containerEntity.GetHealth() != "" {
-        details = append(details, containerEntity.GetHealth())
+        stateDetails = append(stateDetails, containerEntity.GetHealth())
     }
-    if len(details) == 0 {
+    if len(stateDetails) == 0 {
         return containerEntity.GetStatus()
     }
-    return containerEntity.GetStatus() + " (" + strings.Join(details, ", ") + ")"
+    return containerEntity.GetStatus() + " (" + strings.Join(stateDetails, ", ") + ")"
 }
 
 // GetContainerStatsEvent "cpu 12.3% · mem 256.0 MiB / 7.7 GiB (3.3%) · net rx 1.2 MiB tx 300.0 KiB".
@@ -162,21 +162,21 @@ func (b *DockerEventBuilder) GetDaemonEvent(rawDaemonEvent map[string]any) map[s
         enums.DockerAttributeEnum.NAME:     name,
         enums.DockerAttributeEnum.IMAGE:    image,
     }
-    details := []string{}
+    messageDetails := []string{}
     exitCode := 0
     if rawExitCode := sharedservices.GetTrimmedString(actorAttributes, "exitCode"); rawExitCode != "" {
         exitCode = sharedservices.ToInt(rawExitCode)
         attributes[enums.DockerAttributeEnum.EXIT_CODE] = exitCode
-        details = append(details, "exitCode="+rawExitCode)
+        messageDetails = append(messageDetails, "exitCode="+rawExitCode)
     }
     if signal := sharedservices.GetTrimmedString(actorAttributes, "signal"); signal != "" {
         attributes[enums.DockerAttributeEnum.SIGNAL] = signal
-        details = append(details, "signal="+signal)
+        messageDetails = append(messageDetails, "signal="+signal)
     }
 
     message := strings.TrimSpace(fmt.Sprintf("%s %s %s", eventType, action, b.getOr(name, b.getShortId(actorId))))
-    if len(details) > 0 {
-        message += " (" + strings.Join(details, ", ") + ")"
+    if len(messageDetails) > 0 {
+        message += " (" + strings.Join(messageDetails, ", ") + ")"
     }
     if image != "" {
         message += " · image " + image

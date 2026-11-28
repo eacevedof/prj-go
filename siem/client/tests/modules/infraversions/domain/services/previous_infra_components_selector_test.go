@@ -12,11 +12,11 @@ import (
 
 func getPreviousComponents(t *testing.T, componentEntities ...*entities.InfraComponentEntity) map[string]any {
     t.Helper()
-    components := map[string]any{}
+    previousComponents := map[string]any{}
     for _, componentEntity := range componentEntities {
-        components[componentEntity.GetKey()] = componentEntity.ToPrimitives()
+        previousComponents[componentEntity.GetKey()] = componentEntity.ToPrimitives()
     }
-    return throughJson(t, components)
+    return throughJson(t, previousComponents)
 }
 
 func getNativeEntity(exe string, product string, version string) *entities.InfraComponentEntity {
@@ -98,10 +98,10 @@ func TestFullRefreshEveryDay(t *testing.T) {
 }
 
 func TestExposedComponentsCount(t *testing.T) {
-    components := getPreviousComponents(t,
+    previousComponents := getPreviousComponents(t,
         getComponentEntity("web", "nginx", "1.27.1", true),
         getComponentEntity("db", "mariadb", "11.4.2", false),
         getNativeEntity("/usr/sbin/sshd", "openssh", "9.2p1"),
     )
-    tests.AssertEquals(t, 2, services.ExposedComponentsCounterGetInstance().GetExposedComponentsCount(components))
+    tests.AssertEquals(t, 2, services.ExposedComponentsCounterGetInstance().GetExposedComponentsCount(previousComponents))
 }

@@ -24,9 +24,9 @@ func throughJson(t *testing.T, components map[string]any) map[string]any {
     t.Helper()
     rawComponents, err := json.Marshal(components)
     tests.AssertNil(t, err)
-    decoded := map[string]any{}
-    tests.AssertNil(t, json.Unmarshal(rawComponents, &decoded))
-    return decoded
+    decodedComponents := map[string]any{}
+    tests.AssertNil(t, json.Unmarshal(rawComponents, &decodedComponents))
+    return decodedComponents
 }
 
 func getActions(changeEntities []*entities.InfraComponentChangeEntity) []string {
@@ -91,12 +91,12 @@ func TestChangeEventCarriesPreviousVersionAndExposure(t *testing.T) {
         "action": "changed", "component": getComponentEntity("web", "nginx", "1.27.2", true).ToPrimitives(),
         "previous_version": "1.27.1", "previous_is_exposed": false,
     })
-    event := services.InfraComponentEventBuilderGetInstance().GetChangeEvent(remoteMonitorEntity, changeEntity, time.Date(2026, 11, 27, 10, 0, 0, 0, time.UTC))
+    infraComponentEvent := services.InfraComponentEventBuilderGetInstance().GetChangeEvent(remoteMonitorEntity, changeEntity, time.Date(2026, 11, 27, 10, 0, 0, 0, time.UTC))
 
-    tests.AssertEquals(t, "infra_component", event["event_type"])
-    tests.AssertEquals(t, "nginx", event["source_name"])
-    tests.AssertEquals(t, "changed nginx 1.27.1 -> 1.27.2 · docker web (nginx:1.27.2) · exposed 0.0.0.0:80->80/tcp", event["message"])
-    attributes, _ := event["attributes"].(map[string]any)
+    tests.AssertEquals(t, "infra_component", infraComponentEvent["event_type"])
+    tests.AssertEquals(t, "nginx", infraComponentEvent["source_name"])
+    tests.AssertEquals(t, "changed nginx 1.27.1 -> 1.27.2 · docker web (nginx:1.27.2) · exposed 0.0.0.0:80->80/tcp", infraComponentEvent["message"])
+    attributes, _ := infraComponentEvent["attributes"].(map[string]any)
     tests.AssertEquals(t, "1.27.1", attributes["previous_version"])
     tests.AssertEquals(t, false, attributes["previous_is_exposed"])
     tests.AssertEquals(t, true, attributes["is_exposed"])

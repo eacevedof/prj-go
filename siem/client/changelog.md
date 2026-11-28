@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.28 — 2026-11-28
+
+refactor: nombres semanticos en docker, infraversions y los tests de mis modulos [id 11]
+
+docker_event_builder details -> stateDetails/messageDetails; previous -> previousContainerState (container_changes_detector, collect_container_states_service); infra_component_entity items -> rawPorts (getSortedPorts); en los tests event/filtered/detector/parser/changes... por el nombre del concepto (hostMetricEvent, filteredConnectionEntities, connectionChangesDetector...).
+
 ## 0.6.27 — 2026-11-28
 
 refactor: constantes sueltas de hostmetrics y connections como enums con forma de struct [id 17]

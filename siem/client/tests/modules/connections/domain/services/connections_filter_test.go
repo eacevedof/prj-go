@@ -32,8 +32,8 @@ func getProcessLabels(connectionEntities []*entities.ConnectionEntity) []string 
 
 func TestLoopbackIsOutByDefault(t *testing.T) {
     connectionsFilter := services.ConnectionsFilterGetInstance()
-    filtered := connectionsFilter.GetFilteredConnectionEntities(getConnectionEntities(t), false, []string{}, []int{})
-    tests.AssertEquals(t, []string{"sshd(812)", "sshd(9001)", "firefox(4321)"}, getProcessLabels(filtered))
+    filteredConnectionEntities := connectionsFilter.GetFilteredConnectionEntities(getConnectionEntities(t), false, []string{}, []int{})
+    tests.AssertEquals(t, []string{"sshd(812)", "sshd(9001)", "firefox(4321)"}, getProcessLabels(filteredConnectionEntities))
 
     withLoopback := connectionsFilter.GetFilteredConnectionEntities(getConnectionEntities(t), true, []string{}, []int{})
     tests.AssertEquals(t, 4, len(withLoopback))

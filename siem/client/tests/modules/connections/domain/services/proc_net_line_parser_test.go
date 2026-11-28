@@ -74,11 +74,11 @@ func TestUdpWithRemoteIsAConnection(t *testing.T) {
 }
 
 func TestHeaderAndGarbageAreIgnored(t *testing.T) {
-    parser := services.ProcNetLineParserGetInstance()
-    tests.AssertNil(t, toAny(parser.GetSocketEntityOrNil("tcp", procNetHeaderLine)))
-    tests.AssertNil(t, toAny(parser.GetSocketEntityOrNil("tcp", "")))
-    tests.AssertNil(t, toAny(parser.GetSocketEntityOrNil("tcp", "   0: ZZZZ:0277 00000000:0000 0A 0:0 0:0 0 0 0 1")))
-    tests.AssertNil(t, toAny(parser.GetSocketEntityOrNil("raw", tcpListenLine)))
+    procNetLineParser := services.ProcNetLineParserGetInstance()
+    tests.AssertNil(t, toAny(procNetLineParser.GetSocketEntityOrNil("tcp", procNetHeaderLine)))
+    tests.AssertNil(t, toAny(procNetLineParser.GetSocketEntityOrNil("tcp", "")))
+    tests.AssertNil(t, toAny(procNetLineParser.GetSocketEntityOrNil("tcp", "   0: ZZZZ:0277 00000000:0000 0A 0:0 0:0 0 0 0 1")))
+    tests.AssertNil(t, toAny(procNetLineParser.GetSocketEntityOrNil("raw", tcpListenLine)))
 }
 
 // toAny un puntero nil tipado no es nil como any: AssertNil necesita el nil de verdad.

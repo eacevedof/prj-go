@@ -50,7 +50,7 @@ func (d *ContainerChangesDetector) GetContainerChangeEntities(previousById map[s
 }
 
 func (d *ContainerChangesDetector) getContainerChangeEntityOrNil(previousById map[string]map[string]any, containerEntity *entities.ContainerEntity, isFirstScan bool) *entities.ContainerChangeEntity {
-    previous, wasSeen := previousById[containerEntity.GetId()]
+    previousContainerState, wasSeen := previousById[containerEntity.GetId()]
     if !wasSeen {
         changeKind := enums.ContainerChangeKindEnum.APPEARED
         if isFirstScan {
@@ -59,9 +59,9 @@ func (d *ContainerChangesDetector) getContainerChangeEntityOrNil(previousById ma
         return entities.ContainerChangeEntityFromPrimitives(containerEntity, changeKind, "", "")
     }
 
-    previousStatus := sharedservices.GetTrimmedString(previous, enums.DockerAttributeEnum.STATUS)
-    previousHealth := sharedservices.GetTrimmedString(previous, enums.DockerAttributeEnum.HEALTH)
-    previousRestartCount := sharedservices.GetInt(previous, enums.DockerAttributeEnum.RESTART_COUNT)
+    previousStatus := sharedservices.GetTrimmedString(previousContainerState, enums.DockerAttributeEnum.STATUS)
+    previousHealth := sharedservices.GetTrimmedString(previousContainerState, enums.DockerAttributeEnum.HEALTH)
+    previousRestartCount := sharedservices.GetInt(previousContainerState, enums.DockerAttributeEnum.RESTART_COUNT)
     var changeKind string
     switch {
     case containerEntity.GetStatus() != previousStatus:

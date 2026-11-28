@@ -89,8 +89,8 @@ func (s *CollectContainerStatesService) getPreviousContainersById(containersStat
     previousById := map[string]map[string]any{}
     rawContainers, _ := containersState[enums.DockerStateKeyEnum.CONTAINERS].(map[string]any)
     for containerId, rawContainer := range rawContainers {
-        if previous, isMap := rawContainer.(map[string]any); isMap {
-            previousById[containerId] = previous
+        if previousContainerState, isMap := rawContainer.(map[string]any); isMap {
+            previousById[containerId] = previousContainerState
         }
     }
     return previousById
@@ -100,8 +100,8 @@ func (s *CollectContainerStatesService) getPreviousContainersById(containersStat
 func (s *CollectContainerStatesService) getSkippedPreviousContainersById(previousContainersById map[string]map[string]any, skippedContainerIds []string) map[string]map[string]any {
     skippedPreviousById := map[string]map[string]any{}
     for _, containerId := range skippedContainerIds {
-        if previous, isKnown := previousContainersById[containerId]; isKnown {
-            skippedPreviousById[containerId] = previous
+        if previousContainerState, isKnown := previousContainersById[containerId]; isKnown {
+            skippedPreviousById[containerId] = previousContainerState
         }
     }
     return skippedPreviousById
@@ -109,8 +109,8 @@ func (s *CollectContainerStatesService) getSkippedPreviousContainersById(previou
 
 func (s *CollectContainerStatesService) saveContainersState(containerEntities []*entities.ContainerEntity, skippedPreviousContainersById map[string]map[string]any) error {
     containers := map[string]any{}
-    for containerId, previous := range skippedPreviousContainersById {
-        containers[containerId] = previous
+    for containerId, previousContainerState := range skippedPreviousContainersById {
+        containers[containerId] = previousContainerState
     }
     for _, containerEntity := range containerEntities {
         containers[containerEntity.GetId()] = containerEntity.ToStatePrimitives()
