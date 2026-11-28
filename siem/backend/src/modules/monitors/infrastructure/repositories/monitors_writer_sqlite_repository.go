@@ -18,6 +18,10 @@ func MonitorsWriterSqliteRepositoryGetInstance() *MonitorsWriterSqliteRepository
 
 // InsertMonitor en el alta updated_at = created_at. agent_id 0 se guarda NULL (todos los agentes del proyecto).
 func (r *MonitorsWriterSqliteRepository) InsertMonitor(monitorEntity *entities.MonitorEntity) (int, error) {
+    configJson, err := monitorEntity.GetConfigJson()
+    if err != nil {
+        return 0, err
+    }
     sql := fmt.Sprintf(`
         -- insertMonitor
         INSERT INTO `+"`app_monitors`"+`
@@ -26,12 +30,12 @@ func (r *MonitorsWriterSqliteRepository) InsertMonitor(monitorEntity *entities.M
         VALUES
             (?, %d, ?, ?, ?, %d, %d, ?, ?, ?, ?, ?)
         `, monitorEntity.GetProjectId(), r.getIsEnabledAsInt(monitorEntity.IsEnabled()), monitorEntity.GetIntervalSeconds())
-    _, err := r.Execute(sql,
+    _, err = r.Execute(sql,
         monitorEntity.GetMonitorUuid(),
         r.getIdOrNil(monitorEntity.GetAgentId()),
         monitorEntity.GetMonitorType(),
         monitorEntity.GetMonitorName(),
-        monitorEntity.GetConfigJson(),
+        configJson,
         r.getThresholdOrNil(monitorEntity.GetWarningThreshold()),
         r.getThresholdOrNil(monitorEntity.GetCriticalThreshold()),
         monitorEntity.GetCreatedAt(),
@@ -45,6 +49,10 @@ func (r *MonitorsWriterSqliteRepository) InsertMonitor(monitorEntity *entities.M
 
 // UpdateMonitorById todo lo editable; monitor_type no cambia (sus eventos ya guardados son de ese tipo).
 func (r *MonitorsWriterSqliteRepository) UpdateMonitorById(monitorEntity *entities.MonitorEntity) (int, error) {
+    configJson, err := monitorEntity.GetConfigJson()
+    if err != nil {
+        return 0, err
+    }
     sql := fmt.Sprintf(`
         -- updateMonitorById
         UPDATE `+"`app_monitors`"+`
@@ -56,7 +64,7 @@ func (r *MonitorsWriterSqliteRepository) UpdateMonitorById(monitorEntity *entiti
     return r.Execute(sql,
         r.getIdOrNil(monitorEntity.GetAgentId()),
         monitorEntity.GetMonitorName(),
-        monitorEntity.GetConfigJson(),
+        configJson,
         r.getThresholdOrNil(monitorEntity.GetWarningThreshold()),
         r.getThresholdOrNil(monitorEntity.GetCriticalThreshold()),
         monitorEntity.GetUpdatedAt(),

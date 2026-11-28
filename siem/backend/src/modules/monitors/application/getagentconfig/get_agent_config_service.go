@@ -40,18 +40,22 @@ func (s *GetAgentConfigService) Invoke(getAgentConfigDto *GetAgentConfigDto) (*G
             Config:          monitorEntity.GetConfig(),
         })
     }
+    configHash, err := s.getConfigHash(monitors)
+    if err != nil {
+        return nil, err
+    }
     return GetAgentConfigResultDtoFromPrimitives(map[string]any{
-        "configHash": s.getConfigHash(monitors),
+        "configHash": configHash,
         "monitors":   monitors,
     }), nil
 }
 
 // getConfigHash json.Marshal ordena las claves de los maps: la misma lista da siempre el mismo hash.
-func (s *GetAgentConfigService) getConfigHash(monitors []AgentMonitorPrimitives) string {
+func (s *GetAgentConfigService) getConfigHash(monitors []AgentMonitorPrimitives) (string, error) {
     monitorsJson, err := json.Marshal(monitors)
     if err != nil {
-        return ""
+        return "", err
     }
     hash := sha256.Sum256(monitorsJson)
-    return hex.EncodeToString(hash[:])
+    return hex.EncodeToString(hash[:]), nil
 }

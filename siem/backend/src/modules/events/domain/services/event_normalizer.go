@@ -44,7 +44,7 @@ func (n *EventNormalizer) GetEventEntityOrNil(rawEvent map[string]any, projectId
         return nil
     }
 
-    attributes := n.getAttributesOrNil(rawEvent[enums.EventsKeyEnum.ATTRIBUTES])
+    attributes, attributesJson := n.getAttributesAndJsonOrEmpty(rawEvent[enums.EventsKeyEnum.ATTRIBUTES])
     exitCode := sharedservices.GetInt(rawEvent, enums.EventsKeyEnum.EXIT_CODE)
     return entities.EventEntityFromPrimitives(map[string]any{
         enums.EventsKeyEnum.PROJECT_ID:  projectId,
@@ -57,35 +57,27 @@ func (n *EventNormalizer) GetEventEntityOrNil(rawEvent map[string]any, projectId
         enums.EventsKeyEnum.FILE_PATH:   n.getTruncated(sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.FILE_PATH), enums.EventsLimitEnum.FILE_PATH_MAX_LENGTH),
         enums.EventsKeyEnum.EXIT_CODE:   exitCode,
         enums.EventsKeyEnum.DURATION_MS: max(0, sharedservices.GetInt(rawEvent, enums.EventsKeyEnum.DURATION_MS)),
-        enums.EventsKeyEnum.ATTRIBUTES:  n.getAttributesJson(attributes),
+        enums.EventsKeyEnum.ATTRIBUTES:  attributesJson,
         enums.EventsKeyEnum.MONITOR_UUID: n.getMonitorUuid(attributes),
         enums.EventsKeyEnum.OCCURRED_AT: n.getOccurredAtOrReceivedAt(sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.OCCURRED_AT), receivedAt),
         enums.EventsKeyEnum.RECEIVED_AT: receivedAt,
     })
 }
 
-// getAttributesOrNil solo un objeto JSON que, compacto, no pase de EventsLimitEnum.ATTRIBUTES_MAX_BYTES; otra cosa se ignora (el
-// evento se guarda igual, sin attributes).
-func (n *EventNormalizer) getAttributesOrNil(rawAttributes any) map[string]any {
+// getAttributesAndJsonOrEmpty los attributes y su JSON compacto (lo que se guarda). Solo valen un objeto JSON que se
+// pueda volver a serializar y no pase de EventsLimitEnum.ATTRIBUTES_MAX_BYTES: otra cosa son attributes no validos y
+// se descartan (nil, ""), con el evento guardado igual. Es la regla del evento, no un error tragado: un evento malo
+// no tumba el lote.
+func (n *EventNormalizer) getAttributesAndJsonOrEmpty(rawAttributes any) (map[string]any, string) {
     attributes, isObject := rawAttributes.(map[string]any)
     if !isObject || len(attributes) == 0 {
-        return nil
-    }
-    if len(n.getAttributesJson(attributes)) > enums.EventsLimitEnum.ATTRIBUTES_MAX_BYTES {
-        return nil
-    }
-    return attributes
-}
-
-func (n *EventNormalizer) getAttributesJson(attributes map[string]any) string {
-    if attributes == nil {
-        return ""
+        return nil, ""
     }
     attributesJson, err := json.Marshal(attributes)
-    if err != nil {
-        return ""
+    if err != nil || len(attributesJson) > enums.EventsLimitEnum.ATTRIBUTES_MAX_BYTES {
+        return nil, ""
     }
-    return string(attributesJson)
+    return attributes, string(attributesJson)
 }
 
 // getOccurredAtOrReceivedAt la hora del cliente si es una fecha valida y no viene del futuro (reloj descolocado).

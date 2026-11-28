@@ -76,7 +76,11 @@ func (r *EventsReaderSqliteRepository) GetEventsBySearch(eventsFilterEntity *ent
         return nil, err
     }
     for _, row := range rows {
-        row[enums.EventsKeyEnum.ATTRIBUTES] = r.getAttributesOrNil(row[enums.EventsKeyEnum.ATTRIBUTES])
+        attributes, err := r.getAttributesOrNil(row[enums.EventsKeyEnum.ATTRIBUTES])
+        if err != nil {
+            return nil, err
+        }
+        row[enums.EventsKeyEnum.ATTRIBUTES] = attributes
     }
     return rows, nil
 }
@@ -181,8 +185,9 @@ func (r *EventsReaderSqliteRepository) getParams(values []string) []any {
     return params
 }
 
-// getAttributesOrNil la columna guarda JSON: la API lo devuelve como objeto, no como texto.
-func (r *EventsReaderSqliteRepository) getAttributesOrNil(rawAttributes any) map[string]any {
+// getAttributesOrNil la columna guarda JSON: la API lo devuelve como objeto, no como texto. NULL o "" = sin
+// attributes (nil); un texto que no es un objeto JSON es una fila corrupta y se propaga el error.
+func (r *EventsReaderSqliteRepository) getAttributesOrNil(rawAttributes any) (map[string]any, error) {
     var attributesJson string
     switch typedValue := rawAttributes.(type) {
     case string:
@@ -190,13 +195,16 @@ func (r *EventsReaderSqliteRepository) getAttributesOrNil(rawAttributes any) map
     case []byte:
         attributesJson = string(typedValue)
     default:
-        return nil
+        return nil, nil
+    }
+    if strings.TrimSpace(attributesJson) == "" {
+        return nil, nil
     }
     attributes := map[string]any{}
-    if json.Unmarshal([]byte(attributesJson), &attributes) != nil {
-        return nil
+    if err := json.Unmarshal([]byte(attributesJson), &attributes); err != nil {
+        return nil, err
     }
-    return attributes
+    return attributes, nil
 }
 
 // getLikeEscaped % y _ del texto buscado son literales, no comodines.

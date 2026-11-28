@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.65 — 2026-11-28
+
+refactor: errores de serializacion y de JSON guardado que se tragaban pasan a propagarse [id 27]
+
+MonitorEntity.GetConfigJson devuelve (texto, error) y lo propaga MonitorsWriterSqliteRepository; GetAgentConfigService.getConfigHash devuelve (hash, error); EventsReaderSqliteRepository.getAttributesOrNil propaga un attributes guardado que no es JSON (NULL o "" siguen siendo nil). En EventNormalizer los attributes que no se pueden serializar se descartan con el evento guardado: es la regla declarada del evento (un evento malo no tumba el lote), ahora en un solo sitio (getAttributesAndJsonOrEmpty) que ademas serializa una vez.
+
 ## 0.20.64 — 2026-11-28
 
 refactor: literales y numeros sueltos de monitors, ingest, events y cves a sus enums [id 20]

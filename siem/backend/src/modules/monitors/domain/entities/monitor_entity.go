@@ -135,13 +135,14 @@ func (e *MonitorEntity) GetConfig() map[string]any {
     return e.config
 }
 
-// GetConfigJson el texto que se guarda en monitors.config.
-func (e *MonitorEntity) GetConfigJson() string {
+// GetConfigJson el texto que se guarda en monitors.config. Un config que no se puede serializar es un error: no se
+// guarda {} en su lugar.
+func (e *MonitorEntity) GetConfigJson() (string, error) {
     configJson, err := json.Marshal(e.config)
     if err != nil {
-        return "{}"
+        return "", err
     }
-    return string(configJson)
+    return string(configJson), nil
 }
 
 func (e *MonitorEntity) GetWarningThreshold() *float64 {
