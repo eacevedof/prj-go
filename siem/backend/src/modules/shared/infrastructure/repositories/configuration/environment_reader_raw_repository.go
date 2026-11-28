@@ -14,8 +14,8 @@ import (
 // version publicada en /api/v1: es la del CONTRATO (la misma que task-php). Al subirla, anotar el
 // cambio en changelog.md
 const (
-    APP_VERSION        = "0.20.37"
-    APP_VERSION_UPDATE = "2026-11-28"
+    appVersion       = "0.20.38"
+    appVersionUpdate = "2026-11-28"
 )
 
 // EnvironmentReaderRawRepository fuente UNICA de lectura de entorno: un getter semantico por cada clave del .env
@@ -36,11 +36,11 @@ func GetInstance() *EnvironmentReaderRawRepository {
 }
 
 func (e *EnvironmentReaderRawRepository) GetAppVersion() string {
-    return APP_VERSION
+    return appVersion
 }
 
 func (e *EnvironmentReaderRawRepository) GetAppVersionUpdate() string {
-    return APP_VERSION_UPDATE
+    return appVersionUpdate
 }
 
 func (e *EnvironmentReaderRawRepository) GetBaseUrl() string {

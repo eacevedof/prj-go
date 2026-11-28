@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.38 — 2026-11-28
+
+refactor: version de la app en constantes privadas appVersion/appVersionUpdate [id 1]
+
+Solo las lee EnvironmentReaderRawRepository por sus getters: no hace falta exportarlas (vault ddd-structure App version). Mismo valor, sin subir version. Fichero: environment_reader_raw_repository.go.
+
 ## 0.20.37 — 2026-11-28
 
 fix: renovar token devuelve el agente releido tras el UPDATE [id 62]
