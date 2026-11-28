@@ -30,6 +30,7 @@ var EventsKeyEnum = struct {
 
     // filas del histograma y de las facetas (alias del SQL)
     BUCKET_UNIX  string
+    FACET_FIELD  string
     FACET_VALUE  string
     FILTER_VALUE string
     EVENTS_COUNT string
@@ -70,6 +71,7 @@ var EventsKeyEnum = struct {
     HAS_MORE:     "has_more",
 
     BUCKET_UNIX:  "bucket_unix",
+    FACET_FIELD:  "facet_field",
     FACET_VALUE:  "facet_value",
     FILTER_VALUE: "filter_value",
     EVENTS_COUNT: "n_events",

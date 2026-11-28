@@ -1,6 +1,9 @@
 package geteventsfacets
 
 import (
+    "cmp"
+    "slices"
+
     "siem-backend/src/core/config"
 
     sharedenums "siem-backend/src/modules/shared/domain/enums"
@@ -60,22 +63,34 @@ func (s *GetEventsFacetsService) Invoke(getEventsFacetsDto *GetEventsFacetsDto) 
         s.histogramBucketCalculator.GetFormatted(fromTime.Unix()), s.histogramBucketCalculator.GetFormatted(toTime.Unix()),
     )
 
+    facetRows, err := s.eventsReaderSqliteRepository.GetTopValuesOfFacetFields(
+        rangedEventsFilterEntity, enums.EventsFacetFieldEnum.VALUES, enums.EventsFacetFieldEnum.TOP,
+    )
+    if err != nil {
+        return nil, err
+    }
+    // todas las facetas salen en la respuesta, aunque no tengan valores en el rango
     facets := map[string][]FacetValuePrimitives{}
     for _, facetField := range enums.EventsFacetFieldEnum.VALUES {
-        rows, err := s.eventsReaderSqliteRepository.GetTopValuesByFacetField(rangedEventsFilterEntity, facetField, enums.EventsFacetFieldEnum.TOP)
-        if err != nil {
-            return nil, err
-        }
-        facetValues := make([]FacetValuePrimitives, 0, len(rows))
-        for _, row := range rows {
-            facetValues = append(facetValues, FacetValuePrimitives{
-                Value:       sharedservices.GetTrimmedString(row, enums.EventsKeyEnum.FACET_VALUE),
-                FilterField: enums.FilterFieldByFacetField[facetField],
-                FilterValue: sharedservices.GetTrimmedString(row, enums.EventsKeyEnum.FILTER_VALUE),
-                Count:       sharedservices.GetInt(row, enums.EventsKeyEnum.EVENTS_COUNT),
-            })
-        }
-        facets[facetField] = facetValues
+        facets[facetField] = []FacetValuePrimitives{}
+    }
+    for _, facetRow := range facetRows {
+        facetField := sharedservices.GetTrimmedString(facetRow, enums.EventsKeyEnum.FACET_FIELD)
+        facets[facetField] = append(facets[facetField], FacetValuePrimitives{
+            Value:       sharedservices.GetTrimmedString(facetRow, enums.EventsKeyEnum.FACET_VALUE),
+            FilterField: enums.FilterFieldByFacetField[facetField],
+            FilterValue: sharedservices.GetTrimmedString(facetRow, enums.EventsKeyEnum.FILTER_VALUE),
+            Count:       sharedservices.GetInt(facetRow, enums.EventsKeyEnum.EVENTS_COUNT),
+        })
+    }
+    // cada faceta como la ordenaba su GROUP BY: mas eventos primero y, a igualdad, por valor
+    for _, facetValues := range facets {
+        slices.SortStableFunc(facetValues, func(a, b FacetValuePrimitives) int {
+            if a.Count != b.Count {
+                return cmp.Compare(b.Count, a.Count)
+            }
+            return cmp.Compare(a.Value, b.Value)
+        })
     }
     return GetEventsFacetsResultDtoFromPrimitives(map[string]any{"facets": facets}), nil
 }

@@ -3,6 +3,12 @@
 La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.75 — 2026-11-28
+
+perf: las 6 facetas del visor de eventos en una sola consulta (de 8-9 s a 2-3 s sobre el bind-mount local) [to-do 10]
+
+GetTopValuesOfFacetFields lee los eventos filtrados una vez (CTE MATERIALIZED) y agrupa cada faceta sobre esa copia, en vez de 6 GROUP BY sobre la tabla. Misma respuesta byte a byte (comparada sobre una copia de la BD local, 41.744 eventos en 24 h). El servicio ordena cada faceta por eventos y valor, como antes.
+
 ## 0.20.74 — 2026-11-28
 
 docs: changelog y README citan appVersion, la constante privada desde 0.20.38

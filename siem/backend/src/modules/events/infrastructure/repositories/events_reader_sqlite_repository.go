@@ -104,28 +104,46 @@ func (r *EventsReaderSqliteRepository) GetEventsCountByBucketAndSeverity(eventsF
     return r.Query(sql, params...)
 }
 
-// GetTopValuesByFacetField los valores mas repetidos de un campo (EventsFacetFieldEnum) con los filtros aplicados.
-// Un facetField que no esta en el mapa devuelve vacio (no se compone SQL con el).
-func (r *EventsReaderSqliteRepository) GetTopValuesByFacetField(eventsFilterEntity *entities.EventsFilterEntity, facetField string, limit int) ([]map[string]any, error) {
-    columns, isKnownField := columnsByFacetField[facetField]
-    if !isKnownField {
+// GetTopValuesOfFacetFields los valores mas repetidos de cada faceta (EventsFacetFieldEnum) con los filtros aplicados,
+// en una sola pasada: los eventos filtrados se leen una vez (CTE MATERIALIZED) y cada faceta agrupa sobre esa copia.
+// Seis GROUP BY sobre la tabla eran seis lecturas del rango (4,3 s frente a 1,8 s sobre el bind-mount de Windows, medido
+// 2026-11-28). Cada fila lleva su facet_field. Una faceta que no esta en el mapa se ignora (no se compone SQL con ella).
+func (r *EventsReaderSqliteRepository) GetTopValuesOfFacetFields(eventsFilterEntity *entities.EventsFilterEntity, facetFields []string, limit int) ([]map[string]any, error) {
+    selectedColumns := []string{}
+    facetSelects := []string{}
+    facetParams := []any{}
+    for facetIndex, facetField := range facetFields {
+        columns, isKnownField := columnsByFacetField[facetField]
+        if !isKnownField {
+            continue
+        }
+        valueAlias := fmt.Sprintf("facet_value_%d", facetIndex)
+        filterAlias := fmt.Sprintf("filter_value_%d", facetIndex)
+        selectedColumns = append(selectedColumns, fmt.Sprintf("%s AS %s, %s AS %s", columns[0], valueAlias, columns[1], filterAlias))
+        facetSelects = append(facetSelects, fmt.Sprintf(`SELECT * FROM (
+            SELECT ? AS facet_field, %s AS facet_value, %s AS filter_value, COUNT(*) AS n_events
+            FROM filtered_events
+            GROUP BY %s, %s
+            ORDER BY n_events DESC, facet_value ASC
+            LIMIT %d
+        )`, valueAlias, filterAlias, valueAlias, filterAlias, limit))
+        facetParams = append(facetParams, facetField)
+    }
+    if len(facetSelects) == 0 {
         return []map[string]any{}, nil
     }
     conditionsSql, params := r.getFilterSqlAndParams(eventsFilterEntity)
     sql := fmt.Sprintf(`
-        -- getTopValuesByFacetField
-        SELECT
-            %s AS facet_value,
-            %s AS filter_value,
-            COUNT(*) AS n_events
+        -- getTopValuesOfFacetFields
+        WITH filtered_events AS MATERIALIZED (
+            SELECT %s
+            %s
+            WHERE 1=1
+            %s
+        )
         %s
-        WHERE 1=1
-        %s
-        GROUP BY %s, %s
-        ORDER BY n_events DESC, facet_value ASC
-        LIMIT %d
-        `, columns[0], columns[1], eventsFromSql, conditionsSql, columns[0], columns[1], limit)
-    return r.Query(sql, params...)
+        `, strings.Join(selectedColumns, ", "), eventsFromSql, conditionsSql, strings.Join(facetSelects, "\n        UNION ALL\n        "))
+    return r.Query(sql, append(params, facetParams...)...)
 }
 
 // getFilterSqlAndParams las condiciones (AND ...) de un filtro y sus parametros, en el mismo orden. Todos los valores
