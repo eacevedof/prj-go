@@ -22,20 +22,20 @@ const (
     maxIdleConnections      = 4
 )
 
-// DockerSocketClient GET a la API de Docker Engine por su socket unix (/var/run/docker.sock), solo con la stdlib.
+// DockerSocketRequester GET a la API de Docker Engine por su socket unix (/var/run/docker.sock), solo con la stdlib.
 // Solo lectura: el agente nunca crea, para ni borra nada. Una instancia por socket (reutiliza conexiones).
-type DockerSocketClient struct {
+type DockerSocketRequester struct {
     httpClient *http.Client
 }
 
-var clientsBySocketPath = map[string]*DockerSocketClient{}
+var requestersBySocketPath = map[string]*DockerSocketRequester{}
 
-func GetInstance(socketPath string) *DockerSocketClient {
-    if dockerSocketClient, isCreated := clientsBySocketPath[socketPath]; isCreated {
-        return dockerSocketClient
+func GetInstance(socketPath string) *DockerSocketRequester {
+    if dockerSocketRequester, isCreated := requestersBySocketPath[socketPath]; isCreated {
+        return dockerSocketRequester
     }
     dialer := &net.Dialer{Timeout: dialTimeout}
-    dockerSocketClient := &DockerSocketClient{
+    dockerSocketRequester := &DockerSocketRequester{
         httpClient: &http.Client{
             Timeout: requestTimeout,
             Transport: &http.Transport{
@@ -46,12 +46,12 @@ func GetInstance(socketPath string) *DockerSocketClient {
             },
         },
     }
-    clientsBySocketPath[socketPath] = dockerSocketClient
-    return dockerSocketClient
+    requestersBySocketPath[socketPath] = dockerSocketRequester
+    return dockerSocketRequester
 }
 
 // GetBody el cuerpo de GET path (p. ej. /containers/json?all=1). Error si no conecta o si no responde 200.
-func (c *DockerSocketClient) GetBody(path string) ([]byte, error) {
+func (c *DockerSocketRequester) GetBody(path string) ([]byte, error) {
     response, err := c.httpClient.Get(baseUrl + path)
     if err != nil {
         return nil, err

@@ -115,8 +115,8 @@ func (r *ContainersReaderSocketRepository) getUnixWithNanos(moment time.Time) st
 // se omite y su resumen de la lista va en skippedContainerSummaries para que quien llama no lo de por borrado
 // (siem-howto §2.8).
 func (r *ContainersReaderSocketRepository) getContainerInspects(socketPath string, listPath string) ([]map[string]any, []map[string]any, error) {
-    dockerSocketClient := dockersocket.GetInstance(socketPath)
-    body, err := dockerSocketClient.GetBody(listPath)
+    dockerSocketRequester := dockersocket.GetInstance(socketPath)
+    body, err := dockerSocketRequester.GetBody(listPath)
     if err != nil {
         return nil, nil, err
     }
@@ -130,7 +130,7 @@ func (r *ContainersReaderSocketRepository) getContainerInspects(socketPath strin
     now := time.Now()
     r.forgetExpiredInspects(now)
     for _, containerSummary := range containerSummaries {
-        inspect, err := r.getCachedContainerInspect(dockerSocketClient, socketPath, containerSummary, now)
+        inspect, err := r.getCachedContainerInspect(dockerSocketRequester, socketPath, containerSummary, now)
         if err != nil {
             skippedContainerSummaries = append(skippedContainerSummaries, containerSummary)
             continue
@@ -142,7 +142,7 @@ func (r *ContainersReaderSocketRepository) getContainerInspects(socketPath strin
 
 // getCachedContainerInspect el inspect cacheado si el resumen (State + Status) no ha cambiado y no ha caducado; si no,
 // lo pide y lo cachea. Un inspect que falla no se cachea (y no tumba el que hubiera: se reintenta en la siguiente).
-func (r *ContainersReaderSocketRepository) getCachedContainerInspect(dockerSocketClient *dockersocket.DockerSocketClient, socketPath string, containerSummary map[string]any, now time.Time) (map[string]any, error) {
+func (r *ContainersReaderSocketRepository) getCachedContainerInspect(dockerSocketRequester *dockersocket.DockerSocketRequester, socketPath string, containerSummary map[string]any, now time.Time) (map[string]any, error) {
     containerId := r.getSummaryContainerId(containerSummary)
     cacheKey := socketPath + "|" + containerId
     summarySignature := sharedservices.ToString(containerSummary[enums.DockerInspectKeyEnum.STATE]) + "|" +
@@ -155,7 +155,7 @@ func (r *ContainersReaderSocketRepository) getCachedContainerInspect(dockerSocke
         return cached.inspect, nil
     }
 
-    inspect, err := r.getContainerInspect(dockerSocketClient, containerId)
+    inspect, err := r.getContainerInspect(dockerSocketRequester, containerId)
     if err != nil {
         return nil, err
     }
@@ -176,8 +176,8 @@ func (r *ContainersReaderSocketRepository) forgetExpiredInspects(now time.Time) 
     }
 }
 
-func (r *ContainersReaderSocketRepository) getContainerInspect(dockerSocketClient *dockersocket.DockerSocketClient, containerId string) (map[string]any, error) {
-    inspectBody, err := dockerSocketClient.GetBody(r.getContainerPath(containerId, enums.DockerApiPathEnum.INSPECT_SUFFIX))
+func (r *ContainersReaderSocketRepository) getContainerInspect(dockerSocketRequester *dockersocket.DockerSocketRequester, containerId string) (map[string]any, error) {
+    inspectBody, err := dockerSocketRequester.GetBody(r.getContainerPath(containerId, enums.DockerApiPathEnum.INSPECT_SUFFIX))
     if err != nil {
         return nil, err
     }

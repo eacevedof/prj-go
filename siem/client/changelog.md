@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.39 — 2026-11-28
+
+refactor: DockerSocketClient pasa a DockerSocketRequester [id 34]
+
+Componente con nombre de agente (-er), como el resto. Fichero docker_socket_requester.go.
+
 ## 0.6.38 — 2026-11-28
 
 refactor: CollectFileLines guarda en el spool con EventsSpoolerTrait y docker usa CollectorsLimitEnum.MESSAGE_MAX_LENGTH [id 23]
