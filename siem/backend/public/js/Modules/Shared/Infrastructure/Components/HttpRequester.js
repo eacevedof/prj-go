@@ -9,8 +9,8 @@ const CONTENT_TYPE_JSON = "application/json";
 
 /**
  * Peticiones a la API REST del backend (la misma origin que sirve el front) con el Bearer del dashboard. Devuelve el
- * envelope de la API tal cual: {code, status, errors, data}. Una respuesta que no es JSON se normaliza a status false
- * con el codigo HTTP. No captura: un fallo de red (backend caido) propaga.
+ * envelope de la API tal cual: {code, status, errors, data}. Una respuesta que no es JSON (por su Content-Type) se
+ * normaliza a status false con el codigo HTTP. No captura: un fallo de red (backend caido) o un JSON roto propagan.
  */
 export class HttpRequester {
 
@@ -72,15 +72,20 @@ export class HttpRequester {
         }
 
         const response = await fetch(url, options);
-        const json = await response.json().catch(() => null);
-        if (!json) {
+        // sin JSON (la pagina de error de un proxy, un 502): se normaliza; un JSON roto de la API propaga al controller
+        if (!this.#isJsonResponse(response)) {
             return { code: response.status, status: false, errors: [`HTTP ${response.status}`], data: null };
         }
+        const json = (await response.json()) ?? {};
         return {
             code: Number(json.code ?? response.status),
             status: json.status === true,
             errors: Array.isArray(json.errors) ? json.errors : [],
             data: json.data ?? null,
         };
+    }
+
+    #isJsonResponse(response) {
+        return String(response.headers.get(HEADER_CONTENT_TYPE) ?? "").toLowerCase().includes(CONTENT_TYPE_JSON);
     }
 }

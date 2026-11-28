@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.15 — 2026-11-28
+
+refactor: HttpRequester decide por Content-Type, sin tragarse el JSON roto [id 25]
+
+1. response.json().catch(() => null) se tragaba cualquier fallo de parseo. Ahora una respuesta sin Content-Type JSON (la
+2. pagina de error de un proxy, un 502) se normaliza como antes, y un JSON roto con Content-Type JSON propaga al
+3. controller, que es quien captura (norma de componentes).
+
 ## 0.20.14 — 2026-11-28
 
 refactor: LABELS de estados y sistemas a sus TextEnum [id 23]
