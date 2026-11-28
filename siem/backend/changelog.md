@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.40 — 2026-11-28
+
+refactor: orden de imports con src/core en su grupo, separado de shared [id 7]
+
+howto §1: stdlib, framework (src/core, src/console), shared, modulos, cada grupo separado. Ficheros: cmd/api/index_main.go, public_files_server.go, cmd/console/console_main.go, core/config/global.go, abstract_console_command.go, abstract_rest_controller.go, traits/log_trait.go.
+
 ## 0.20.39 — 2026-11-28
 
 refactor: nombres por lo que devuelven en IndexMain y en la carga del .env [id 6]

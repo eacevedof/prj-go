@@ -13,6 +13,7 @@ import (
     "time"
 
     "siem-backend/src/core/boot"
+
     "siem-backend/src/modules/shared/domain/enums"
 )
 

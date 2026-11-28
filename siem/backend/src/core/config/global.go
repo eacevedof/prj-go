@@ -10,6 +10,7 @@ import (
     "strings"
 
     "siem-backend/src/core/boot"
+
     "siem-backend/src/modules/shared/domain/enums"
     "siem-backend/src/modules/shared/infrastructure/components/logger"
 )

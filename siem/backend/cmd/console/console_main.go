@@ -7,13 +7,14 @@ import (
     "runtime/debug"
     "strings"
 
-    "siem-backend/src/console/application"
     "siem-backend/src/core/boot"
     "siem-backend/src/core/config"
+    "siem-backend/src/console/application"
+
     "siem-backend/src/modules/shared/domain/enums"
-    "siem-backend/src/modules/shared/infrastructure/commands"
     "siem-backend/src/modules/shared/infrastructure/components/uuid"
     "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
+    "siem-backend/src/modules/shared/infrastructure/commands"
 )
 
 // ConsoleMain el console.php de task-php: ./console <alias> --clave=valor ... -> el command del alias.

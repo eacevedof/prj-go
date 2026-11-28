@@ -4,6 +4,7 @@ import (
     "errors"
 
     "siem-backend/src/core/config"
+
     "siem-backend/src/modules/shared/domain/enums"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/httpresponder"

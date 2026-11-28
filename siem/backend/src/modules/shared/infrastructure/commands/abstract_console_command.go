@@ -8,6 +8,7 @@ import (
     "strings"
 
     "siem-backend/src/core/config"
+
     "siem-backend/src/modules/shared/domain/enums"
     "siem-backend/src/modules/shared/infrastructure/traits"
     "siem-backend/src/modules/shared/infrastructure/exceptions"
