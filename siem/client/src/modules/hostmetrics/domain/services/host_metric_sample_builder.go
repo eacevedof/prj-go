@@ -3,8 +3,8 @@ package services
 import (
     "fmt"
 
-    "siem-client/src/modules/hostmetrics/domain/entities"
     "siem-client/src/modules/hostmetrics/domain/enums"
+    "siem-client/src/modules/hostmetrics/domain/entities"
 )
 
 // HostMetricSampleBuilder de las medidas crudas de cada tipo a la muestra que viaja: el value que el backend compara

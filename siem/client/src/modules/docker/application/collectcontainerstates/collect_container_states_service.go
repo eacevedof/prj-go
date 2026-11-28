@@ -3,8 +3,8 @@ package collectcontainerstates
 import (
     "time"
 
-    "siem-client/src/modules/docker/domain/entities"
     "siem-client/src/modules/docker/domain/enums"
+    "siem-client/src/modules/docker/domain/entities"
     "siem-client/src/modules/docker/domain/services"
     "siem-client/src/modules/docker/infrastructure/repositories"
     "siem-client/src/modules/docker/infrastructure/traits"

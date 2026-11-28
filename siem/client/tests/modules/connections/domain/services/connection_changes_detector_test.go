@@ -6,6 +6,7 @@ import (
     "time"
 
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
+
     "siem-client/src/modules/connections/domain/entities"
     "siem-client/src/modules/connections/domain/services"
     "siem-client/tests"

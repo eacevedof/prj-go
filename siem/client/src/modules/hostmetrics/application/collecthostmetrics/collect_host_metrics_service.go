@@ -32,38 +32,38 @@ type CollectHostMetricsService struct {
     agentconfigtraits.AgentConfigLoaderTrait
 
     uuidGenerator                    *uuid.UuidGenerator
+    stateReaderJsonRepository        *state.StateReaderJsonRepository
+    stateWriterJsonRepository        *state.StateWriterJsonRepository
+    spoolWriterDiskRepository        *spool.SpoolWriterDiskRepository
     eventsBatcher                    *collectorsservices.EventsBatcher
+    procFilesReaderDiskRepository    *repositories.ProcFilesReaderDiskRepository
+    diskUsageReaderSyscallRepository *repositories.DiskUsageReaderSyscallRepository
+    gpuStatsReaderShellRepository    *repositories.GpuStatsReaderShellRepository
     cpuUsageCalculator               *services.CpuUsageCalculator
     memoryUsageCalculator            *services.MemoryUsageCalculator
     networkRateCalculator            *services.NetworkRateCalculator
     gpuStatsParser                   *services.GpuStatsParser
     hostMetricSampleBuilder          *services.HostMetricSampleBuilder
     hostMetricEventBuilder           *services.HostMetricEventBuilder
-    procFilesReaderDiskRepository    *repositories.ProcFilesReaderDiskRepository
-    diskUsageReaderSyscallRepository *repositories.DiskUsageReaderSyscallRepository
-    gpuStatsReaderShellRepository    *repositories.GpuStatsReaderShellRepository
-    stateReaderJsonRepository        *state.StateReaderJsonRepository
-    stateWriterJsonRepository        *state.StateWriterJsonRepository
-    spoolWriterDiskRepository        *spool.SpoolWriterDiskRepository
 }
 
 func CollectHostMetricsServiceGetInstance() *CollectHostMetricsService {
     return &CollectHostMetricsService{
         AgentConfigLoaderTrait:           agentconfigtraits.NewAgentConfigLoaderTrait(),
         uuidGenerator:                    uuid.GetInstance(),
+        stateReaderJsonRepository:        state.StateReaderJsonRepositoryGetInstance(),
+        stateWriterJsonRepository:        state.StateWriterJsonRepositoryGetInstance(),
+        spoolWriterDiskRepository:        spool.SpoolWriterDiskRepositoryGetInstance(),
         eventsBatcher:                    collectorsservices.EventsBatcherGetInstance(),
+        procFilesReaderDiskRepository:    repositories.ProcFilesReaderDiskRepositoryGetInstance(),
+        diskUsageReaderSyscallRepository: repositories.DiskUsageReaderSyscallRepositoryGetInstance(),
+        gpuStatsReaderShellRepository:    repositories.GpuStatsReaderShellRepositoryGetInstance(),
         cpuUsageCalculator:               services.CpuUsageCalculatorGetInstance(),
         memoryUsageCalculator:            services.MemoryUsageCalculatorGetInstance(),
         networkRateCalculator:            services.NetworkRateCalculatorGetInstance(),
         gpuStatsParser:                   services.GpuStatsParserGetInstance(),
         hostMetricSampleBuilder:          services.HostMetricSampleBuilderGetInstance(),
         hostMetricEventBuilder:           services.HostMetricEventBuilderGetInstance(),
-        procFilesReaderDiskRepository:    repositories.ProcFilesReaderDiskRepositoryGetInstance(),
-        diskUsageReaderSyscallRepository: repositories.DiskUsageReaderSyscallRepositoryGetInstance(),
-        gpuStatsReaderShellRepository:    repositories.GpuStatsReaderShellRepositoryGetInstance(),
-        stateReaderJsonRepository:        state.StateReaderJsonRepositoryGetInstance(),
-        stateWriterJsonRepository:        state.StateWriterJsonRepositoryGetInstance(),
-        spoolWriterDiskRepository:        spool.SpoolWriterDiskRepositoryGetInstance(),
     }
 }
 

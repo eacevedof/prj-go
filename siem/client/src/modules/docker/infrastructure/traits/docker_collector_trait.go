@@ -22,20 +22,20 @@ type DockerCollectorTrait struct {
     agentconfigtraits.AgentConfigLoaderTrait
 
     uuidGenerator             *uuid.UuidGenerator
-    eventsBatcher             *collectorsservices.EventsBatcher
     StateReaderJsonRepository *state.StateReaderJsonRepository
     StateWriterJsonRepository *state.StateWriterJsonRepository
     spoolWriterDiskRepository *spool.SpoolWriterDiskRepository
+    eventsBatcher             *collectorsservices.EventsBatcher
 }
 
 func NewDockerCollectorTrait() DockerCollectorTrait {
     return DockerCollectorTrait{
         AgentConfigLoaderTrait:    agentconfigtraits.NewAgentConfigLoaderTrait(),
         uuidGenerator:             uuid.GetInstance(),
-        eventsBatcher:             collectorsservices.EventsBatcherGetInstance(),
         StateReaderJsonRepository: state.StateReaderJsonRepositoryGetInstance(),
         StateWriterJsonRepository: state.StateWriterJsonRepositoryGetInstance(),
         spoolWriterDiskRepository: spool.SpoolWriterDiskRepositoryGetInstance(),
+        eventsBatcher:             collectorsservices.EventsBatcherGetInstance(),
     }
 }
 

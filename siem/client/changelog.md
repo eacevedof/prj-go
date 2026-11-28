@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.29 — 2026-11-28
+
+refactor: orden de imports y de campos de instancia en hostmetrics y docker [ids 7, 8]
+
+Imports por grupos (shared, agentconfig, modulo propio; Enum antes que Entity) en collect_docker_command, collect_host_metrics_command, host_metric_sample_builder, collect_container_states_service y los tests connection_changes_detector y host_metric_event_builder. Campos: shared primero, luego collectors y el modulo (repos antes que servicios) en CollectHostMetricsService y DockerCollectorTrait.
+
 ## 0.6.28 — 2026-11-28
 
 refactor: nombres semanticos en docker, infraversions y los tests de mis modulos [id 11]

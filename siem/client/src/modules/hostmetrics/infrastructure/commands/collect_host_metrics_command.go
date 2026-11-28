@@ -3,9 +3,11 @@ package commands
 import (
     "errors"
 
-    agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
-    "siem-client/src/modules/hostmetrics/application/collecthostmetrics"
     sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
+
+    agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
+
+    "siem-client/src/modules/hostmetrics/application/collecthostmetrics"
 )
 
 // CollectHostMetricsCommand ./console metrics-collect [--force=1]   muestrea los monitores de metricas del host (cpu,

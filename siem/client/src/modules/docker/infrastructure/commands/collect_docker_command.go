@@ -3,13 +3,15 @@ package commands
 import (
     "errors"
 
+    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
+
     agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
+
     "siem-client/src/modules/docker/application/collectcontainerlogs"
     "siem-client/src/modules/docker/application/collectcontainerstates"
     "siem-client/src/modules/docker/application/collectcontainerstats"
     "siem-client/src/modules/docker/application/collectdaemonevents"
     dockerexceptions "siem-client/src/modules/docker/domain/exceptions"
-    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
 )
 
 // CollectDockerCommand ./console docker-collect [--force_stats=1]   una pasada de los cuatro colectores de Docker
