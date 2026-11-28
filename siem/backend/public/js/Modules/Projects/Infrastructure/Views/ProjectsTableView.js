@@ -125,7 +125,7 @@ export class ProjectsTableView {
 
     #renderHealthOptions() {
         const healthOptions = ProjectHealthEnum.VALUES
-            .map((projectHealth) => `<option value="${this.#htmler.getEscaped(projectHealth)}">${this.#htmler.getEscaped(ProjectHealthEnum.LABELS[projectHealth])}</option>`)
+            .map((projectHealth) => `<option value="${this.#htmler.getEscaped(projectHealth)}">${this.#htmler.getEscaped(ProjectsTextEnum.HEALTH_LABELS[projectHealth])}</option>`)
             .join("");
         this.#elements.selectFilterProjectHealth.innerHTML = `<option value="">${this.#htmler.getEscaped(ProjectsTextEnum.HEALTH_ALL)}</option>${healthOptions}`;
     }

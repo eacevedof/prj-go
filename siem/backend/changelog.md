@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.14 — 2026-11-28
+
+refactor: LABELS de estados y sistemas a sus TextEnum [id 23]
+
+1. ProjectHealthEnum, AgentStatusEnum y DownloadsOsEnum quedan solo con valores; lo que ve una persona pasa a
+2. ProjectsTextEnum.HEALTH_LABELS, AgentsTextEnum.STATUS_LABELS y DownloadsTextEnum.OS_LABELS (ProjectsTableView,
+3. AgentsListView, AgentsTableView y DownloadsView los leen de ahi).
+
 ## 0.20.13 — 2026-11-28
 
 refactor: lo que deja el instalador del cliente en Projects ClientInstallEnum [id 23]

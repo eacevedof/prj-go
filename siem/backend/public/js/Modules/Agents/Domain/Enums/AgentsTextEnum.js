@@ -1,3 +1,5 @@
+import { AgentStatusEnum } from "/js/Modules/Agents/Domain/Enums/AgentStatusEnum.js";
+
 /**
  * Textos del camino feliz de la tabla y el formulario de agentes (los ve una persona: en español). {0} lo rellena
  * TextFormatter.
@@ -16,6 +18,13 @@ export const AgentsTextEnum = Object.freeze({
     COUNT_ALL: "({0})",
     COUNT_FILTERED: "({0} de {1})",
     STATUS_ALL: "Todos",
+    // estado de cada agente en el filtro
+    STATUS_LABELS: Object.freeze({
+        [AgentStatusEnum.ONLINE]: "online",
+        [AgentStatusEnum.OFFLINE]: "offline",
+        [AgentStatusEnum.NEVER_SEEN]: "nunca visto",
+        [AgentStatusEnum.DISABLED]: "desactivado",
+    }),
     HOST_UNKNOWN: "host sin informar",
     // fila de agente: donde esta instalado (lo informa el siem-client desde la 0.4.0)
     HOST_LABEL: "host",

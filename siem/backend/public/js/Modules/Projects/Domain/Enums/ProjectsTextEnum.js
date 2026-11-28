@@ -1,3 +1,5 @@
+import { ProjectHealthEnum } from "/js/Modules/Projects/Domain/Enums/ProjectHealthEnum.js";
+
 /**
  * Textos del camino feliz de la pantalla de proyectos (los ve una persona: en español). {0} lo rellena la vista.
  */
@@ -13,6 +15,13 @@ export const ProjectsTextEnum = Object.freeze({
     COUNT_ALL: "({0})",
     COUNT_FILTERED: "({0} de {1})",
     HEALTH_ALL: "Todos",
+    // semaforo de cada proyecto en el filtro
+    HEALTH_LABELS: Object.freeze({
+        [ProjectHealthEnum.OK]: "ok",
+        [ProjectHealthEnum.WARNING]: "con avisos",
+        [ProjectHealthEnum.CRITICAL]: "crítico",
+        [ProjectHealthEnum.EMPTY]: "sin datos",
+    }),
     NO_DESCRIPTION: "sin descripción",
     // enlace de la fila al detalle del proyecto (donde estan sus agentes y monitores)
     AGENTS_AND_MONITORS: "Agentes y monitores",

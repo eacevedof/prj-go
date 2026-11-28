@@ -1,9 +1,17 @@
 import { ClientInstallEnum } from "/js/Modules/Projects/Domain/Enums/ClientInstallEnum.js";
 
+import { DownloadsOsEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsOsEnum.js";
+
 /**
  * Textos del camino feliz de Descargas (los ve una persona: en español).
  */
 export const DownloadsTextEnum = Object.freeze({
+    // cada sistema en el selector
+    OS_LABELS: Object.freeze({
+        [DownloadsOsEnum.LINUX]: "Linux",
+        [DownloadsOsEnum.WINDOWS]: "Windows",
+        [DownloadsOsEnum.MACOS]: "macOS",
+    }),
     TOKEN_READY: "Token listo: va en los comandos del paso 2.",
     TOKEN_MISSING: "Sin token todavía: el instalador lo pedirá al ejecutarlo.",
     // agente elegido sin pegar token: {0} = nombre del agente, {1} = " (host · ruta)" o vacio si aun no se ha visto

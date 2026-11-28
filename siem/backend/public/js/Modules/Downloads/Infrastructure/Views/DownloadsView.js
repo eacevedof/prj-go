@@ -364,7 +364,7 @@ export class DownloadsView {
             const iconId = DownloadsOsEnum.ICONS[download.os];
             return `<button type="button" class="tab" role="radio" aria-checked="${isSelected}" data-os="${h.getEscaped(download.os)}">
                 ${iconId ? `<svg class="icon" aria-hidden="true"><use href="#${h.getEscaped(iconId)}"/></svg>` : ""}
-                ${h.getEscaped(DownloadsOsEnum.LABELS[download.os] ?? download.os)} <span class="tab-sub">${h.getEscaped(download.arch)}</span></button>`;
+                ${h.getEscaped(DownloadsTextEnum.OS_LABELS[download.os] ?? download.os)} <span class="tab-sub">${h.getEscaped(download.arch)}</span></button>`;
         }).join("");
     }
 

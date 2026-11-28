@@ -57,7 +57,7 @@ export class AgentsListView {
         };
         const h = this.#htmler;
         this.#elements.selectFilterAllAgentStatus.innerHTML = `<option value="">${h.getEscaped(AgentsTextEnum.STATUS_ALL)}</option>`
-            + AgentStatusEnum.VALUES.map((status) => `<option value="${h.getEscaped(status)}">${h.getEscaped(AgentStatusEnum.LABELS[status])}</option>`).join("");
+            + AgentStatusEnum.VALUES.map((status) => `<option value="${h.getEscaped(status)}">${h.getEscaped(AgentsTextEnum.STATUS_LABELS[status])}</option>`).join("");
         this.#elements.formAllAgentsFilters.addEventListener("submit", (event) => event.preventDefault());
         this.#elements.inputFilterAllAgentText.addEventListener("input", () => this.#dispatchFiltersChanged());
         this.#elements.selectFilterAllAgentStatus.addEventListener("change", () => this.#dispatchFiltersChanged());

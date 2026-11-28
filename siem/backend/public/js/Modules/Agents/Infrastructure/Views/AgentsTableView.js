@@ -159,7 +159,7 @@ export class AgentsTableView {
 
     #renderStatusOptions() {
         const statusOptions = AgentStatusEnum.VALUES
-            .map((agentStatus) => `<option value="${this.#htmler.getEscaped(agentStatus)}">${this.#htmler.getEscaped(AgentStatusEnum.LABELS[agentStatus])}</option>`)
+            .map((agentStatus) => `<option value="${this.#htmler.getEscaped(agentStatus)}">${this.#htmler.getEscaped(AgentsTextEnum.STATUS_LABELS[agentStatus])}</option>`)
             .join("");
         this.#elements.selectFilterAgentStatus.innerHTML = `<option value="">${this.#htmler.getEscaped(AgentsTextEnum.STATUS_ALL)}</option>${statusOptions}`;
     }
