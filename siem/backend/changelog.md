@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.2 — 2026-11-28
+
+fix: la pantalla Agentes emite SCREEN_RENDERED [id 63]
+
+1. ListAllAgentsController cierra cada pasada (tambien tras un error) con SCREEN_RENDERED con auto-refresco, como
+2. GetDashboardController: sin el, #/agents no se repintaba sola, el pie quedaba desfasado y el ?do= no se ejecutaba.
+3. Solo lo emite ListAll: FilterAll pinta dentro de su dispatch (sincrono) y emitirlo al filtrar reiniciaria el reloj.
+
 ## 0.20.1 — 2026-11-27
 
 Vulnerabilidades: las referencias de una CVE solo enlazan URLs `http`/`https` con host (refuerzo del `/security-review`).

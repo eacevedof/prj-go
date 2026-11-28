@@ -16,7 +16,9 @@ import { AgentsException } from "/js/Modules/Agents/Domain/Exceptions/AgentsExce
 
 /**
  * Pantalla Agentes (#/agents): pide todos los agentes de todos los proyectos al entrar y en cada auto-refresco
- * (SCREEN_REQUESTED) y avisa con ALL_AGENTS_LISTED; la tabla la filtra y la pinta FilterAllAgentsController.
+ * (SCREEN_REQUESTED) y avisa con ALL_AGENTS_LISTED; la tabla la filtra y la pinta FilterAllAgentsController (en el
+ * mismo dispatch, que es sincrono). Cierra el pintado con SCREEN_RENDERED (auto-refresco, pie y ?do=), tambien tras
+ * un error: si el backend vuelve, la pantalla se recupera sin recargar.
  */
 export class ListAllAgentsController {
 
@@ -64,10 +66,12 @@ export class ListAllAgentsController {
             }
             if (error instanceof AgentsException) {
                 this.#agentsListView.renderErrors(error.getErrors());
-                return;
             }
-            console.error("ListAllAgentsController.invoke", error);
-            this.#agentsListView.renderErrors([AgentsMessageEnum.UNEXPECTED_ERROR]);
+            else {
+                console.error("ListAllAgentsController.invoke", error);
+                this.#agentsListView.renderErrors([AgentsMessageEnum.UNEXPECTED_ERROR]);
+            }
         }
+        this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, { isAutoRefreshed: true });
     }
 }
