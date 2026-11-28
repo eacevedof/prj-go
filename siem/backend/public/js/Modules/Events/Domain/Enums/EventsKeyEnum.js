@@ -20,6 +20,9 @@ export const EventsKeyEnum = Object.freeze({
     HAS_MORE: "has_more",
     BUCKET_SECONDS: "bucket_seconds",
     BUCKETS: "buckets",
+    // un tramo del histograma: su inicio (UTC) y el total; el resto de claves son las gravedades (EventSeverityEnum)
+    BUCKET_AT: "bucket_at",
+    TOTAL: "total",
     FACETS: "facets",
 
     // un evento de GET /api/v1/events

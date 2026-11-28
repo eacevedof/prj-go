@@ -1,3 +1,4 @@
+import { MonitorsKeyEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsKeyEnum.js";
 import { MonitorsMessageEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsMessageEnum.js";
 import { ListMonitorsResultDto } from "/js/Modules/Monitors/Application/ListMonitors/ListMonitorsResultDto.js";
 import { MonitorsReaderHttpRepository } from "/js/Modules/Monitors/Infrastructure/Repositories/MonitorsReaderHttpRepository.js";
@@ -37,6 +38,6 @@ export class ListMonitorsService {
         if (!apiResponse.status) {
             MonitorsException.fromApiResponse(apiResponse);
         }
-        return ListMonitorsResultDto.fromPrimitives({ monitors: apiResponse.data?.monitors });
+        return ListMonitorsResultDto.fromPrimitives({ monitors: apiResponse.data?.[MonitorsKeyEnum.MONITORS] });
     }
 }

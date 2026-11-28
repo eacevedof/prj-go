@@ -1,3 +1,5 @@
+import { MonitorsKeyEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsKeyEnum.js";
+
 /**
  * Resultado del caso de uso: el monitor ya cambiado, tal cual lo devuelve la API.
  */
@@ -31,6 +33,6 @@ export class UpdateMonitorResultDto {
      * @returns {string}
      */
     getMonitorName() {
-        return String(this.#monitor.monitor_name ?? "");
+        return String(this.#monitor[MonitorsKeyEnum.MONITOR_NAME] ?? "");
     }
 }

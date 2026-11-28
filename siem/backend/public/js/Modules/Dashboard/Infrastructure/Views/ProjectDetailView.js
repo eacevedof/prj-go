@@ -1,6 +1,8 @@
 import { RouteHashEnum } from "/js/Modules/Shared/Domain/Enums/RouteHashEnum.js";
 import { Htmler } from "/js/Modules/Shared/Infrastructure/Components/Htmler.js";
 
+import { EventFilterFieldEnum } from "/js/Modules/Events/Domain/Enums/EventFilterFieldEnum.js";
+
 import { DashboardKeyEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardKeyEnum.js";
 
 const CSS_HIDDEN = "hidden";
@@ -46,7 +48,7 @@ export class ProjectDetailView {
         this.renderErrors([]);
         this.#elements.divProjectBody.classList.remove(CSS_HIDDEN);
         this.#elements.divProjectHeader.innerHTML = this.#getHeaderHtml(project);
-        this.#elements.aProjectEvents.href = `${RouteHashEnum.EVENTS}?${DashboardKeyEnum.PROJECT_UUID}=${encodeURIComponent(project[DashboardKeyEnum.PROJECT_UUID] ?? "")}`;
+        this.#elements.aProjectEvents.href = `${RouteHashEnum.EVENTS}?${EventFilterFieldEnum.PROJECT_UUID}=${encodeURIComponent(project[DashboardKeyEnum.PROJECT_UUID] ?? "")}`;
     }
 
     /**

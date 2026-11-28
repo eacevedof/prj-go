@@ -1,4 +1,5 @@
 import { EventSeverityEnum } from "/js/Modules/Events/Domain/Enums/EventSeverityEnum.js";
+import { EventsKeyEnum } from "/js/Modules/Events/Domain/Enums/EventsKeyEnum.js";
 
 // EventSeverityEnum va de menos a mas grave: el orden de apilado
 const SEVERITIES_BOTTOM_UP = Object.freeze(Object.values(EventSeverityEnum));
@@ -43,7 +44,7 @@ export class HistogramScaler {
             width: Math.max(1, box.width - box.left - box.right),
             height: Math.max(1, box.height - box.top - box.bottom),
         };
-        const maxTotal = buckets.reduce((max, bucket) => Math.max(max, Number(bucket.total) || 0), 0);
+        const maxTotal = buckets.reduce((max, bucket) => Math.max(max, Number(bucket[EventsKeyEnum.TOTAL]) || 0), 0);
         const yMax = this.getNiceCeiling(maxTotal);
         const slotWidth = buckets.length ? plot.width / buckets.length : plot.width;
         const barWidth = Math.max(1, slotWidth * (1 - BAR_GAP_RATIO));
@@ -64,8 +65,8 @@ export class HistogramScaler {
                 });
             });
             return {
-                bucketAt: bucket.bucket_at,
-                total: Number(bucket.total) || 0,
+                bucketAt: bucket[EventsKeyEnum.BUCKET_AT],
+                total: Number(bucket[EventsKeyEnum.TOTAL]) || 0,
                 x: plot.x + index * slotWidth + (slotWidth - barWidth) / 2,
                 width: barWidth,
                 slotX: plot.x + index * slotWidth,
@@ -79,7 +80,7 @@ export class HistogramScaler {
             xTicks: this.#getXTicks(buckets, bucketSeconds, plot, slotWidth),
             yTicks: this.#getYTicks(yMax, plot),
             yMax,
-            total: buckets.reduce((sum, bucket) => sum + (Number(bucket.total) || 0), 0),
+            total: buckets.reduce((sum, bucket) => sum + (Number(bucket[EventsKeyEnum.TOTAL]) || 0), 0),
             plot,
         };
     }
@@ -114,7 +115,7 @@ export class HistogramScaler {
         for (let index = 0; index < buckets.length; index += every) {
             xTicks.push({
                 x: plot.x + index * slotWidth + slotWidth / 2,
-                label: this.#getTimeLabel(buckets[index].bucket_at, Number(bucketSeconds) || 0, spanSeconds),
+                label: this.#getTimeLabel(buckets[index][EventsKeyEnum.BUCKET_AT], Number(bucketSeconds) || 0, spanSeconds),
             });
         }
         return xTicks;

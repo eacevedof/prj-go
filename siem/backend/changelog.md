@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.20 — 2026-11-28
+
+refactor: literales que repetian una clave ya declarada pasan a su KeyEnum [id 9]
+
+Monitors: CreateMonitorResultDto/UpdateMonitorResultDto y ListMonitorsService con MonitorsKeyEnum; ProjectDetailView arma el enlace a eventos con EventFilterFieldEnum.PROJECT_UUID; EventsKeyEnum gana BUCKET_AT y TOTAL (HistogramScaler) y las facetas de EVENT_FACETS leen EventsKeyEnum.
+
 ## 0.20.19 — 2026-11-28
 
 fix: intervalo de la comprobacion de CVE en minutos si es de menos de una hora [id 74]

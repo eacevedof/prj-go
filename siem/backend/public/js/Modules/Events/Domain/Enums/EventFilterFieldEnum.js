@@ -1,3 +1,5 @@
+import { EventsKeyEnum } from "/js/Modules/Events/Domain/Enums/EventsKeyEnum.js";
+
 /**
  * Campos por los que la API deja filtrar eventos (incluir y excluir, varios valores con coma).
  */
@@ -30,10 +32,10 @@ export const EVENT_FILTER_FIELD_LABELS = Object.freeze({
  * de nombre (agent_name, project_name) filtran por el uuid: el valor de la faceta es el nombre.
  */
 export const EVENT_FACETS = Object.freeze([
-    { facet: "severity", label: "Gravedad", filterField: EventFilterFieldEnum.SEVERITY, isName: false },
-    { facet: "event_type", label: "Tipo de evento", filterField: EventFilterFieldEnum.EVENT_TYPE, isName: false },
-    { facet: "source_type", label: "Tipo de fuente", filterField: EventFilterFieldEnum.SOURCE_TYPE, isName: false },
-    { facet: "source_name", label: "Fuente", filterField: EventFilterFieldEnum.SOURCE_NAME, isName: false },
-    { facet: "agent_name", label: "Agente", filterField: EventFilterFieldEnum.AGENT_UUID, isName: true },
-    { facet: "project_name", label: "Proyecto", filterField: EventFilterFieldEnum.PROJECT_UUID, isName: true },
+    { facet: EventsKeyEnum.SEVERITY, label: "Gravedad", filterField: EventFilterFieldEnum.SEVERITY, isName: false },
+    { facet: EventsKeyEnum.EVENT_TYPE, label: "Tipo de evento", filterField: EventFilterFieldEnum.EVENT_TYPE, isName: false },
+    { facet: EventsKeyEnum.SOURCE_TYPE, label: "Tipo de fuente", filterField: EventFilterFieldEnum.SOURCE_TYPE, isName: false },
+    { facet: EventsKeyEnum.SOURCE_NAME, label: "Fuente", filterField: EventFilterFieldEnum.SOURCE_NAME, isName: false },
+    { facet: EventsKeyEnum.AGENT_NAME, label: "Agente", filterField: EventFilterFieldEnum.AGENT_UUID, isName: true },
+    { facet: EventsKeyEnum.PROJECT_NAME, label: "Proyecto", filterField: EventFilterFieldEnum.PROJECT_UUID, isName: true },
 ]);
