@@ -1,10 +1,19 @@
+import { SearchTextNormalizer } from "/js/Modules/Shared/Domain/Services/SearchTextNormalizer.js";
+
 import { ProjectsKeyEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsKeyEnum.js";
 
 /**
  * Filtros de la tabla de proyectos. Se aplican en el front: el dashboard ya trae todos los proyectos (son pocos) y
- * asi filtrar no cuesta una peticion ni espera al siguiente refresco.
+ * asi filtrar no cuesta una peticion ni espera al siguiente refresco. El texto se compara sin tildes ni mayusculas
+ * ("produccion" encuentra "Producción").
  */
 export class ProjectsFilterer {
+
+    #searchTextNormalizer;
+
+    constructor() {
+        this.#searchTextNormalizer = SearchTextNormalizer.getInstance();
+    }
 
     /**
      * @returns {ProjectsFilterer}
@@ -19,7 +28,7 @@ export class ProjectsFilterer {
      * @returns {Object[]}
      */
     getFiltered(projects, filters) {
-        const projectText = String(filters.projectText ?? "").trim().toLowerCase();
+        const projectText = this.#searchTextNormalizer.getNormalized(filters.projectText ?? "");
         const projectHealth = String(filters.projectHealth ?? "");
         return projects.filter((project) => {
             if (projectHealth && project[ProjectsKeyEnum.PROJECT_HEALTH] !== projectHealth) return false;
@@ -40,11 +49,11 @@ export class ProjectsFilterer {
      * El texto busca en id, uuid, nombre y descripcion.
      */
     #getSearchableText(project) {
-        return [
+        return this.#searchTextNormalizer.getNormalized([
             project[ProjectsKeyEnum.PROJECT_ID],
             project[ProjectsKeyEnum.PROJECT_UUID],
             project[ProjectsKeyEnum.PROJECT_NAME],
             project[ProjectsKeyEnum.PROJECT_DESCRIPTION],
-        ].map((value) => String(value ?? "")).join(" ").toLowerCase();
+        ].map((value) => String(value ?? "")).join(" "));
     }
 }
