@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.62 — 2026-11-28
+
+refactor: los repos ya no recortan error_message ni last_message [id 16]
+
+El recorte pasa a ProcessIngestQueueService.getTruncatedErrorMessage y a EventEntity.GetSourceLastMessage; IngestQueueWriterSqliteRepository y SourcesWriterSqliteRepository guardan lo que reciben.
+
 ## 0.20.61 — 2026-11-28
 
 refactor: SQL de monitors, dashboard y sources con parametros desde enums y alias leidos por KeyEnum [id 15]

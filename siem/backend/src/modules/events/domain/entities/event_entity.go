@@ -76,6 +76,15 @@ func (e *EventEntity) GetMessage() string {
     return e.message
 }
 
+// GetSourceLastMessage el mensaje recortado a LAST_MESSAGE_MAX_LENGTH: lo que se guarda como ultimo estado de su source.
+func (e *EventEntity) GetSourceLastMessage() string {
+    messageRunes := []rune(e.message)
+    if len(messageRunes) > enums.EventsLimitEnum.LAST_MESSAGE_MAX_LENGTH {
+        return string(messageRunes[:enums.EventsLimitEnum.LAST_MESSAGE_MAX_LENGTH])
+    }
+    return e.message
+}
+
 func (e *EventEntity) GetSourceType() string {
     return e.sourceType
 }

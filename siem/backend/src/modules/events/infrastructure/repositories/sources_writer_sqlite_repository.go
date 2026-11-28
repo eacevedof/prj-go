@@ -5,7 +5,6 @@ import (
 
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
 
-    "siem-backend/src/modules/events/domain/enums"
     "siem-backend/src/modules/events/domain/entities"
 )
 
@@ -39,11 +38,6 @@ func (r *SourcesWriterSqliteRepository) UpdateLastEventById(sourceId int, lastEv
     if lastEventEntity.HasExitCode() {
         lastExitCode = lastEventEntity.GetExitCode()
     }
-    lastMessage := []rune(lastEventEntity.GetMessage())
-    if len(lastMessage) > enums.EventsLimitEnum.LAST_MESSAGE_MAX_LENGTH {
-        lastMessage = lastMessage[:enums.EventsLimitEnum.LAST_MESSAGE_MAX_LENGTH]
-    }
-
     sql := fmt.Sprintf(`
         -- updateLastEventById
         UPDATE `+"`app_sources`"+`
@@ -56,7 +50,7 @@ func (r *SourcesWriterSqliteRepository) UpdateLastEventById(sourceId int, lastEv
         lastEventEntity.GetOccurredAt(),
         lastEventEntity.GetSeverity(),
         lastExitCode,
-        string(lastMessage),
+        lastEventEntity.GetSourceLastMessage(),
         lastEventEntity.GetReceivedAt(),
     )
 }

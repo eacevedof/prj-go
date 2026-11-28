@@ -122,10 +122,19 @@ func (s *ProcessIngestQueueService) moveBatchToEventsOrMarkAsFailed(pendingBatch
     _, err := s.ingestQueueWriterSqliteRepository.UpdateBatchAfterFailureById(
         sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.ID),
         queueStatus,
-        batchError.Error(),
+        s.getTruncatedErrorMessage(batchError.Error()),
         s.dateTimer.GetNowDtIntoTargetTz(),
     )
     return err
+}
+
+// getTruncatedErrorMessage lo que se guarda en error_message: como mucho ERROR_MESSAGE_MAX_LENGTH caracteres.
+func (s *ProcessIngestQueueService) getTruncatedErrorMessage(errorMessage string) string {
+    errorMessageRunes := []rune(errorMessage)
+    if len(errorMessageRunes) > enums.IngestLimitEnum.ERROR_MESSAGE_MAX_LENGTH {
+        return string(errorMessageRunes[:enums.IngestLimitEnum.ERROR_MESSAGE_MAX_LENGTH])
+    }
+    return errorMessage
 }
 
 func (s *ProcessIngestQueueService) moveBatchToEvents(pendingBatch map[string]any) error {

@@ -44,11 +44,8 @@ func (r *IngestQueueWriterSqliteRepository) UpdatePendingBatchAsDoneById(batchId
 }
 
 // UpdateBatchAfterFailureById un intento fallido mas: queueStatus sigue pending (se reintenta) o pasa a failed.
+// errorMessage llega ya recortado (ERROR_MESSAGE_MAX_LENGTH, lo hace el servicio).
 func (r *IngestQueueWriterSqliteRepository) UpdateBatchAfterFailureById(batchId int, queueStatus string, errorMessage string, processedAt string) (int, error) {
-    errorMessageRunes := []rune(errorMessage)
-    if len(errorMessageRunes) > enums.IngestLimitEnum.ERROR_MESSAGE_MAX_LENGTH {
-        errorMessageRunes = errorMessageRunes[:enums.IngestLimitEnum.ERROR_MESSAGE_MAX_LENGTH]
-    }
     sql := fmt.Sprintf(`
         -- updateBatchAfterFailureById
         UPDATE `+"`app_ingest_queue`"+`
@@ -56,7 +53,7 @@ func (r *IngestQueueWriterSqliteRepository) UpdateBatchAfterFailureById(batchId 
         WHERE 1=1
         AND id = %d
         `, batchId)
-    return r.Execute(sql, queueStatus, string(errorMessageRunes), processedAt)
+    return r.Execute(sql, queueStatus, errorMessage, processedAt)
 }
 
 // DeleteDoneBatchesProcessedBefore limpia los lotes ya procesados (solo se guardan para reconocer reenvios).
