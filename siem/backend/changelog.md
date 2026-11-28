@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.68 — 2026-11-28
+
+refactor: que filtro aplica cada faceta pasa del repo a FilterFieldByFacetField [id 31]
+
+EventsReaderSqliteRepository.GetFilterFieldByFacetField (regla en un repo, leida desde el servicio) -> mapa FilterFieldByFacetField en events_filter_field_enum.go que lee GetEventsFacetsService. Mismo resultado: agent_name -> agent_uuid, project_name -> project_uuid, el resto el propio campo.
+
 ## 0.20.67 — 2026-11-28
 
 refactor: la regla de monitores repetidos y la de umbrales salen del trait a servicios de dominio [id 30]

@@ -64,7 +64,7 @@ func (s *GetEventsFacetsService) Invoke(getEventsFacetsDto *GetEventsFacetsDto) 
         for _, row := range rows {
             facetValues = append(facetValues, FacetValuePrimitives{
                 Value:       sharedservices.GetTrimmedString(row, enums.EventsKeyEnum.FACET_VALUE),
-                FilterField: s.eventsReaderSqliteRepository.GetFilterFieldByFacetField(facetField),
+                FilterField: enums.FilterFieldByFacetField[facetField],
                 FilterValue: sharedservices.GetTrimmedString(row, enums.EventsKeyEnum.FILTER_VALUE),
                 Count:       sharedservices.GetInt(row, enums.EventsKeyEnum.EVENTS_COUNT),
             })

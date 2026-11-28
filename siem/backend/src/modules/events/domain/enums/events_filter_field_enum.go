@@ -55,3 +55,14 @@ var EventsFacetFieldEnum = struct {
     VALUES: []string{"severity", "event_type", "source_type", "source_name", "agent_name", "project_name"},
     TOP:    10,
 }
+
+// FilterFieldByFacetField por que parametro de la query filtra el front el valor de una faceta: agent_name y
+// project_name por su uuid; el resto, por el propio campo.
+var FilterFieldByFacetField = map[string]string{
+    EventsFacetFieldEnum.SEVERITY:     EventsFilterFieldEnum.SEVERITY,
+    EventsFacetFieldEnum.EVENT_TYPE:   EventsFilterFieldEnum.EVENT_TYPE,
+    EventsFacetFieldEnum.SOURCE_TYPE:  EventsFilterFieldEnum.SOURCE_TYPE,
+    EventsFacetFieldEnum.SOURCE_NAME:  EventsFilterFieldEnum.SOURCE_NAME,
+    EventsFacetFieldEnum.AGENT_NAME:   EventsFilterFieldEnum.AGENT_UUID,
+    EventsFacetFieldEnum.PROJECT_NAME: EventsFilterFieldEnum.PROJECT_UUID,
+}

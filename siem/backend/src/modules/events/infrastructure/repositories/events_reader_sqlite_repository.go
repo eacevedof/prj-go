@@ -128,17 +128,6 @@ func (r *EventsReaderSqliteRepository) GetTopValuesByFacetField(eventsFilterEnti
     return r.Query(sql, params...)
 }
 
-// GetFilterFieldByFacetField por que parametro de la query se filtra el valor de una faceta: agent_name -> agent_uuid,
-// project_name -> project_uuid; el resto, el propio campo.
-func (r *EventsReaderSqliteRepository) GetFilterFieldByFacetField(facetField string) string {
-    for filterField, filterColumn := range columnsByFilterField {
-        if filterColumn == columnsByFacetField[facetField][1] {
-            return filterField
-        }
-    }
-    return facetField
-}
-
 // getFilterSqlAndParams las condiciones (AND ...) de un filtro y sus parametros, en el mismo orden. Todos los valores
 // que vienen de la peticion van como parametro (?).
 func (r *EventsReaderSqliteRepository) getFilterSqlAndParams(eventsFilterEntity *entities.EventsFilterEntity) (string, []any) {
