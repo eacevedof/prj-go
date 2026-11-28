@@ -43,7 +43,7 @@ func (s *UpdateProjectService) Invoke(updateProjectDto *UpdateProjectDto) (*Upda
     if err := s.failIfWrongInput(); err != nil {
         return nil, err
     }
-    if err := s.loadProjectOrFail(); err != nil {
+    if err := s.tryToLoadProject(); err != nil {
         return nil, err
     }
     if err := s.failIfProjectNameExists(); err != nil {
@@ -80,7 +80,7 @@ func (s *UpdateProjectService) failIfWrongInput() error {
     )
 }
 
-func (s *UpdateProjectService) loadProjectOrFail() error {
+func (s *UpdateProjectService) tryToLoadProject() error {
     projectUuid := s.updateProjectDto.GetProjectUuid()
     projectEntity, err := s.projectsReaderSqliteRepository.GetProjectByProjectUuid(projectUuid)
     if err != nil {

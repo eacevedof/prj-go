@@ -1,7 +1,13 @@
 # changelog — siem-backend
 
-La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
+La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
+
+## 0.20.72 — 2026-11-28
+
+refactor: tryToLoadProject en CreateAgentService y UpdateProjectService [id 6]
+
+Mismo nombre CQS que en GetProjectDetailService: un loader que puede abortar el caso de uso.
 
 ## 0.20.71 — 2026-11-28
 

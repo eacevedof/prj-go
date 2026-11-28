@@ -57,7 +57,7 @@ func (s *CreateAgentService) Invoke(createAgentDto *CreateAgentDto) (*CreateAgen
     if err := s.failIfWrongInput(); err != nil {
         return nil, err
     }
-    if err := s.loadProjectOrFail(); err != nil {
+    if err := s.tryToLoadProject(); err != nil {
         return nil, err
     }
     if err := s.failIfAgentNameExistsInProject(); err != nil {
@@ -104,7 +104,7 @@ func (s *CreateAgentService) failIfWrongInput() error {
     )
 }
 
-func (s *CreateAgentService) loadProjectOrFail() error {
+func (s *CreateAgentService) tryToLoadProject() error {
     projectUuid := s.createAgentDto.GetProjectUuid()
     projectEntity, err := s.projectsReaderSqliteRepository.GetProjectByProjectUuid(projectUuid)
     if err != nil {
