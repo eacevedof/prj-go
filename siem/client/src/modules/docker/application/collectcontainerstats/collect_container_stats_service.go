@@ -74,6 +74,10 @@ func (s *CollectContainerStatsService) Invoke(collectContainerStatsDto *CollectC
         }
         rawStats, err := s.containersReaderSocketRepository.GetContainerRawStats(socketPath, containerEntity.GetId())
         if err != nil {
+            // sin muestra en esta pasada: conserva su ultima cpu, para el delta de la siguiente
+            if previousCpu, isKnown := previousCpuById[containerEntity.GetId()]; isKnown {
+                nextCpuById[containerEntity.GetId()] = previousCpu
+            }
             continue
         }
         previousCpu, _ := previousCpuById[containerEntity.GetId()].(map[string]any)

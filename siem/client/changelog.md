@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.22 — 2026-11-28
+
+fix: un contenedor sin muestra de stats conserva su ultima cpu para el delta siguiente [id 67]
+
+Si GetContainerRawStats fallaba, su medida anterior no pasaba a nextCpuById y la siguiente muestra salia sin % de cpu. Ahora se copia, como ya se hacia con los contenedores no inspeccionados (collect_container_stats_service.go).
+
 ## 0.6.21 — 2026-11-28
 
 fix: containers_read de docker-collect no cuenta los logs que no se han podido leer [id 66]
