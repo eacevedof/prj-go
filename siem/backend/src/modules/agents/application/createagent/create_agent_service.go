@@ -29,10 +29,10 @@ type CreateAgentService struct {
     dateTimer                      *datetimer.DateTimer
     tokenGenerator                 *token.TokenGenerator
     uuidGenerator                  *uuid.UuidGenerator
+    environmentReaderRawRepository *configuration.EnvironmentReaderRawRepository
     projectsReaderSqliteRepository *projectsrepositories.ProjectsReaderSqliteRepository
     agentsReaderSqliteRepository   *repositories.AgentsReaderSqliteRepository
     agentsWriterSqliteRepository   *repositories.AgentsWriterSqliteRepository
-    environmentReaderRawRepository *configuration.EnvironmentReaderRawRepository
 
     createAgentDto *CreateAgentDto
     projectEntity  *projectsentities.ProjectEntity
@@ -43,10 +43,10 @@ func CreateAgentServiceGetInstance() *CreateAgentService {
         dateTimer:                      datetimer.GetInstance(),
         tokenGenerator:                 token.GetInstance(),
         uuidGenerator:                  uuid.GetInstance(),
+        environmentReaderRawRepository: configuration.GetInstance(),
         projectsReaderSqliteRepository: projectsrepositories.ProjectsReaderSqliteRepositoryGetInstance(),
         agentsReaderSqliteRepository:   repositories.AgentsReaderSqliteRepositoryGetInstance(),
         agentsWriterSqliteRepository:   repositories.AgentsWriterSqliteRepositoryGetInstance(),
-        environmentReaderRawRepository: configuration.GetInstance(),
     }
 }
 

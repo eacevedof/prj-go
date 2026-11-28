@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.41 — 2026-11-28
+
+refactor: EnvironmentReaderRawRepository (shared) antes que los repos del modulo [id 8]
+
+Orden de campos de instancia: shared primero (componentes, repos shared), luego los del modulo. Ficheros: create_agent_service.go, renew_agent_token_service.go.
+
 ## 0.20.40 — 2026-11-28
 
 refactor: orden de imports con src/core en su grupo, separado de shared [id 7]

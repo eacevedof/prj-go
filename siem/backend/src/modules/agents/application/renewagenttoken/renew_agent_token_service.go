@@ -19,18 +19,18 @@ import (
 type RenewAgentTokenService struct {
     dateTimer                      *datetimer.DateTimer
     tokenGenerator                 *token.TokenGenerator
+    environmentReaderRawRepository *configuration.EnvironmentReaderRawRepository
     agentsReaderSqliteRepository   *repositories.AgentsReaderSqliteRepository
     agentsWriterSqliteRepository   *repositories.AgentsWriterSqliteRepository
-    environmentReaderRawRepository *configuration.EnvironmentReaderRawRepository
 }
 
 func RenewAgentTokenServiceGetInstance() *RenewAgentTokenService {
     return &RenewAgentTokenService{
         dateTimer:                      datetimer.GetInstance(),
         tokenGenerator:                 token.GetInstance(),
+        environmentReaderRawRepository: configuration.GetInstance(),
         agentsReaderSqliteRepository:   repositories.AgentsReaderSqliteRepositoryGetInstance(),
         agentsWriterSqliteRepository:   repositories.AgentsWriterSqliteRepositoryGetInstance(),
-        environmentReaderRawRepository: configuration.GetInstance(),
     }
 }
 
