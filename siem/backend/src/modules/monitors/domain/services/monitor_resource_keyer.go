@@ -9,13 +9,6 @@ import (
     "siem-backend/src/modules/monitors/domain/enums"
 )
 
-const (
-    resourceKeySeparator = "|"
-    // largo de la raiz de una ruta: "/" o "C:\"
-    unixRootLength    = 1
-    windowsRootLength = 3
-)
-
 var windowsPathPattern = regexp.MustCompile(`^[A-Za-z]:[\\/]`)
 
 // MonitorResourceKeyer la clave del recurso que vigila un monitor: dos monitores con la misma clave sobre el mismo
@@ -46,7 +39,7 @@ func (k *MonitorResourceKeyer) GetResourceKey(monitorType string, normalizedConf
             sharedservices.ToString(normalizedConfig[enums.MonitorsKeyEnum.MATCH]),
         )
     }
-    return strings.Join(keyParts, resourceKeySeparator)
+    return strings.Join(keyParts, enums.MonitorResourceKeyEnum.SEPARATOR)
 }
 
 // getComparablePath sin separador final (salvo la raiz) y, en Windows, sin distinguir mayusculas: /var/log/ = /var/log
@@ -55,11 +48,11 @@ func (k *MonitorResourceKeyer) getComparablePath(normalizedConfig map[string]any
     comparablePath := sharedservices.GetTrimmedString(normalizedConfig, enums.MonitorsKeyEnum.PATH)
     isWindowsPath := windowsPathPattern.MatchString(comparablePath)
     // la raiz se queda como esta: "/" o "C:\"
-    rootLength := unixRootLength
+    rootLength := enums.MonitorResourceKeyEnum.UNIX_ROOT_LENGTH
     if isWindowsPath {
-        rootLength = windowsRootLength
+        rootLength = enums.MonitorResourceKeyEnum.WINDOWS_ROOT_LENGTH
     }
-    for len(comparablePath) > rootLength && strings.ContainsAny(comparablePath[len(comparablePath)-1:], `/\`) {
+    for len(comparablePath) > rootLength && strings.ContainsAny(comparablePath[len(comparablePath)-1:], enums.MonitorResourceKeyEnum.PATH_SEPARATORS) {
         comparablePath = comparablePath[:len(comparablePath)-1]
     }
     if isWindowsPath {

@@ -255,7 +255,7 @@ func (s *ProcessIngestQueueService) insertEventsAndUpdateSources(eventEntities [
     eventsCountBySourceId := map[int]int{}
 
     for _, eventEntity := range eventEntities {
-        sourceKey := eventEntity.GetSourceType() + "|" + eventEntity.GetSourceName()
+        sourceKey := eventEntity.GetSourceType() + enums.IngestFormatEnum.SOURCE_KEY_SEPARATOR + eventEntity.GetSourceName()
         sourceId, isResolved := sourceIdsBySourceKey[sourceKey]
         if !isResolved {
             var err error

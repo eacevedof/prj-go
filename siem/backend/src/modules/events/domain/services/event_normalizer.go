@@ -12,10 +12,6 @@ import (
     "siem-backend/src/modules/events/domain/entities"
 )
 
-const (
-    EMPTY_COMMAND_OUTPUT = "(no output)"
-)
-
 // EventNormalizer de un evento crudo del siem-client (un objeto JSON del lote) a un EventEntity valido: recorta
 // longitudes, deduce tipo de source y gravedad, y corrige la fecha. Lo que no se puede salvar se descarta (nil): un
 // evento malo no tumba el lote.
@@ -28,7 +24,7 @@ func EventNormalizerGetInstance() *EventNormalizer {
 }
 
 // GetEventEntityOrNil nil si el evento no tiene un event_type conocido, source_name o mensaje (salvo un comando sin
-// salida, que se anota con EMPTY_COMMAND_OUTPUT).
+// salida, que se anota con EventDefaultEnum.EMPTY_COMMAND_OUTPUT).
 func (n *EventNormalizer) GetEventEntityOrNil(rawEvent map[string]any, projectId int, agentId int, receivedAt string) *entities.EventEntity {
     eventType := sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.EVENT_TYPE)
     if !slices.Contains(enums.EventTypeEnum.VALUES, eventType) {
@@ -42,7 +38,7 @@ func (n *EventNormalizer) GetEventEntityOrNil(rawEvent map[string]any, projectId
 
     message := n.getTruncated(sharedservices.GetTrimmedString(rawEvent, enums.EventsKeyEnum.MESSAGE), enums.EventsLimitEnum.MESSAGE_MAX_LENGTH)
     if message == "" && eventType == enums.EventTypeEnum.COMMAND_RESULT {
-        message = EMPTY_COMMAND_OUTPUT
+        message = enums.EventDefaultEnum.EMPTY_COMMAND_OUTPUT
     }
     if message == "" {
         return nil

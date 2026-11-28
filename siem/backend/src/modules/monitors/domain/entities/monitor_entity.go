@@ -12,8 +12,6 @@ import (
     "siem-backend/src/modules/monitors/domain/enums"
 )
 
-const MONITOR_UUID_PREFIX = "mon-"
-
 // MonitorPrimitives un monitor tal como lo devuelve la API (claves en este orden). agent_uuid "" = todos los agentes
 // del proyecto. Un umbral null = sin umbral.
 type MonitorPrimitives struct {

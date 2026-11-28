@@ -23,7 +23,7 @@ func TestCommandWithoutOutputGetsPlaceholder(t *testing.T) {
     eventEntity := services.EventNormalizerGetInstance().GetEventEntityOrNil(
         map[string]any{"event_type": "command_result", "source_name": "disk", "exit_code": float64(1)}, 1, 1, receivedAt,
     )
-    tests.AssertEquals(t, services.EMPTY_COMMAND_OUTPUT, eventEntity.GetMessage())
+    tests.AssertEquals(t, enums.EventDefaultEnum.EMPTY_COMMAND_OUTPUT, eventEntity.GetMessage())
     tests.AssertEquals(t, "command", eventEntity.GetSourceType())
     tests.AssertEquals(t, "error", eventEntity.GetSeverity())
 }

@@ -53,3 +53,13 @@ var IngestKeyEnum = struct {
     ATTEMPTS:    "attempts",
     RECEIVED_AT: "received_at",
 }
+
+// IngestFormatEnum formatos de ingest: el separador de la clave tipo|nombre con la que ProcessIngestQueueService
+// resuelve cada source una vez por lote, y los eventos de un lote cuyo "events" no era un array (se rechaza con 400).
+var IngestFormatEnum = struct {
+    SOURCE_KEY_SEPARATOR string
+    EMPTY_EVENTS_JSON    string
+}{
+    SOURCE_KEY_SEPARATOR: "|",
+    EMPTY_EVENTS_JSON:    "[]",
+}

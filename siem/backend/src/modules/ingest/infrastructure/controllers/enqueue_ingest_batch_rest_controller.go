@@ -83,7 +83,7 @@ func (c *EnqueueIngestBatchRestController) getEventsJsonAndCount() (string, int,
     rawEvents := c.GetHttpRequest().GetPostValue(enums.IngestKeyEnum.EVENTS, []any{})
     events, isArray := rawEvents.([]any)
     if !isArray {
-        return "[]", enums.IngestLimitEnum.EVENTS_COUNT_NOT_AN_ARRAY, nil
+        return enums.IngestFormatEnum.EMPTY_EVENTS_JSON, enums.IngestLimitEnum.EVENTS_COUNT_NOT_AN_ARRAY, nil
     }
     eventsJson, err := sharedcontrollers.GetJsonEncoded(events)
     return eventsJson, len(events), err

@@ -85,7 +85,7 @@ func (r *CveSourcesReaderHttpRepository) GetOsvVulnerability(osvId string) (map[
 // GetEpssScores api.first.org para unos CVE (como mucho EPSS_BATCH_SIZE por llamada: lo trocea quien llama).
 func (r *CveSourcesReaderHttpRepository) GetEpssScores(cveIds []string) (map[string]entities.EpssScorePrimitives, error) {
     response := map[string]any{}
-    if _, err := r.doJson(http.MethodGet, enums.CveSourceEnum.EPSS_URL+strings.Join(cveIds, ","), nil, &response, r.httpClient); err != nil {
+    if _, err := r.doJson(http.MethodGet, enums.CveSourceEnum.EPSS_URL+strings.Join(cveIds, enums.CveSourceEnum.EPSS_CVE_SEPARATOR), nil, &response, r.httpClient); err != nil {
         return nil, err
     }
     scores := map[string]entities.EpssScorePrimitives{}

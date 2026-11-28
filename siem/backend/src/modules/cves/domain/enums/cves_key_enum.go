@@ -176,6 +176,11 @@ var CveSourceEnum = struct {
     NVD_DETAIL_URL      string
     OSV_DETAIL_URL      string
     USER_AGENT          string
+    // separador de los CVE de una consulta EPSS (?cve=CVE-1,CVE-2)
+    EPSS_CVE_SEPARATOR  string
+    // esquemas de enlace que se aceptan en las referencias de una vulnerabilidad
+    HTTP_SCHEME         string
+    HTTPS_SCHEME        string
 }{
     OSV_QUERY_BATCH_URL: "https://api.osv.dev/v1/querybatch",
     OSV_VULN_URL:        "https://api.osv.dev/v1/vulns/",
@@ -186,6 +191,9 @@ var CveSourceEnum = struct {
     NVD_DETAIL_URL:      "https://nvd.nist.gov/vuln/detail/",
     OSV_DETAIL_URL:      "https://osv.dev/vulnerability/",
     USER_AGENT:          "gosiem/{0}",
+    EPSS_CVE_SEPARATOR:  ",",
+    HTTP_SCHEME:         "http",
+    HTTPS_SCHEME:        "https",
 }
 
 // CvesLimitEnum tamaños de lote, tiempos y recortes.

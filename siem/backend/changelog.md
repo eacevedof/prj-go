@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.64 — 2026-11-28
+
+refactor: literales y numeros sueltos de monitors, ingest, events y cves a sus enums [id 20]
+
+MonitorUuidEnum.PREFIX (antes const en la entidad), MonitorResourceKeyEnum (separador, largo de raiz y separadores de ruta de MonitorResourceKeyer), EventDefaultEnum.EMPTY_COMMAND_OUTPUT (antes const en EventNormalizer), IngestFormatEnum (separador tipo|nombre de la source y [] del controller), CveSourceEnum.EPSS_CVE_SEPARATOR/HTTP_SCHEME/HTTPS_SCHEME. Sin tocar las regex/tablas del bloqueado 54.
+
 ## 0.20.63 — 2026-11-28
 
 refactor: funciones de paquete con comportamiento de monitors y events pasan a metodos de instancia [id 19]
