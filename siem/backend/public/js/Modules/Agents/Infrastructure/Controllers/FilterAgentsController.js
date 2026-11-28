@@ -1,10 +1,10 @@
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
 
 import { DashboardEventEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardEventEnum.js";
 import { DashboardKeyEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardKeyEnum.js";
 
 import { AgentsEventEnum } from "/js/Modules/Agents/Domain/Enums/AgentsEventEnum.js";
-import { AgentsMessageEnum } from "/js/Modules/Agents/Domain/Enums/AgentsMessageEnum.js";
 import { FilterAgentsDto } from "/js/Modules/Agents/Application/FilterAgents/FilterAgentsDto.js";
 import { FilterAgentsService } from "/js/Modules/Agents/Application/FilterAgents/FilterAgentsService.js";
 import { AgentsTableView } from "/js/Modules/Agents/Infrastructure/Views/AgentsTableView.js";
@@ -64,7 +64,7 @@ export class FilterAgentsController {
         }
         catch (error) {
             console.error("FilterAgentsController.invoke", error);
-            this.#agentsTableView.renderErrors([AgentsMessageEnum.UNEXPECTED_ERROR]);
+            this.#agentsTableView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }

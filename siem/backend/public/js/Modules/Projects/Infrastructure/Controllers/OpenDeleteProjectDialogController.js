@@ -1,4 +1,5 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -6,7 +7,6 @@ import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscri
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
 
 import { ProjectsEventEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsEventEnum.js";
-import { ProjectsMessageEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsMessageEnum.js";
 import { GetProjectInstalledClientsDto } from "/js/Modules/Projects/Application/GetProjectInstalledClients/GetProjectInstalledClientsDto.js";
 import { GetProjectInstalledClientsService } from "/js/Modules/Projects/Application/GetProjectInstalledClients/GetProjectInstalledClientsService.js";
 import { ProjectDeleteDialogView } from "/js/Modules/Projects/Infrastructure/Views/ProjectDeleteDialogView.js";
@@ -66,7 +66,7 @@ export class OpenDeleteProjectDialogController {
             }
             if (!(error instanceof ProjectsException)) console.error("OpenDeleteProjectDialogController.invoke", error);
             this.#projectDeleteDialogView.renderInstalledClientsError(
-                String(request.projectUuid ?? ""), error instanceof ProjectsException ? error.getErrors() : [ProjectsMessageEnum.UNEXPECTED_ERROR]
+                String(request.projectUuid ?? ""), error instanceof ProjectsException ? error.getErrors() : [SharedMessageEnum.UNEXPECTED_ERROR]
             );
         }
     }

@@ -1,9 +1,9 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
 
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
-import { SessionMessageEnum } from "/js/Modules/Session/Domain/Enums/SessionMessageEnum.js";
 import { LogInDto } from "/js/Modules/Session/Application/LogIn/LogInDto.js";
 import { LogInService } from "/js/Modules/Session/Application/LogIn/LogInService.js";
 import { AuthView } from "/js/Modules/Session/Infrastructure/Views/AuthView.js";
@@ -61,7 +61,7 @@ export class LogInController {
             }
             console.error("LogInController.invoke", error);
             this.#authView.show();
-            this.#authView.renderErrors([SessionMessageEnum.UNEXPECTED_ERROR]);
+            this.#authView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }

@@ -1,4 +1,5 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -8,7 +9,6 @@ import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/Navigati
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
 
 import { AgentsEventEnum } from "/js/Modules/Agents/Domain/Enums/AgentsEventEnum.js";
-import { AgentsMessageEnum } from "/js/Modules/Agents/Domain/Enums/AgentsMessageEnum.js";
 import { AgentsTextEnum } from "/js/Modules/Agents/Domain/Enums/AgentsTextEnum.js";
 import { RenewAgentTokenDto } from "/js/Modules/Agents/Application/RenewAgentToken/RenewAgentTokenDto.js";
 import { RenewAgentTokenService } from "/js/Modules/Agents/Application/RenewAgentToken/RenewAgentTokenService.js";
@@ -82,7 +82,7 @@ export class RenewAgentTokenController {
             }
             else {
                 console.error("RenewAgentTokenController.invoke", error);
-                this.#agentsTableView.renderErrors([AgentsMessageEnum.UNEXPECTED_ERROR]);
+                this.#agentsTableView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
             }
         }
         this.#navigationView.renderCurrentScreen();

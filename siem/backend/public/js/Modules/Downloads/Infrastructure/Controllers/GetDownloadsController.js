@@ -1,13 +1,13 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
 import { ScreenEnum } from "/js/Modules/Shared/Domain/Enums/ScreenEnum.js";
 import { SharedEventEnum } from "/js/Modules/Shared/Domain/Enums/SharedEventEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
 
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
 
-import { DownloadsMessageEnum } from "/js/Modules/Downloads/Domain/Enums/DownloadsMessageEnum.js";
 import { GetDownloadsDto } from "/js/Modules/Downloads/Application/GetDownloads/GetDownloadsDto.js";
 import { GetDownloadsService } from "/js/Modules/Downloads/Application/GetDownloads/GetDownloadsService.js";
 import { DownloadsView } from "/js/Modules/Downloads/Infrastructure/Views/DownloadsView.js";
@@ -68,7 +68,7 @@ export class GetDownloadsController {
             }
             else {
                 console.error("GetDownloadsController.invoke", error);
-                this.#downloadsView.renderErrors([DownloadsMessageEnum.UNEXPECTED_ERROR]);
+                this.#downloadsView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
             }
         }
         this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, { isAutoRefreshed: false });

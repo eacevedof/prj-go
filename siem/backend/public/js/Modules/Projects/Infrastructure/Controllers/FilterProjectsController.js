@@ -1,9 +1,9 @@
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
 
 import { DashboardEventEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardEventEnum.js";
 
 import { ProjectsEventEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsEventEnum.js";
-import { ProjectsMessageEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsMessageEnum.js";
 import { FilterProjectsDto } from "/js/Modules/Projects/Application/FilterProjects/FilterProjectsDto.js";
 import { FilterProjectsService } from "/js/Modules/Projects/Application/FilterProjects/FilterProjectsService.js";
 import { ProjectsTableView } from "/js/Modules/Projects/Infrastructure/Views/ProjectsTableView.js";
@@ -59,7 +59,7 @@ export class FilterProjectsController {
         }
         catch (error) {
             console.error("FilterProjectsController.invoke", error);
-            this.#projectsTableView.renderErrors([ProjectsMessageEnum.UNEXPECTED_ERROR]);
+            this.#projectsTableView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }

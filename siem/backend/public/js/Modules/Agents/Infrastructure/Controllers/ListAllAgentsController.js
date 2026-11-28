@@ -1,6 +1,7 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
 import { ScreenEnum } from "/js/Modules/Shared/Domain/Enums/ScreenEnum.js";
 import { SharedEventEnum } from "/js/Modules/Shared/Domain/Enums/SharedEventEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -8,7 +9,6 @@ import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscri
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
 
 import { AgentsEventEnum } from "/js/Modules/Agents/Domain/Enums/AgentsEventEnum.js";
-import { AgentsMessageEnum } from "/js/Modules/Agents/Domain/Enums/AgentsMessageEnum.js";
 import { ListAllAgentsDto } from "/js/Modules/Agents/Application/ListAllAgents/ListAllAgentsDto.js";
 import { ListAllAgentsService } from "/js/Modules/Agents/Application/ListAllAgents/ListAllAgentsService.js";
 import { AgentsListView } from "/js/Modules/Agents/Infrastructure/Views/AgentsListView.js";
@@ -69,7 +69,7 @@ export class ListAllAgentsController {
             }
             else {
                 console.error("ListAllAgentsController.invoke", error);
-                this.#agentsListView.renderErrors([AgentsMessageEnum.UNEXPECTED_ERROR]);
+                this.#agentsListView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
             }
         }
         this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, { isAutoRefreshed: true });

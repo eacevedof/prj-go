@@ -1,6 +1,7 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
 import { ScreenEnum } from "/js/Modules/Shared/Domain/Enums/ScreenEnum.js";
 import { SharedEventEnum } from "/js/Modules/Shared/Domain/Enums/SharedEventEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -9,7 +10,6 @@ import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/Navigati
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
 
 import { AgentsEventEnum } from "/js/Modules/Agents/Domain/Enums/AgentsEventEnum.js";
-import { AgentsMessageEnum } from "/js/Modules/Agents/Domain/Enums/AgentsMessageEnum.js";
 import { CreateAgentDto } from "/js/Modules/Agents/Application/CreateAgent/CreateAgentDto.js";
 import { CreateAgentService } from "/js/Modules/Agents/Application/CreateAgent/CreateAgentService.js";
 import { AgentFormView } from "/js/Modules/Agents/Infrastructure/Views/AgentFormView.js";
@@ -112,7 +112,7 @@ export class CreateAgentController {
                 return null;
             }
             console.error("CreateAgentController.invoke", error);
-            this.#agentFormView.renderErrors([AgentsMessageEnum.UNEXPECTED_ERROR]);
+            this.#agentFormView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
             return null;
         }
         finally {

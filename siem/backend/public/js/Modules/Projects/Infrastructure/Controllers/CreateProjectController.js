@@ -1,4 +1,5 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -8,7 +9,6 @@ import { NavigationView } from "/js/Modules/Shared/Infrastructure/Views/Navigati
 import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventEnum.js";
 
 import { ProjectsEventEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsEventEnum.js";
-import { ProjectsMessageEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsMessageEnum.js";
 import { ProjectsTextEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsTextEnum.js";
 import { CreateProjectDto } from "/js/Modules/Projects/Application/CreateProject/CreateProjectDto.js";
 import { CreateProjectService } from "/js/Modules/Projects/Application/CreateProject/CreateProjectService.js";
@@ -80,7 +80,7 @@ export class CreateProjectController {
                 return;
             }
             console.error("CreateProjectController.invoke", error);
-            this.#projectFormView.renderErrors([ProjectsMessageEnum.UNEXPECTED_ERROR]);
+            this.#projectFormView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }

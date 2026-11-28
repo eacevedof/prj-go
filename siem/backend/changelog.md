@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.12 — 2026-11-28
+
+refactor: UNEXPECTED_ERROR en SharedMessageEnum [id 23]
+
+1. Nuevo Shared/Domain/Enums/SharedMessageEnum; los controllers de Session, Projects, Agents y Downloads lo usan y sus
+2. MessageEnum pierden la copia (DownloadsMessageEnum queda vacio y sin uso: borrado). Dashboard, Monitors, Cves y
+3. Events quedan para quien los integre.
+
 ## 0.20.11 — 2026-11-28
 
 refactor: rutas de la API en Shared ApiPathEnum [id 23]

@@ -1,5 +1,6 @@
 import { HttpCodeEnum } from "/js/Modules/Shared/Domain/Enums/HttpCodeEnum.js";
 import { RouteHashEnum } from "/js/Modules/Shared/Domain/Enums/RouteHashEnum.js";
+import { SharedMessageEnum } from "/js/Modules/Shared/Domain/Enums/SharedMessageEnum.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { SessionStorer } from "/js/Modules/Shared/Infrastructure/Components/SessionStorer.js";
 import { Subscriber } from "/js/Modules/Shared/Infrastructure/Components/Subscriber.js";
@@ -10,7 +11,6 @@ import { SessionEventEnum } from "/js/Modules/Session/Domain/Enums/SessionEventE
 import { DashboardEventEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardEventEnum.js";
 
 import { ProjectsEventEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsEventEnum.js";
-import { ProjectsMessageEnum } from "/js/Modules/Projects/Domain/Enums/ProjectsMessageEnum.js";
 import { DeleteProjectDto } from "/js/Modules/Projects/Application/DeleteProject/DeleteProjectDto.js";
 import { DeleteProjectService } from "/js/Modules/Projects/Application/DeleteProject/DeleteProjectService.js";
 import { ProjectDeleteDialogView } from "/js/Modules/Projects/Infrastructure/Views/ProjectDeleteDialogView.js";
@@ -89,7 +89,7 @@ export class DeleteProjectController {
                 return;
             }
             console.error("DeleteProjectController.invoke", error);
-            this.#projectDeleteDialogView.renderErrors([ProjectsMessageEnum.UNEXPECTED_ERROR]);
+            this.#projectDeleteDialogView.renderErrors([SharedMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }
