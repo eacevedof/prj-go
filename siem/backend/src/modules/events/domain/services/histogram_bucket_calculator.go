@@ -18,18 +18,25 @@ func HistogramBucketCalculatorGetInstance() *HistogramBucketCalculator {
     return &HistogramBucketCalculator{}
 }
 
-// GetRange el rango pedido; lo que falte se completa: sin to, hasta ahora; sin from, las 24 h anteriores a to.
-// from y to: "" o una fecha valida (lo comprueba antes EventsSearchValidator).
-func (c *HistogramBucketCalculator) GetRange(from string, to string, now time.Time) (time.Time, time.Time) {
+// GetRange el rango pedido; lo que falte se completa: sin to, hasta ahora (nowDt: la hora UTC actual en el formato de la
+// BD, DateTimer.GetNowDtIntoTargetTz); sin from, las 24 h anteriores a to. from y to: "" o una fecha valida (lo
+// comprueba antes EventsSearchValidator); una que no lo sea es un error.
+func (c *HistogramBucketCalculator) GetRange(from string, to string, nowDt string) (time.Time, time.Time, error) {
+    if to == "" {
+        to = nowDt
+    }
     toTime, err := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, to)
     if err != nil {
-        toTime = now.UTC().Truncate(time.Second)
+        return time.Time{}, time.Time{}, err
+    }
+    if from == "" {
+        return toTime.Add(-time.Duration(enums.EventsLimitEnum.HISTOGRAM_DEFAULT_RANGE_HOURS) * time.Hour), toTime, nil
     }
     fromTime, err := time.Parse(sharedenums.DateTimeFormatEnum.FULL_DT, from)
     if err != nil {
-        fromTime = toTime.Add(-time.Duration(enums.EventsLimitEnum.HISTOGRAM_DEFAULT_RANGE_HOURS) * time.Hour)
+        return time.Time{}, time.Time{}, err
     }
-    return fromTime, toTime
+    return fromTime, toTime, nil
 }
 
 // GetBucketSeconds el ancho de tramo mas fino que no pasa de ~60 barras; rangos de mas de 60 semanas, semanas.

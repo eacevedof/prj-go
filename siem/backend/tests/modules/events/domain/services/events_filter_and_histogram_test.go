@@ -3,7 +3,6 @@ package services
 import (
     "strings"
     "testing"
-    "time"
 
     "siem-backend/tests"
 
@@ -43,22 +42,26 @@ func TestFilterErrors(t *testing.T) {
 
 func TestHistogramRangeAndBuckets(t *testing.T) {
     histogramBucketCalculator := services.HistogramBucketCalculatorGetInstance()
-    now := time.Date(2026, 11, 15, 18, 0, 0, 0, time.UTC)
+    const nowDt = "2026-11-15 18:00:00"
 
     // sin rango: las ultimas 24 h, en tramos de 30 min (48 barras)
-    fromTime, toTime := histogramBucketCalculator.GetRange("", "", now)
+    fromTime, toTime, err := histogramBucketCalculator.GetRange("", "", nowDt)
+    tests.AssertNil(t, err)
     tests.AssertEquals(t, "2026-11-14 18:00:00", histogramBucketCalculator.GetFormatted(fromTime.Unix()))
     tests.AssertEquals(t, 1800, histogramBucketCalculator.GetBucketSeconds(fromTime, toTime))
     tests.AssertEquals(t, 49, len(histogramBucketCalculator.GetBucketStarts(fromTime, toTime, 1800)))
 
     // 15 minutos: tramos de 30 s; un rango de un año: semanas
-    fromTime, toTime = histogramBucketCalculator.GetRange("2026-11-15 17:45:00", "2026-11-15 18:00:00", now)
+    fromTime, toTime, err = histogramBucketCalculator.GetRange("2026-11-15 17:45:00", "2026-11-15 18:00:00", nowDt)
+    tests.AssertNil(t, err)
     tests.AssertEquals(t, 30, histogramBucketCalculator.GetBucketSeconds(fromTime, toTime))
-    fromTime, toTime = histogramBucketCalculator.GetRange("2025-11-15 00:00:00", "2026-11-15 00:00:00", now)
+    fromTime, toTime, err = histogramBucketCalculator.GetRange("2025-11-15 00:00:00", "2026-11-15 00:00:00", nowDt)
+    tests.AssertNil(t, err)
     tests.AssertEquals(t, 604800, histogramBucketCalculator.GetBucketSeconds(fromTime, toTime))
 
     // los tramos van alineados a su ancho, como los agrupa el SQL
-    fromTime, toTime = histogramBucketCalculator.GetRange("2026-11-15 17:02:13", "2026-11-15 17:10:00", now)
+    fromTime, toTime, err = histogramBucketCalculator.GetRange("2026-11-15 17:02:13", "2026-11-15 17:10:00", nowDt)
+    tests.AssertNil(t, err)
     bucketStarts := histogramBucketCalculator.GetBucketStarts(fromTime, toTime, 60)
     tests.AssertEquals(t, "2026-11-15 17:02:00", histogramBucketCalculator.GetFormatted(bucketStarts[0]))
     tests.AssertEquals(t, "2026-11-15 17:10:00", histogramBucketCalculator.GetFormatted(bucketStarts[len(bucketStarts)-1]))

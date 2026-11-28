@@ -1,12 +1,11 @@
 package geteventshistogram
 
 import (
-    "time"
-
     "siem-backend/src/core/config"
 
     sharedenums "siem-backend/src/modules/shared/domain/enums"
     sharedservices "siem-backend/src/modules/shared/domain/services"
+    "siem-backend/src/modules/shared/infrastructure/components/datetimer"
     "siem-backend/src/modules/shared/infrastructure/traits"
     sharedexceptions "siem-backend/src/modules/shared/infrastructure/exceptions"
 
@@ -23,6 +22,7 @@ import (
 type GetEventsHistogramService struct {
     traits.ErrorStackTrait
 
+    dateTimer                    *datetimer.DateTimer
     eventsSearchValidator        *services.EventsSearchValidator
     histogramBucketCalculator    *services.HistogramBucketCalculator
     eventsReaderSqliteRepository *repositories.EventsReaderSqliteRepository
@@ -30,6 +30,7 @@ type GetEventsHistogramService struct {
 
 func GetEventsHistogramServiceGetInstance() *GetEventsHistogramService {
     return &GetEventsHistogramService{
+        dateTimer:                    datetimer.GetInstance(),
         eventsSearchValidator:        services.EventsSearchValidatorGetInstance(),
         histogramBucketCalculator:    services.HistogramBucketCalculatorGetInstance(),
         eventsReaderSqliteRepository: repositories.EventsReaderSqliteRepositoryGetInstance(),
@@ -48,7 +49,12 @@ func (s *GetEventsHistogramService) Invoke(getEventsHistogramDto *GetEventsHisto
         )
     }
 
-    fromTime, toTime := s.histogramBucketCalculator.GetRange(eventsFilterEntity.GetFrom(), eventsFilterEntity.GetTo(), time.Now())
+    fromTime, toTime, err := s.histogramBucketCalculator.GetRange(
+        eventsFilterEntity.GetFrom(), eventsFilterEntity.GetTo(), s.dateTimer.GetNowDtIntoTargetTz(),
+    )
+    if err != nil {
+        return nil, err
+    }
     from := s.histogramBucketCalculator.GetFormatted(fromTime.Unix())
     to := s.histogramBucketCalculator.GetFormatted(toTime.Unix())
     bucketSeconds := s.histogramBucketCalculator.GetBucketSeconds(fromTime, toTime)

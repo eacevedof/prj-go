@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.71 — 2026-11-28
+
+refactor: facetas e histograma de eventos toman la hora de DateTimer, no de time.Now [repaso: otros]
+
+GetEventsFacetsService y GetEventsHistogramService pasan DateTimer.GetNowDtIntoTargetTz a HistogramBucketCalculator.GetRange, que ahora recibe nowDt y devuelve error si una fecha no se puede leer (antes se ignoraba).
+
 ## 0.20.70 — 2026-11-28
 
 refactor: borrado IngestException BadRequestCustom sin uso [repaso: otros]
