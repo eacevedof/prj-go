@@ -21,13 +21,14 @@ func SearchEventsDtoFromPrimitives(primitives map[string]any) *SearchEventsDto {
     if filters == nil {
         filters = map[string]any{}
     }
-    return &SearchEventsDto{
+    searchEventsDto := &SearchEventsDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
         isDashboardAuthenticated: sharedservices.GetInt(primitives, "isDashboardAuthenticated") == 1,
         filters:                  filters,
-        page:                     getIntOrDefaultIfEmpty(primitives, "page", enums.EventsLimitEnum.PAGE_DEFAULT),
-        pageSize:                 getIntOrDefaultIfEmpty(primitives, "pageSize", enums.EventsLimitEnum.PAGE_SIZE_DEFAULT),
     }
+    searchEventsDto.page = searchEventsDto.getIntOrDefaultIfEmpty(primitives, "page", enums.EventsLimitEnum.PAGE_DEFAULT)
+    searchEventsDto.pageSize = searchEventsDto.getIntOrDefaultIfEmpty(primitives, "pageSize", enums.EventsLimitEnum.PAGE_SIZE_DEFAULT)
+    return searchEventsDto
 }
 
 func (d *SearchEventsDto) IsDashboardAuthenticated() bool {
@@ -47,7 +48,7 @@ func (d *SearchEventsDto) GetPageSize() int {
 }
 
 // getIntOrDefaultIfEmpty un parametro de query que no viene llega como "": cuenta como ausente.
-func getIntOrDefaultIfEmpty(primitives map[string]any, key string, defaultValue int) int {
+func (d *SearchEventsDto) getIntOrDefaultIfEmpty(primitives map[string]any, key string, defaultValue int) int {
     if sharedservices.GetTrimmedString(primitives, key) == "" {
         return defaultValue
     }

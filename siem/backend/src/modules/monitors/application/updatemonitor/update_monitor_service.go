@@ -77,6 +77,6 @@ func (s *UpdateMonitorService) Invoke(updateMonitorDto *UpdateMonitorDto) (*Upda
         return nil, err
     }
     return UpdateMonitorResultDtoFromPrimitives(map[string]any{
-        "monitor": entities.ToPrimitivesOrEmpty(updatedMonitorEntity),
+        "monitor": updatedMonitorEntity.ToPrimitivesOrEmpty(),
     }), nil
 }

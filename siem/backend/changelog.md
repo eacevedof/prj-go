@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.63 — 2026-11-28
+
+refactor: funciones de paquete con comportamiento de monitors y events pasan a metodos de instancia [id 19]
+
+MonitorEntity.ToPrimitivesOrEmpty con receptor nil; GetFloatOrNil -> MonitorThresholdCaster (en entities: services importa entities y no puede ir alli); getMonitorInputPrimitives y getFilterPrimitives -> traits embebidos en sus controllers; getIntOrDefaultIfEmpty -> metodo de SearchEventsDto.
+
 ## 0.20.62 — 2026-11-28
 
 refactor: los repos ya no recortan error_message ni last_message [id 16]

@@ -19,8 +19,11 @@ import (
 //   not_<campo>                                                                            -> excluir
 // El cuarto, filter-options, da el catalogo de los desplegables Proyecto / Agente / Monitor.
 
+// eventsFilterQueryTrait lo embeben los tres controllers de busqueda: leen los mismos parametros de filtro.
+type eventsFilterQueryTrait struct{}
+
 // getFilterPrimitives los parametros de filtro de la query tal cual (clave de la API -> valor).
-func getFilterPrimitives(httpRequest *httprequester.HttpRequester) map[string]any {
+func (t eventsFilterQueryTrait) getFilterPrimitives(httpRequest *httprequester.HttpRequester) map[string]any {
     filters := map[string]any{
         enums.EventsKeyEnum.FROM:   httpRequest.GetGetString(enums.EventsKeyEnum.FROM),
         enums.EventsKeyEnum.TO:     httpRequest.GetGetString(enums.EventsKeyEnum.TO),
@@ -36,6 +39,7 @@ func getFilterPrimitives(httpRequest *httprequester.HttpRequester) map[string]an
 // SearchEventsRestController GET /api/v1/events?<filtros>&page=&page_size=  -> {events, page, page_size, has_more}
 type SearchEventsRestController struct {
     sharedcontrollers.AbstractRestController
+    eventsFilterQueryTrait
 }
 
 func SearchEventsRestControllerGetInstance(httpRequester *httprequester.HttpRequester) *SearchEventsRestController {
@@ -53,7 +57,7 @@ func (c *SearchEventsRestController) Invoke() *httpresponder.HttpResponder {
             httpRequest.GetMetadata(),
             dashboardAuthPrimitives,
             map[string]any{
-                "filters":  getFilterPrimitives(httpRequest),
+                "filters":  c.getFilterPrimitives(httpRequest),
                 "page":     httpRequest.GetGetString(enums.EventsKeyEnum.PAGE),
                 "pageSize": httpRequest.GetGetString(enums.EventsKeyEnum.PAGE_SIZE),
             },
@@ -69,6 +73,7 @@ func (c *SearchEventsRestController) Invoke() *httpresponder.HttpResponder {
 // -> {from, to, bucket_seconds, buckets: [{bucket_at, total, debug, info, warning, error, critical}]}
 type GetEventsHistogramRestController struct {
     sharedcontrollers.AbstractRestController
+    eventsFilterQueryTrait
 }
 
 func GetEventsHistogramRestControllerGetInstance(httpRequester *httprequester.HttpRequester) *GetEventsHistogramRestController {
@@ -83,7 +88,7 @@ func (c *GetEventsHistogramRestController) Invoke() *httpresponder.HttpResponder
     httpRequest := c.GetHttpRequest()
     getEventsHistogramResultDto, err := geteventshistogram.GetEventsHistogramServiceGetInstance().Invoke(
         geteventshistogram.GetEventsHistogramDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": getFilterPrimitives(httpRequest)},
+            httpRequest.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": c.getFilterPrimitives(httpRequest)},
         )),
     )
     if err != nil {
@@ -96,6 +101,7 @@ func (c *GetEventsHistogramRestController) Invoke() *httpresponder.HttpResponder
 // -> {facets: {<campo>: [{value, filter_field, filter_value, count}]}}
 type GetEventsFacetsRestController struct {
     sharedcontrollers.AbstractRestController
+    eventsFilterQueryTrait
 }
 
 func GetEventsFacetsRestControllerGetInstance(httpRequester *httprequester.HttpRequester) *GetEventsFacetsRestController {
@@ -110,7 +116,7 @@ func (c *GetEventsFacetsRestController) Invoke() *httpresponder.HttpResponder {
     httpRequest := c.GetHttpRequest()
     getEventsFacetsResultDto, err := geteventsfacets.GetEventsFacetsServiceGetInstance().Invoke(
         geteventsfacets.GetEventsFacetsDtoFromPrimitives(sharedservices.MergePrimitives(
-            httpRequest.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": getFilterPrimitives(httpRequest)},
+            httpRequest.GetMetadata(), dashboardAuthPrimitives, map[string]any{"filters": c.getFilterPrimitives(httpRequest)},
         )),
     )
     if err != nil {

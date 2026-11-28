@@ -19,8 +19,11 @@ import (
 // responder) y solo cambian la ruta y el caso de uso. Los del panel piden el Bearer del dashboard; el de
 // agent-config, el del agente. Los errores controlados (400, 401, 404, 409) viajan tal cual (RespondError).
 
+// monitorInputBodyTrait lo embeben CreateMonitorRestController y UpdateMonitorRestController: leen el mismo body.
+type monitorInputBodyTrait struct{}
+
 // getMonitorInputPrimitives el body JSON (snake_case, contrato de la API) a los primitivos del dto.
-func getMonitorInputPrimitives(httpRequest *httprequester.HttpRequester) map[string]any {
+func (t monitorInputBodyTrait) getMonitorInputPrimitives(httpRequest *httprequester.HttpRequester) map[string]any {
     body := httpRequest.GetPost()
     return map[string]any{
         "agentUuid":         body[enums.MonitorsKeyEnum.AGENT_UUID],
@@ -85,6 +88,7 @@ func (c *GetAllMonitorsRestController) Invoke() *httpresponder.HttpResponder {
 // CreateMonitorRestController POST /api/v1/projects/:project_uuid/monitors -> 201 el monitor
 type CreateMonitorRestController struct {
     sharedcontrollers.AbstractRestController
+    monitorInputBodyTrait
 }
 
 func CreateMonitorRestControllerGetInstance(httpRequester *httprequester.HttpRequester) *CreateMonitorRestController {
@@ -98,7 +102,7 @@ func (c *CreateMonitorRestController) Invoke(projectUuid string) *httpresponder.
     }
     createMonitorResultDto, err := createmonitor.CreateMonitorServiceGetInstance().Invoke(
         createmonitor.CreateMonitorDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, getMonitorInputPrimitives(c.GetHttpRequest()),
+            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, c.getMonitorInputPrimitives(c.GetHttpRequest()),
             map[string]any{"projectUuid": projectUuid},
         )),
     )
@@ -111,6 +115,7 @@ func (c *CreateMonitorRestController) Invoke(projectUuid string) *httpresponder.
 // UpdateMonitorRestController PUT /api/v1/monitors/:monitor_uuid -> el monitor
 type UpdateMonitorRestController struct {
     sharedcontrollers.AbstractRestController
+    monitorInputBodyTrait
 }
 
 func UpdateMonitorRestControllerGetInstance(httpRequester *httprequester.HttpRequester) *UpdateMonitorRestController {
@@ -124,7 +129,7 @@ func (c *UpdateMonitorRestController) Invoke(monitorUuid string) *httpresponder.
     }
     updateMonitorResultDto, err := updatemonitor.UpdateMonitorServiceGetInstance().Invoke(
         updatemonitor.UpdateMonitorDtoFromPrimitives(sharedservices.MergePrimitives(
-            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, getMonitorInputPrimitives(c.GetHttpRequest()),
+            c.GetHttpRequest().GetMetadata(), dashboardAuthPrimitives, c.getMonitorInputPrimitives(c.GetHttpRequest()),
             map[string]any{"monitorUuid": monitorUuid},
         )),
     )

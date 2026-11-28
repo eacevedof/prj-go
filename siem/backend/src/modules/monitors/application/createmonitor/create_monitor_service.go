@@ -86,6 +86,6 @@ func (s *CreateMonitorService) Invoke(createMonitorDto *CreateMonitorDto) (*Crea
         return nil, err
     }
     return CreateMonitorResultDtoFromPrimitives(map[string]any{
-        "monitor": entities.ToPrimitivesOrEmpty(monitorEntity),
+        "monitor": monitorEntity.ToPrimitivesOrEmpty(),
     }), nil
 }

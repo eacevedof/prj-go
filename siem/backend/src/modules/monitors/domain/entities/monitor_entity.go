@@ -55,6 +55,7 @@ type MonitorEntity struct {
 // MonitorEntityFromPrimitives de una fila de BD (config como texto JSON, umbrales NULL o numero) o de los primitivos
 // de un servicio (config como map, umbrales *float64). Error si el config guardado no es un objeto JSON (fila corrupta).
 func MonitorEntityFromPrimitives(primitives map[string]any) (*MonitorEntity, error) {
+    monitorThresholdCaster := MonitorThresholdCasterGetInstance()
     monitorEntity := &MonitorEntity{
         id:                sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.ID),
         monitorUuid:       sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_UUID),
@@ -67,8 +68,8 @@ func MonitorEntityFromPrimitives(primitives map[string]any) (*MonitorEntity, err
         monitorName:       sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.MONITOR_NAME),
         isEnabled:         sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.IS_ENABLED) == 1,
         intervalSeconds:   sharedservices.GetInt(primitives, enums.MonitorsKeyEnum.INTERVAL_SECONDS),
-        warningThreshold:  GetFloatOrNil(primitives[enums.MonitorsKeyEnum.WARNING_THRESHOLD]),
-        criticalThreshold: GetFloatOrNil(primitives[enums.MonitorsKeyEnum.CRITICAL_THRESHOLD]),
+        warningThreshold:  monitorThresholdCaster.GetFloatOrNil(primitives[enums.MonitorsKeyEnum.WARNING_THRESHOLD]),
+        criticalThreshold: monitorThresholdCaster.GetFloatOrNil(primitives[enums.MonitorsKeyEnum.CRITICAL_THRESHOLD]),
         createdAt:         sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.CREATED_AT),
         updatedAt:         sharedservices.GetTrimmedString(primitives, enums.MonitorsKeyEnum.UPDATED_AT),
     }
@@ -193,33 +194,10 @@ func (e *MonitorEntity) getConfigFromJson(configJson []byte) (map[string]any, er
     return monitorConfig, nil
 }
 
-// GetFloatOrNil un umbral: numero (JSON o BD) -> su valor; nil, "" o algo que no es un numero -> nil (sin umbral).
-func GetFloatOrNil(rawValue any) *float64 {
-    var value float64
-    switch typedValue := rawValue.(type) {
-    case *float64:
-        return typedValue
-    case float64:
-        value = typedValue
-    case int:
-        value = float64(typedValue)
-    case int64:
-        value = float64(typedValue)
-    case json.Number:
-        parsedValue, err := typedValue.Float64()
-        if err != nil {
-            return nil
-        }
-        value = parsedValue
-    default:
-        return nil
-    }
-    return &value
-}
-
-func ToPrimitivesOrEmpty(monitorEntity *MonitorEntity) MonitorPrimitives {
-    if monitorEntity == nil {
+// ToPrimitivesOrEmpty admite un receptor nil: una lectura que no encuentra nada da el monitor vacio.
+func (e *MonitorEntity) ToPrimitivesOrEmpty() MonitorPrimitives {
+    if e == nil {
         return MonitorPrimitives{Config: map[string]any{}}
     }
-    return monitorEntity.ToPrimitives()
+    return e.ToPrimitives()
 }

@@ -30,6 +30,7 @@ func MonitorInputFromPrimitives(primitives map[string]any) MonitorInput {
         monitorConfig = map[string]any{}
     }
     monitorType := sharedservices.GetTrimmedString(primitives, "monitorType")
+    monitorThresholdCaster := entities.MonitorThresholdCasterGetInstance()
     defaultIntervalSeconds := enums.MonitorFieldsLimitEnum.INTERVAL_SECONDS_DEFAULT
     switch monitorType {
     case enums.MonitorTypeEnum.CONNECTIONS:
@@ -44,8 +45,8 @@ func MonitorInputFromPrimitives(primitives map[string]any) MonitorInput {
         isEnabled:         isEnabled,
         intervalSeconds:   sharedservices.GetIntOrDefault(primitives, "intervalSeconds", defaultIntervalSeconds),
         monitorConfig:     monitorConfig,
-        warningThreshold:  entities.GetFloatOrNil(primitives["warningThreshold"]),
-        criticalThreshold: entities.GetFloatOrNil(primitives["criticalThreshold"]),
+        warningThreshold:  monitorThresholdCaster.GetFloatOrNil(primitives["warningThreshold"]),
+        criticalThreshold: monitorThresholdCaster.GetFloatOrNil(primitives["criticalThreshold"]),
     }
 }
 
