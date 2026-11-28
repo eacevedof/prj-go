@@ -8,6 +8,18 @@ import (
     "time"
 )
 
+const (
+    unixShell        = "sh"
+    unixShellFlag    = "-c"
+    windowsShell     = "cmd"
+    windowsShellFlag = "/C"
+    windowsOs        = "windows"
+    // el codigo de salida de un comando cortado por tiempo
+    timedOutExitCode = -1
+    // si el comando deja hijos con la salida abierta, no esperar por ellos mas de esto tras matarlo
+    waitDelayAfterKill = 2 * time.Second
+)
+
 // ShellRunResult lo que deja un comando: salida (stdout + stderr juntos), codigo de salida, duracion y si se corto
 // por tiempo (entonces ExitCode = -1).
 type ShellRunResult struct {
@@ -30,12 +42,11 @@ func (s *ShellRunner) Run(commandLine string, timeoutSeconds int) (ShellRunResul
     timeoutContext, cancel := context.WithTimeout(context.Background(), time.Duration(timeoutSeconds)*time.Second)
     defer cancel()
 
-    command := exec.CommandContext(timeoutContext, "sh", "-c", commandLine)
-    if runtime.GOOS == "windows" {
-        command = exec.CommandContext(timeoutContext, "cmd", "/C", commandLine)
+    command := exec.CommandContext(timeoutContext, unixShell, unixShellFlag, commandLine)
+    if runtime.GOOS == windowsOs {
+        command = exec.CommandContext(timeoutContext, windowsShell, windowsShellFlag, commandLine)
     }
-    // si el comando deja hijos con la salida abierta, no esperar por ellos mas de 2 s tras matarlo
-    command.WaitDelay = 2 * time.Second
+    command.WaitDelay = waitDelayAfterKill
 
     startedAt := time.Now()
     output, err := command.CombinedOutput()
@@ -45,7 +56,7 @@ func (s *ShellRunner) Run(commandLine string, timeoutSeconds int) (ShellRunResul
     }
 
     if errors.Is(timeoutContext.Err(), context.DeadlineExceeded) {
-        shellRunResult.ExitCode = -1
+        shellRunResult.ExitCode = timedOutExitCode
         shellRunResult.IsTimedOut = true
         return shellRunResult, nil
     }

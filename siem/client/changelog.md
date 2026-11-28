@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.12 — 2026-11-28
+
+refactor: componentes jsonposter, shellrunner y dockersocket con constantes privadas del paquete [ids 10, 20]
+
+Cabeceras, shell, codigos y tiempos en const del paquete (un componente no importa codigo de la app); el error de dockersocket sale de una constante. Sin cambios de comportamiento.
+
 ## 0.6.11 — 2026-11-28
 
 refactor: colectores de ficheros y comandos con enums de limites y mensajes, sin argumentos flag [ids 7, 8, 10, 20, 22]

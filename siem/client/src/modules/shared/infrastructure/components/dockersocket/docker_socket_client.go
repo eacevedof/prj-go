@@ -15,6 +15,11 @@ const (
     requestTimeout = 20 * time.Second
     // un log o una lista de eventos enormes no deben tumbar el agente
     maxResponseBytes = 16 << 20
+    // el error de una respuesta distinta de 200: ruta, codigo y cuerpo
+    unexpectedStatusMessage = "GET %s answered %d: %s"
+    dialTimeout             = 5 * time.Second
+    socketNetwork           = "unix"
+    maxIdleConnections      = 4
 )
 
 // DockerSocketClient GET a la API de Docker Engine por su socket unix (/var/run/docker.sock), solo con la stdlib.
@@ -29,15 +34,15 @@ func GetInstance(socketPath string) *DockerSocketClient {
     if dockerSocketClient, isCreated := clientsBySocketPath[socketPath]; isCreated {
         return dockerSocketClient
     }
-    dialer := &net.Dialer{Timeout: 5 * time.Second}
+    dialer := &net.Dialer{Timeout: dialTimeout}
     dockerSocketClient := &DockerSocketClient{
         httpClient: &http.Client{
             Timeout: requestTimeout,
             Transport: &http.Transport{
                 DialContext: func(ctx context.Context, _ string, _ string) (net.Conn, error) {
-                    return dialer.DialContext(ctx, "unix", socketPath)
+                    return dialer.DialContext(ctx, socketNetwork, socketPath)
                 },
-                MaxIdleConns: 4,
+                MaxIdleConns: maxIdleConnections,
             },
         },
     }
@@ -58,7 +63,7 @@ func (c *DockerSocketClient) GetBody(path string) ([]byte, error) {
         return nil, err
     }
     if response.StatusCode != http.StatusOK {
-        return nil, fmt.Errorf("GET %s answered %d: %s", path, response.StatusCode, string(body))
+        return nil, fmt.Errorf(unexpectedStatusMessage, path, response.StatusCode, string(body))
     }
     return body, nil
 }

@@ -13,6 +13,13 @@ const (
     maxResponseBodyBytes = 64 << 10
     // la config remota puede traer cientos de monitores
     maxGetResponseBodyBytes = 4 << 20
+
+    contentTypeHeader   = "Content-Type"
+    acceptHeader        = "Accept"
+    authorizationHeader = "Authorization"
+    userAgentHeader     = "User-Agent"
+    jsonMediaType       = "application/json"
+    bearerPrefix        = "Bearer "
 )
 
 // JsonPoster POST de un JSON con Bearer y lectura de la respuesta. Un 4xx/5xx no es un error del componente: se
@@ -36,10 +43,10 @@ func (p *JsonPoster) PostJson(url string, bearerToken string, userAgent string, 
     if err != nil {
         return 0, "", err
     }
-    request.Header.Set("Content-Type", "application/json")
-    request.Header.Set("Accept", "application/json")
-    request.Header.Set("Authorization", "Bearer "+bearerToken)
-    request.Header.Set("User-Agent", userAgent)
+    request.Header.Set(contentTypeHeader, jsonMediaType)
+    request.Header.Set(acceptHeader, jsonMediaType)
+    request.Header.Set(authorizationHeader, bearerPrefix+bearerToken)
+    request.Header.Set(userAgentHeader, userAgent)
 
     response, err := p.httpClient.Do(request)
     if err != nil {
@@ -60,9 +67,9 @@ func (p *JsonPoster) GetJson(url string, bearerToken string, userAgent string) (
     if err != nil {
         return 0, "", err
     }
-    request.Header.Set("Accept", "application/json")
-    request.Header.Set("Authorization", "Bearer "+bearerToken)
-    request.Header.Set("User-Agent", userAgent)
+    request.Header.Set(acceptHeader, jsonMediaType)
+    request.Header.Set(authorizationHeader, bearerPrefix+bearerToken)
+    request.Header.Set(userAgentHeader, userAgent)
 
     response, err := p.httpClient.Do(request)
     if err != nil {
