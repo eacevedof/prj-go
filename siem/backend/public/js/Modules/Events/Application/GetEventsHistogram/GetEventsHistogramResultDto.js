@@ -13,8 +13,8 @@ export class GetEventsHistogramResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#from = String(primitives.from ?? "");
-        this.#to = String(primitives.to ?? "");
+        this.#from = String(primitives.from ?? "").trim();
+        this.#to = String(primitives.to ?? "").trim();
         this.#bucketSeconds = Number(primitives.bucketSeconds) || 0;
         this.#buckets = Array.isArray(primitives.buckets) ? primitives.buckets : [];
     }

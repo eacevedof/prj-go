@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.23 — 2026-11-28
+
+refactor: trim de las cadenas al construir los result DTO [id 12]
+
+DeleteMonitorResultDto (monitorUuid), GetEventsHistogramResultDto (from, to) y GetProjectDetailResultDto (serverNow) recortan como el resto de DTO (ddd-structure §DTO).
+
 ## 0.20.22 — 2026-11-28
 
 refactor: nombres genericos por el concepto que llevan en Monitors, Cves y Events [id 11]

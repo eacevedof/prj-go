@@ -14,7 +14,7 @@ export class GetProjectDetailResultDto {
     constructor(primitives) {
         this.#project = primitives.project ?? {};
         this.#agents = Array.isArray(primitives.agents) ? primitives.agents : [];
-        this.#serverNow = String(primitives.serverNow ?? "");
+        this.#serverNow = String(primitives.serverNow ?? "").trim();
     }
 
     /**

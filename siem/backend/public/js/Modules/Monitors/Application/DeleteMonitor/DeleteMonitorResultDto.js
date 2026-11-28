@@ -9,7 +9,7 @@ export class DeleteMonitorResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#monitorUuid = String(primitives.monitorUuid ?? "");
+        this.#monitorUuid = String(primitives.monitorUuid ?? "").trim();
     }
 
     /**
