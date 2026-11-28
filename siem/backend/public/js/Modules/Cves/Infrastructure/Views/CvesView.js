@@ -1,3 +1,4 @@
+import { TimeUnitEnum } from "/js/Modules/Shared/Domain/Enums/TimeUnitEnum.js";
 import { DateTimer } from "/js/Modules/Shared/Infrastructure/Components/DateTimer.js";
 import { Dispatcher } from "/js/Modules/Shared/Infrastructure/Components/Dispatcher.js";
 import { Htmler } from "/js/Modules/Shared/Infrastructure/Components/Htmler.js";
@@ -12,8 +13,6 @@ import { CvesTextEnum } from "/js/Modules/Cves/Domain/Enums/CvesTextEnum.js";
 import { CveSeverityResolver } from "/js/Modules/Cves/Domain/Services/CveSeverityResolver.js";
 
 const CSS_HIDDEN = "hidden";
-const SECONDS_PER_MINUTE = 60;
-const SECONDS_PER_HOUR = 3600;
 
 /**
  * Pantalla Vulnerabilidades (#/cves): todas las piezas de infra de todos los agentes con sus CVE. Una fila por pieza
@@ -119,13 +118,13 @@ export class CvesView {
 
     // por debajo de una hora el intervalo va en minutos: en horas redondeadas saldria "cada 0 h"
     #getNextCheckText(nextCheckDateTime, checkIntervalSeconds) {
-        if (checkIntervalSeconds < SECONDS_PER_HOUR) {
+        if (checkIntervalSeconds < TimeUnitEnum.SECONDS_PER_HOUR) {
             return this.#textFormatter.getFormatted(
-                CvesTextEnum.NEXT_CHECK_AT_MINUTES, nextCheckDateTime, Math.ceil(checkIntervalSeconds / SECONDS_PER_MINUTE)
+                CvesTextEnum.NEXT_CHECK_AT_MINUTES, nextCheckDateTime, Math.ceil(checkIntervalSeconds / TimeUnitEnum.SECONDS_PER_MINUTE)
             );
         }
         return this.#textFormatter.getFormatted(
-            CvesTextEnum.NEXT_CHECK_AT, nextCheckDateTime, Math.round(checkIntervalSeconds / SECONDS_PER_HOUR)
+            CvesTextEnum.NEXT_CHECK_AT, nextCheckDateTime, Math.round(checkIntervalSeconds / TimeUnitEnum.SECONDS_PER_HOUR)
         );
     }
 

@@ -1,15 +1,17 @@
+import { EventsHashKeyEnum } from "/js/Modules/Shared/Domain/Enums/EventsHashKeyEnum.js";
+
 import { EventsKeyEnum } from "/js/Modules/Events/Domain/Enums/EventsKeyEnum.js";
 
 /**
  * Campos por los que la API deja filtrar eventos (incluir y excluir, varios valores con coma).
  */
 export const EventFilterFieldEnum = Object.freeze({
-    PROJECT_UUID: "project_uuid",
-    AGENT_UUID: "agent_uuid",
+    PROJECT_UUID: EventsHashKeyEnum.PROJECT_UUID,
+    AGENT_UUID: EventsHashKeyEnum.AGENT_UUID,
     SEVERITY: "severity",
     EVENT_TYPE: "event_type",
     SOURCE_TYPE: "source_type",
-    SOURCE_NAME: "source_name",
+    SOURCE_NAME: EventsHashKeyEnum.SOURCE_NAME,
     // attributes.monitor_uuid: solo los eventos de un monitor (host_metric, log_pattern)
     MONITOR_UUID: "monitor_uuid",
 });

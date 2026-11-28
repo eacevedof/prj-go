@@ -1,3 +1,5 @@
+import { TimeUnitEnum } from "/js/Modules/Shared/Domain/Enums/TimeUnitEnum.js";
+
 import { EventSeverityEnum } from "/js/Modules/Events/Domain/Enums/EventSeverityEnum.js";
 import { EventsKeyEnum } from "/js/Modules/Events/Domain/Enums/EventsKeyEnum.js";
 
@@ -10,7 +12,6 @@ const MONTH_DAY_START = 5;
 const MONTH_DAY_END = 10;
 const HOUR_MINUTE_START = 11;
 const HOUR_MINUTE_END = 16;
-const SECONDS_PER_DAY = 86400;
 const X_TICKS_MAX = 7;
 const Y_TICKS = 2;
 const BAR_GAP_RATIO = 0.18;
@@ -126,8 +127,8 @@ export class HistogramScaler {
         const text = String(bucketAt ?? "");
         const monthDay = text.slice(MONTH_DAY_START, MONTH_DAY_END);
         const hourMinute = text.slice(HOUR_MINUTE_START, HOUR_MINUTE_END);
-        if (bucketSeconds >= SECONDS_PER_DAY) return monthDay;
-        if (spanSeconds > SECONDS_PER_DAY) return `${monthDay} ${hourMinute}`;
+        if (bucketSeconds >= TimeUnitEnum.SECONDS_PER_DAY) return monthDay;
+        if (spanSeconds > TimeUnitEnum.SECONDS_PER_DAY) return `${monthDay} ${hourMinute}`;
         return hourMinute;
     }
 }

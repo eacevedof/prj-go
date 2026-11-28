@@ -1,6 +1,7 @@
+import { TimeUnitEnum } from "/js/Modules/Shared/Domain/Enums/TimeUnitEnum.js";
+
 import { TIME_RANGE_SECONDS } from "/js/Modules/Events/Domain/Enums/TimeRangeEnum.js";
 
-const MILLISECONDS_PER_SECOND = 1000;
 // "YYYY-MM-DDTHH:MM:SS" de toISOString(), sin milisegundos ni Z
 const ISO_DATE_TIME_LENGTH = 19;
 
@@ -28,7 +29,7 @@ export class TimeRangeResolver {
             return { from: state.from, to: state.to };
         }
         return {
-            from: this.#getFormatted(new Date(now.getTime() - rangeSeconds * MILLISECONDS_PER_SECOND)),
+            from: this.#getFormatted(new Date(now.getTime() - rangeSeconds * TimeUnitEnum.MILLISECONDS_PER_SECOND)),
             to: this.#getFormatted(now),
         };
     }
@@ -45,7 +46,7 @@ export class TimeRangeResolver {
         const seconds = Math.max(1, Number(bucketSeconds) || 1);
         return {
             from: this.#getFormatted(start),
-            to: this.#getFormatted(new Date(start.getTime() + (seconds - 1) * MILLISECONDS_PER_SECOND)),
+            to: this.#getFormatted(new Date(start.getTime() + (seconds - 1) * TimeUnitEnum.MILLISECONDS_PER_SECOND)),
         };
     }
 

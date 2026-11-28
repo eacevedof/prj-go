@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.33 — 2026-11-28
+
+refactor: Events, Cves y Dashboard usan TimeUnitEnum y NavigationView.getEventsHash [ids 20, 36]
+
+HistogramScaler, TimeRangeResolver y CvesView dejan sus constantes de tiempo y leen Shared TimeUnitEnum. EventFilterFieldEnum toma project_uuid, agent_uuid y source_name de EventsHashKeyEnum, y el enlace a los eventos del detalle de proyecto se monta con NavigationView.getEventsHash.
+
 ## 0.20.32 — 2026-11-28
 
 refactor: UNEXPECTED_ERROR de Monitors, Cves, Events y Dashboard desde SharedMessageEnum [id 23]
