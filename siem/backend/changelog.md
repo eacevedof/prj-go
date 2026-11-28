@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.61 — 2026-11-28
+
+refactor: SQL de monitors, dashboard y sources con parametros desde enums y alias leidos por KeyEnum [id 15]
+
+IN ('metric','file') e IN ('pending','failed') pasan a ? con SourceTypeEnum y QueueStatusEnum. Alias n_rows, project_id, last_event_at y source_id leidos con MonitorsKeyEnum/DashboardKeyEnum/EventsKeyEnum; GetDbSizeBytes ya no se llama n_rows sino db_size_bytes.
+
 ## 0.20.60 — 2026-11-28
 
 refactor: nombres semanticos en CveComponentsSorter y CheckCvesService [id 11]

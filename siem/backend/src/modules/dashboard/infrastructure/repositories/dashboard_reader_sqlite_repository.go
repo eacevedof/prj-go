@@ -5,6 +5,10 @@ import (
 
     sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
+
+    ingestenums "siem-backend/src/modules/ingest/domain/enums"
+
+    "siem-backend/src/modules/dashboard/domain/enums"
 )
 
 // DashboardReaderSqliteRepository las lecturas agregadas que solo necesita el dashboard (contadores sobre events,
@@ -26,10 +30,10 @@ func (r *DashboardReaderSqliteRepository) GetQueueStatsByStatus() ([]map[string]
             MIN(received_at) AS oldest_received_at
         FROM ` + "`app_ingest_queue`" + `
         WHERE 1=1
-        AND queue_status IN ('pending', 'failed')
+        AND queue_status IN (?, ?)
         GROUP BY queue_status
         `
-    return r.Query(sql)
+    return r.Query(sql, ingestenums.QueueStatusEnum.PENDING, ingestenums.QueueStatusEnum.FAILED)
 }
 
 func (r *DashboardReaderSqliteRepository) GetEventsTotal() (int, error) {
@@ -39,7 +43,8 @@ func (r *DashboardReaderSqliteRepository) GetEventsTotal() (int, error) {
             COUNT(*) AS n_rows
         FROM ` + "`app_events`" + `
         `
-    return r.getFirstInt(r.Query(sql))
+    rows, err := r.Query(sql)
+    return r.getFirstInt(rows, err, enums.DashboardKeyEnum.N_ROWS)
 }
 
 // GetDbSizeBytes paginas de la BD x su tamaño (sin contar el fichero -wal).
@@ -47,10 +52,11 @@ func (r *DashboardReaderSqliteRepository) GetDbSizeBytes() (int, error) {
     sql := `
         -- getDbSizeBytes
         SELECT
-            page_count * page_size AS n_rows
+            page_count * page_size AS db_size_bytes
         FROM pragma_page_count(), pragma_page_size()
         `
-    return r.getFirstInt(r.Query(sql))
+    rows, err := r.Query(sql)
+    return r.getFirstInt(rows, err, enums.DashboardKeyEnum.DB_SIZE_BYTES)
 }
 
 // GetEventsStatsByProjectIdSince eventos del proyecto desde occurredSince agrupados por gravedad (usa el indice
@@ -100,14 +106,15 @@ func (r *DashboardReaderSqliteRepository) GetLastEventAtByProjectId() (map[int]s
     }
     lastEventAtByProjectId := map[int]string{}
     for _, row := range rows {
-        lastEventAtByProjectId[sharedservices.ToInt(row["project_id"])] = sharedservices.ToString(row["last_event_at"])
+        lastEventAtByProjectId[sharedservices.ToInt(row[enums.DashboardKeyEnum.PROJECT_ID])] = sharedservices.ToString(row[enums.DashboardKeyEnum.LAST_EVENT_AT])
     }
     return lastEventAtByProjectId, nil
 }
 
-func (r *DashboardReaderSqliteRepository) getFirstInt(rows []map[string]any, err error) (int, error) {
+// getFirstInt el valor de la columna key de la primera fila (0 sin filas).
+func (r *DashboardReaderSqliteRepository) getFirstInt(rows []map[string]any, err error, key string) (int, error) {
     if err != nil || len(rows) == 0 {
         return 0, err
     }
-    return sharedservices.ToInt(rows[0]["n_rows"]), nil
+    return sharedservices.ToInt(rows[0][key]), nil
 }

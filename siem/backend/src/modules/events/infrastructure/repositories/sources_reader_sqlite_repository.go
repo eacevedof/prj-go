@@ -5,6 +5,8 @@ import (
 
     sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
+
+    "siem-backend/src/modules/events/domain/enums"
 )
 
 type SourcesReaderSqliteRepository struct {
@@ -20,7 +22,7 @@ func (r *SourcesReaderSqliteRepository) GetSourceIdByAgentIdAndTypeAndName(agent
     sql := fmt.Sprintf(`
         -- getSourceIdByAgentIdAndTypeAndName
         SELECT
-            id
+            id AS source_id
         FROM `+"`app_sources`"+`
         WHERE 1=1
         AND agent_id = %d
@@ -31,7 +33,7 @@ func (r *SourcesReaderSqliteRepository) GetSourceIdByAgentIdAndTypeAndName(agent
     if err != nil || len(rows) == 0 {
         return 0, err
     }
-    return sharedservices.ToInt(rows[0]["id"]), nil
+    return sharedservices.ToInt(rows[0][enums.EventsKeyEnum.SOURCE_ID]), nil
 }
 
 // GetSourcesByProjectId las sources de todos los agentes de un proyecto, con su ultimo estado.

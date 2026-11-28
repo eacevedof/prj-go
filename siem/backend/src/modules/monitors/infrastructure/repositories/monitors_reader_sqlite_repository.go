@@ -6,6 +6,9 @@ import (
     sharedservices "siem-backend/src/modules/shared/domain/services"
     sharedrepositories "siem-backend/src/modules/shared/infrastructure/repositories"
 
+    eventsenums "siem-backend/src/modules/events/domain/enums"
+
+    "siem-backend/src/modules/monitors/domain/enums"
     "siem-backend/src/modules/monitors/domain/entities"
 )
 
@@ -89,7 +92,7 @@ func (r *MonitorsReaderSqliteRepository) DoesMonitorNameExistInProject(projectId
     if err != nil || len(rows) == 0 {
         return false, err
     }
-    return sharedservices.ToInt(rows[0]["n_rows"]) > 0, nil
+    return sharedservices.ToInt(rows[0][enums.MonitorsKeyEnum.N_ROWS]) > 0, nil
 }
 
 // GetMonitorStatesByProjectId el ultimo estado de cada monitor en cada agente. Un monitor no tiene tabla de estados:
@@ -104,10 +107,10 @@ func (r *MonitorsReaderSqliteRepository) GetMonitorStatesByProjectId(projectId i
         INNER JOIN `+"`app_monitors`"+` m ON m.project_id = a.project_id AND m.monitor_name = s.source_name COLLATE NOCASE
         WHERE 1=1
         AND a.project_id = %d
-        AND s.source_type IN ('metric', 'file')
+        AND s.source_type IN (?, ?)
         ORDER BY a.agent_name COLLATE NOCASE ASC
         `, projectId)
-    return r.Query(sql)
+    return r.Query(sql, eventsenums.SourceTypeEnum.METRIC, eventsenums.SourceTypeEnum.FILE)
 }
 
 func (r *MonitorsReaderSqliteRepository) getFirstMonitorEntity(rows []map[string]any, err error) (*entities.MonitorEntity, error) {

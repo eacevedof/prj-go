@@ -47,6 +47,7 @@ var DashboardKeyEnum = struct {
     N_BATCHES          string
     N_EVENTS           string
     OLDEST_RECEIVED_AT string
+    N_ROWS             string
 }{
     SERVER:   "server",
     PROJECTS: "projects",
@@ -89,4 +90,5 @@ var DashboardKeyEnum = struct {
     N_BATCHES:          "n_batches",
     N_EVENTS:           "n_events",
     OLDEST_RECEIVED_AT: "oldest_received_at",
+    N_ROWS:             "n_rows",
 }

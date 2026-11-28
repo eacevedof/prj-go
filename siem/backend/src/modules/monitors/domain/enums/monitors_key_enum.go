@@ -39,6 +39,9 @@ var MonitorsKeyEnum = struct {
     LAST_EVENT_AT string
     LAST_SEVERITY string
     LAST_MESSAGE  string
+
+    // alias del recuento de DoesMonitorNameExistInProject
+    N_ROWS string
 }{
     ID:                 "id",
     MONITOR_UUID:       "monitor_uuid",
@@ -75,6 +78,8 @@ var MonitorsKeyEnum = struct {
     LAST_EVENT_AT: "last_event_at",
     LAST_SEVERITY: "last_severity",
     LAST_MESSAGE:  "last_message",
+
+    N_ROWS: "n_rows",
 }
 
 // MonitorTypeEnum que se vigila. Mismos valores que el CHECK de monitors.monitor_type. Los METRIC_VALUES mandan
