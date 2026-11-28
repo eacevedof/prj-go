@@ -108,13 +108,13 @@ export class CvesView {
      * @param {number} checkIntervalSeconds
      */
     renderCheck(checkedAt, nextCheckAt, checkIntervalSeconds) {
-        const parts = [checkedAt
+        const checkTextParts = [checkedAt
             ? this.#textFormatter.getFormatted(CvesTextEnum.CHECKED_AT, this.#dateTimer.getUtcDateTime(checkedAt))
             : CvesTextEnum.NEVER_CHECKED];
         if (nextCheckAt) {
-            parts.push(this.#getNextCheckText(this.#dateTimer.getUtcDateTime(nextCheckAt), checkIntervalSeconds));
+            checkTextParts.push(this.#getNextCheckText(this.#dateTimer.getUtcDateTime(nextCheckAt), checkIntervalSeconds));
         }
-        this.#elements.pCvesChecked.textContent = parts.join(" · ");
+        this.#elements.pCvesChecked.textContent = checkTextParts.join(" · ");
     }
 
     // por debajo de una hora el intervalo va en minutos: en horas redondeadas saldria "cada 0 h"
@@ -191,8 +191,8 @@ export class CvesView {
         const h = this.#htmler;
         const cves = Array.isArray(component[CvesKeyEnum.CVES]) ? component[CvesKeyEnum.CVES] : [];
         if (cves.length === 0) {
-            const text = component[CvesKeyEnum.IS_SUPPORTED] === false ? CvesTextEnum.NOT_SUPPORTED : CvesTextEnum.NO_CVES;
-            return `<span class="muted">${h.getEscaped(text)}</span>`;
+            const noCvesText = component[CvesKeyEnum.IS_SUPPORTED] === false ? CvesTextEnum.NOT_SUPPORTED : CvesTextEnum.NO_CVES;
+            return `<span class="muted">${h.getEscaped(noCvesText)}</span>`;
         }
         // la primera a la vista; el resto, plegado tras un boton "… y N más"
         const [firstCve, ...otherCves] = cves;
@@ -220,7 +220,7 @@ export class CvesView {
         const severityText = `${CveSeverityEnum.LABELS[severity]}${cvssScore === null || cvssScore === undefined ? "" : ` ${Number(cvssScore).toFixed(1)}`}`;
         const epss = cve[CvesKeyEnum.EPSS];
         const fixedVersion = String(cve[CvesKeyEnum.FIXED_VERSION] ?? "");
-        const meta = [
+        const cveMetaText = [
             epss === null || epss === undefined ? "" : this.#textFormatter.getFormatted(CvesTextEnum.EPSS, (Number(epss) * PERCENT).toFixed(1)),
             fixedVersion ? this.#textFormatter.getFormatted(CvesTextEnum.FIXED_IN, fixedVersion) : CvesTextEnum.FIXED_UNKNOWN,
         ].filter(Boolean).join(" · ");
@@ -236,7 +236,7 @@ export class CvesView {
                 ${cve[CvesKeyEnum.IS_KEV] === true ? `<span class="badge badge-critical">${h.getEscaped(CvesTextEnum.KEV)}</span>` : ""}
                 <a class="button button-small button-view" href="${h.getEscaped(this.#navigationView.getCveDetailHash(cveId))}">${h.getEscaped(CvesTextEnum.OPEN_DETAIL)}</a>
             </div>
-            <div class="row-sub">${h.getEscaped(meta)}</div>
+            <div class="row-sub">${h.getEscaped(cveMetaText)}</div>
             ${cve[CvesKeyEnum.SUMMARY] ? `<div class="row-sub cve-summary">${h.getEscaped(cve[CvesKeyEnum.SUMMARY])}</div>` : ""}
         </li>`;
     }

@@ -82,7 +82,7 @@ export class SearchEventsController {
         if (queryHash !== this.#lastQueryHash) this.#eventsView.renderLoading(true);
         this.#lastQueryHash = queryHash;
 
-        const filters = {
+        const eventsFiltersPrimitives = {
             dashboardToken: this.#sessionStorer.getDashboardToken(),
             from: fromTo.from,
             to: fromTo.to,
@@ -91,15 +91,15 @@ export class SearchEventsController {
             exclude: state.exclude,
         };
         // el catalogo de los desplegables no espera a las consultas de eventos (las facetas pueden tardar segundos)
-        this.#renderFilterOptions(requestNumber, filters.dashboardToken);
+        this.#renderFilterOptions(requestNumber, eventsFiltersPrimitives.dashboardToken);
         const [eventsResult, histogramResult, facetsResult] = await Promise.allSettled([
-            SearchEventsService.getInstance().invoke(SearchEventsDto.fromPrimitives({ ...filters, page: state.page })),
-            GetEventsHistogramService.getInstance().invoke(GetEventsHistogramDto.fromPrimitives(filters)),
-            GetEventsFacetsService.getInstance().invoke(GetEventsFacetsDto.fromPrimitives(filters)),
+            SearchEventsService.getInstance().invoke(SearchEventsDto.fromPrimitives({ ...eventsFiltersPrimitives, page: state.page })),
+            GetEventsHistogramService.getInstance().invoke(GetEventsHistogramDto.fromPrimitives(eventsFiltersPrimitives)),
+            GetEventsFacetsService.getInstance().invoke(GetEventsFacetsDto.fromPrimitives(eventsFiltersPrimitives)),
         ]);
         if (requestNumber !== this.#lastRequestNumber) return;
 
-        if ([eventsResult, histogramResult, facetsResult].some((result) => this.#isUnauthorized(result))) {
+        if ([eventsResult, histogramResult, facetsResult].some((settledResult) => this.#isUnauthorized(settledResult))) {
             this.#eventsView.renderLoading(false);
             this.#lastQueryHash = "";
             this.#dispatcher.dispatch(SessionEventEnum.SESSION_EXPIRED);
@@ -161,9 +161,9 @@ export class SearchEventsController {
         }
     }
 
-    #isUnauthorized(result) {
-        return result.status === PROMISE_REJECTED && result.reason instanceof EventsException
-            && result.reason.getCode() === HttpCodeEnum.UNAUTHORIZED;
+    #isUnauthorized(settledResult) {
+        return settledResult.status === PROMISE_REJECTED && settledResult.reason instanceof EventsException
+            && settledResult.reason.getCode() === HttpCodeEnum.UNAUTHORIZED;
     }
 
     #getErrors(error, part) {

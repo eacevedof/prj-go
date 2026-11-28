@@ -659,30 +659,30 @@ export class MonitorsView {
     }
 
     #openEditDialog(monitor) {
-        const primitives = this.#getFormPrimitivesOfMonitor(monitor);
+        const monitorFormPrimitives = this.#getFormPrimitivesOfMonitor(monitor);
         this.resetForm();
-        this.#elements.hiddenMonitorUuid.value = primitives.monitorUuid;
-        this.#elements.selectMonitorType.value = primitives.monitorType;
+        this.#elements.hiddenMonitorUuid.value = monitorFormPrimitives.monitorUuid;
+        this.#elements.selectMonitorType.value = monitorFormPrimitives.monitorType;
         // el tipo y el ambito de un monitor no cambian: se borra y se crea otro
         this.#elements.selectMonitorType.disabled = true;
-        this.#renderScope(primitives.agentUuid, monitor[MonitorsKeyEnum.AGENT_NAME] ?? "");
-        this.#elements.inputMonitorName.value = primitives.monitorName;
-        this.#elements.checkboxMonitorEnabled.checked = primitives.isEnabled;
-        this.#elements.inputMonitorInterval.value = primitives.intervalSeconds;
-        this.#elements.inputMonitorWarning.value = primitives.warningThreshold;
-        this.#elements.inputMonitorCritical.value = primitives.criticalThreshold;
-        this.#elements.inputMonitorPath.value = primitives.path;
-        this.#elements.inputMonitorInterface.value = primitives.interface;
-        this.#elements.inputMonitorPattern.value = primitives.pattern;
-        this.#elements.checkboxMonitorRecursive.checked = primitives.isRecursive;
-        this.#elements.inputMonitorMatch.value = primitives.match;
-        this.#elements.selectMonitorSeverity.value = primitives.severity;
-        this.#elements.checkboxMonitorLoopback.checked = primitives.isLoopbackIncluded;
-        this.#elements.inputMonitorIgnoreProcesses.value = primitives.ignoreProcesses;
-        this.#elements.inputMonitorIgnorePorts.value = primitives.ignorePorts;
-        this.#elements.checkboxMonitorDocker.checked = primitives.isDockerIncluded;
-        this.#elements.checkboxMonitorNative.checked = primitives.isNativeIncluded;
-        this.#elements.h2MonitorForm.textContent = this.#textFormatter.getFormatted(MonitorsTextEnum.FORM_TITLE_UPDATE, primitives.monitorName);
+        this.#renderScope(monitorFormPrimitives.agentUuid, monitor[MonitorsKeyEnum.AGENT_NAME] ?? "");
+        this.#elements.inputMonitorName.value = monitorFormPrimitives.monitorName;
+        this.#elements.checkboxMonitorEnabled.checked = monitorFormPrimitives.isEnabled;
+        this.#elements.inputMonitorInterval.value = monitorFormPrimitives.intervalSeconds;
+        this.#elements.inputMonitorWarning.value = monitorFormPrimitives.warningThreshold;
+        this.#elements.inputMonitorCritical.value = monitorFormPrimitives.criticalThreshold;
+        this.#elements.inputMonitorPath.value = monitorFormPrimitives.path;
+        this.#elements.inputMonitorInterface.value = monitorFormPrimitives.interface;
+        this.#elements.inputMonitorPattern.value = monitorFormPrimitives.pattern;
+        this.#elements.checkboxMonitorRecursive.checked = monitorFormPrimitives.isRecursive;
+        this.#elements.inputMonitorMatch.value = monitorFormPrimitives.match;
+        this.#elements.selectMonitorSeverity.value = monitorFormPrimitives.severity;
+        this.#elements.checkboxMonitorLoopback.checked = monitorFormPrimitives.isLoopbackIncluded;
+        this.#elements.inputMonitorIgnoreProcesses.value = monitorFormPrimitives.ignoreProcesses;
+        this.#elements.inputMonitorIgnorePorts.value = monitorFormPrimitives.ignorePorts;
+        this.#elements.checkboxMonitorDocker.checked = monitorFormPrimitives.isDockerIncluded;
+        this.#elements.checkboxMonitorNative.checked = monitorFormPrimitives.isNativeIncluded;
+        this.#elements.h2MonitorForm.textContent = this.#textFormatter.getFormatted(MonitorsTextEnum.FORM_TITLE_UPDATE, monitorFormPrimitives.monitorName);
         this.#elements.buttonMonitorSubmit.textContent = MonitorsTextEnum.SUBMIT_UPDATE;
         this.#renderFormByType();
         this.renderMessage("");
@@ -724,10 +724,10 @@ export class MonitorsView {
         this.#renderDuplicate();
         if (this.#hasDuplicate) return;
 
-        const primitives = this.#getFormPrimitives();
+        const monitorFormPrimitives = this.#getFormPrimitives();
         this.#dispatcher.dispatch(
-            primitives.monitorUuid ? MonitorsEventEnum.UPDATE_MONITOR_REQUESTED : MonitorsEventEnum.CREATE_MONITOR_REQUESTED,
-            primitives
+            monitorFormPrimitives.monitorUuid ? MonitorsEventEnum.UPDATE_MONITOR_REQUESTED : MonitorsEventEnum.CREATE_MONITOR_REQUESTED,
+            monitorFormPrimitives
         );
     }
 

@@ -27,8 +27,8 @@ export class MonitorConfigResolver {
      * @returns {number|null} null = vacio; NaN si no era un numero
      */
     getWrittenIntervalSeconds(rawInterval) {
-        const text = String(rawInterval ?? "").trim();
-        return text === "" ? null : Number(text);
+        const writtenInterval = String(rawInterval ?? "").trim();
+        return writtenInterval === "" ? null : Number(writtenInterval);
     }
 
     /**
@@ -38,8 +38,8 @@ export class MonitorConfigResolver {
      */
     getThreshold(monitorType, rawThreshold) {
         if (!METRIC_MONITOR_TYPES.includes(monitorType)) return null;
-        const text = String(rawThreshold ?? "").trim().replace(DECIMAL_COMMA, DECIMAL_POINT);
-        return text === "" ? null : Number(text);
+        const writtenThreshold = String(rawThreshold ?? "").trim().replace(DECIMAL_COMMA, DECIMAL_POINT);
+        return writtenThreshold === "" ? null : Number(writtenThreshold);
     }
 
     /**

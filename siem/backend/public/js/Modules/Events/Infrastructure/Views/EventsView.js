@@ -461,10 +461,10 @@ export class EventsView {
             <text class="chart-axis" x="${chart.plot.x - 6}" y="${(tick.y + 3.5).toFixed(1)}" text-anchor="end">${h.getEscaped(tick.label)}</text>`).join("");
         const barsHtml = chart.bars.map((bar) => {
             const fromTo = this.#timeRangeResolver.getBucketFromTo(bar.bucketAt, histogram.bucketSeconds);
-            const info = this.#getBucketInfo(bar, fromTo);
+            const bucketInfo = this.#getBucketInfo(bar, fromTo);
             return `<g class="chart-bar" tabindex="0" role="button" data-action="${ACTION_BUCKET}"
-                    data-from="${h.getEscaped(fromTo.from)}" data-to="${h.getEscaped(fromTo.to)}" data-info="${h.getEscaped(info)}">
-                <title>${h.getEscaped(info)}</title>
+                    data-from="${h.getEscaped(fromTo.from)}" data-to="${h.getEscaped(fromTo.to)}" data-info="${h.getEscaped(bucketInfo)}">
+                <title>${h.getEscaped(bucketInfo)}</title>
                 <rect class="chart-hit" x="${bar.slotX.toFixed(2)}" y="${chart.plot.y}" width="${bar.slotWidth.toFixed(2)}" height="${chart.plot.height}"></rect>
                 ${bar.segments.map((segment) => `<rect class="chart-segment severity-${segment.severity}" x="${bar.x.toFixed(2)}"
                     y="${segment.y.toFixed(2)}" width="${bar.width.toFixed(2)}" height="${segment.height.toFixed(2)}"></rect>`).join("")}
@@ -522,29 +522,29 @@ export class EventsView {
         const h = this.#htmler;
         const facets = this.#facets ?? {};
         this.#elements.divEventsFacets.innerHTML = EVENT_FACETS.map((eventFacet, facetIndex) => {
-            const items = Array.isArray(facets[eventFacet.facet]) ? facets[eventFacet.facet] : [];
-            const maxCount = items.reduce((max, item) => Math.max(max, Number(item.count) || 0), 0) || 1;
+            const facetValues = Array.isArray(facets[eventFacet.facet]) ? facets[eventFacet.facet] : [];
+            const maxCount = facetValues.reduce((max, facetValue) => Math.max(max, Number(facetValue.count) || 0), 0) || 1;
             return `<div class="facet">
                 <h3>2.${facetIndex + 1} ${h.getEscaped(eventFacet.label)}</h3>
-                ${items.length === 0
+                ${facetValues.length === 0
                     ? `<p class="muted facet-empty">sin valores</p>`
-                    : `<ul>${items.map((item) => this.#getFacetValueHtml(eventFacet, item, maxCount)).join("")}</ul>`}
+                    : `<ul>${facetValues.map((facetValue) => this.#getFacetValueHtml(eventFacet, facetValue, maxCount)).join("")}</ul>`}
             </div>`;
         }).join("");
     }
 
-    #getFacetValueHtml(eventFacet, item, maxCount) {
+    #getFacetValueHtml(eventFacet, facetValue, maxCount) {
         const h = this.#htmler;
         // la API dice con que campo y valor se filtra (un nombre filtra por su uuid); sin eso, el propio valor
-        const filterField = EVENT_FILTER_FIELDS.includes(item.filter_field) ? item.filter_field : eventFacet.filterField;
-        const filterValue = String(item.filter_value ?? (eventFacet.isName ? "" : item.value ?? ""));
+        const filterField = EVENT_FILTER_FIELDS.includes(facetValue.filter_field) ? facetValue.filter_field : eventFacet.filterField;
+        const filterValue = String(facetValue.filter_value ?? (eventFacet.isName ? "" : facetValue.value ?? ""));
         const isIncluded = (this.#state.include[filterField] ?? []).includes(filterValue);
         const isExcluded = (this.#state.exclude[filterField] ?? []).includes(filterValue);
-        const widthPercent = Math.max(2, Math.round((Number(item.count) || 0) / maxCount * 100));
+        const widthPercent = Math.max(2, Math.round((Number(facetValue.count) || 0) / maxCount * 100));
         return `<li class="facet-value${isIncluded ? " is-included" : ""}${isExcluded ? " is-excluded" : ""}">
             <span class="facet-bar" style="width:${widthPercent}%"></span>
-            <span class="facet-label" title="${h.getEscaped(item.value)}">${h.getEscaped(item.value)}</span>
-            <span class="facet-count">${this.#numberFormatter.getNumber(item.count)}</span>
+            <span class="facet-label" title="${h.getEscaped(facetValue.value)}">${h.getEscaped(facetValue.value)}</span>
+            <span class="facet-count">${this.#numberFormatter.getNumber(facetValue.count)}</span>
             ${filterValue === "" ? "" : this.#getFilterButtonsHtml(filterField, filterValue)}
         </li>`;
     }

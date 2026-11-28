@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.22 — 2026-11-28
+
+refactor: nombres genericos por el concepto que llevan en Monitors, Cves y Events [id 11]
+
+MonitorsView (primitives -> monitorFormPrimitives), CvesView (checkTextParts, noCvesText, cveMetaText), EventsView (bucketInfo, facetValues/facetValue), SearchEventsController (eventsFiltersPrimitives, settledResult) y MonitorConfigResolver (writtenInterval, writtenThreshold).
+
 ## 0.20.21 — 2026-11-28
 
 refactor: orden de imports de SearchEventsController [id 7]
