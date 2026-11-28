@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.6 — 2026-11-28
+
+fix: DoesConfigFileExist devuelve (bool, error) y solo ErrNotExist es ausencia [id 69]
+
+Un os.Stat con EACCES contaba como 'no existe': con config remota el agente arrancaba con una config local vacia en silencio. Ahora el error se propaga desde AgentConfigLoaderTrait. Ficheros: agent_config_reader_json_repository.go, agent_config_loader_trait.go.
+
 ## 0.6.5 — 2026-11-28
 
 fix: agent-run avisa si la config deja de valer al repasar los avisos de los monitores remotos [id 68]

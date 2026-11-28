@@ -65,7 +65,11 @@ func (t AgentConfigLoaderTrait) GetValidAgentConfigEntityOrFail() (*entities.Age
 // getLocalAgentConfigEntityOrFail sin fichero: con la config remota, una config vacia (todo por defecto); sin ella, 404.
 func (t AgentConfigLoaderTrait) getLocalAgentConfigEntityOrFail(isRemoteConfigEnabled bool) (*entities.AgentConfigEntity, error) {
     pathConfigFile := t.environmentReaderRawRepository.GetConfigPath()
-    if !t.agentConfigReaderJsonRepository.DoesConfigFileExist(pathConfigFile) {
+    doesConfigFileExist, err := t.agentConfigReaderJsonRepository.DoesConfigFileExist(pathConfigFile)
+    if err != nil {
+        return nil, err
+    }
+    if !doesConfigFileExist {
         if isRemoteConfigEnabled {
             return entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{}), nil
         }

@@ -3,6 +3,8 @@ package repositories
 import (
     "bytes"
     "encoding/json"
+    "errors"
+    "io/fs"
     "os"
 
     "siem-client/src/modules/agentconfig/domain/entities"
@@ -16,9 +18,17 @@ func AgentConfigReaderJsonRepositoryGetInstance() *AgentConfigReaderJsonReposito
     return &AgentConfigReaderJsonRepository{}
 }
 
-func (r *AgentConfigReaderJsonRepository) DoesConfigFileExist(pathConfigFile string) bool {
+// DoesConfigFileExist solo "no existe" es ausencia; otro fallo (sin permiso para leer la carpeta) se propaga: no debe
+// confundirse con que no haya fichero.
+func (r *AgentConfigReaderJsonRepository) DoesConfigFileExist(pathConfigFile string) (bool, error) {
     fileInfo, err := os.Stat(pathConfigFile)
-    return err == nil && !fileInfo.IsDir()
+    if errors.Is(err, fs.ErrNotExist) {
+        return false, nil
+    }
+    if err != nil {
+        return false, err
+    }
+    return !fileInfo.IsDir(), nil
 }
 
 // GetAgentConfigEntity error si el fichero no se lee o no es el JSON esperado (sintaxis, tipos, claves).
