@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.35 — 2026-11-28
+
+fix: la consola sale con 1 o 2 y avisa por stderr ante alias desconocido o panic [id 59]
+
+ConsoleMain.Exec solo imprimia el error en debug y salia con 0. Ahora un alias que no existe sale con EXIT_CODE_DOMAIN_ERROR y su mensaje en stderr; un panic se loguea como antes, avisa en stderr y sale con EXIT_CODE_INFRASTRUCTURE_ERROR. Fichero: cmd/console/console_main.go.
+
 ## 0.20.34 — 2026-11-28
 
 fix: is_enabled del agente acepta bool, numero y texto [id 55]

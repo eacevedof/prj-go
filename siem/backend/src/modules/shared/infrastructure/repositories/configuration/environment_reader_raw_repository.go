@@ -14,7 +14,7 @@ import (
 // version publicada en /api/v1: es la del CONTRATO (la misma que task-php). Al subirla, anotar el
 // cambio en changelog.md
 const (
-    APP_VERSION        = "0.20.34"
+    APP_VERSION        = "0.20.35"
     APP_VERSION_UPDATE = "2026-11-28"
 )
 

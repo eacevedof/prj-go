@@ -11,6 +11,7 @@ import (
     "siem-backend/src/core/boot"
     "siem-backend/src/core/config"
     "siem-backend/src/modules/shared/domain/enums"
+    "siem-backend/src/modules/shared/infrastructure/commands"
     "siem-backend/src/modules/shared/infrastructure/components/uuid"
     "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
 )
@@ -27,18 +28,22 @@ func ConsoleMainGetInstance(argv []string, commandConfigs []application.CommandC
     return &ConsoleMain{argv: argv, commandConfigs: commandConfigs}
 }
 
+// Exec un alias que no existe es un error de quien llama (sale con 1); un panic, uno inesperado (se loguea y sale con
+// 2). En los dos casos el mensaje va a stderr, tambien en produccion.
 func (m *ConsoleMain) Exec() {
     defer func() {
         if recovered := recover(); recovered != nil {
             err := fmt.Errorf("%v", recovered)
             m.printDebugError(err)
             m.logUnexpectedError(err)
+            fmt.Fprintln(os.Stderr, config.Tr(enums.SharedMessageEnum.AN_UNEXPECTED_ERROR_HAS_OCCURRED))
+            os.Exit(commands.EXIT_CODE_INFRASTRUCTURE_ERROR)
         }
     }()
 
     if err := m.invokeConsoleServiceWithArgs(); err != nil {
-        m.printDebugError(err)
-        m.logUnexpectedError(err)
+        fmt.Fprintln(os.Stderr, err.Error())
+        os.Exit(commands.EXIT_CODE_DOMAIN_ERROR)
     }
 }
 
