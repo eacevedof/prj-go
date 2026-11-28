@@ -1,7 +1,6 @@
 package runmigrations
 
 import (
-    "os"
     "path/filepath"
     "slices"
 
@@ -18,6 +17,7 @@ import (
 // migrations. Todos los pendientes de una ejecucion comparten batch (max(batch) + 1).
 // ./console run-migrations
 type RunMigrationsService struct {
+    migrationsFilesReaderDiskRepository *repositories.MigrationsFilesReaderDiskRepository
     runMigrationsReaderSqliteRepository *repositories.RunMigrationsReaderSqliteRepository
     runMigrationsWriterSqliteRepository *repositories.RunMigrationsWriterSqliteRepository
 
@@ -29,6 +29,7 @@ type RunMigrationsService struct {
 
 func RunMigrationsServiceGetInstance() *RunMigrationsService {
     return &RunMigrationsService{
+        migrationsFilesReaderDiskRepository: repositories.MigrationsFilesReaderDiskRepositoryGetInstance(),
         runMigrationsReaderSqliteRepository: repositories.RunMigrationsReaderSqliteRepositoryGetInstance(),
         runMigrationsWriterSqliteRepository: repositories.RunMigrationsWriterSqliteRepositoryGetInstance(),
     }
@@ -78,21 +79,16 @@ func (s *RunMigrationsService) createMigrationsTableIfDoesNotExist() error {
 }
 
 func (s *RunMigrationsService) loadMigrationsFiles() error {
-    dirEntries, err := os.ReadDir(boot.BootPathsEnum.PATH_MIGRATIONS)
+    sqlFileNames, err := s.migrationsFilesReaderDiskRepository.GetFileNamesByExtension(
+        boot.BootPathsEnum.PATH_MIGRATIONS, enums.MigrationsEnum.SQL_FILE_EXTENSION,
+    )
     if err != nil {
         return err
     }
-
-    var sqlFiles []string
-    for _, dirEntry := range dirEntries {
-        fileName := dirEntry.Name()
-        if dirEntry.IsDir() || filepath.Ext(fileName) != enums.MigrationsEnum.SQL_FILE_EXTENSION || fileName == enums.MigrationsEnum.CREATE_MIGRATIONS_TABLE_FILE {
-            continue
-        }
-        sqlFiles = append(sqlFiles, fileName)
-    }
-    slices.Sort(sqlFiles)
-    s.sqlMigrationsFiles = sqlFiles
+    // la que crea la tabla de control va aparte (createMigrationsTableIfDoesNotExist)
+    s.sqlMigrationsFiles = slices.DeleteFunc(sqlFileNames, func(sqlFileName string) bool {
+        return sqlFileName == enums.MigrationsEnum.CREATE_MIGRATIONS_TABLE_FILE
+    })
     return nil
 }
 

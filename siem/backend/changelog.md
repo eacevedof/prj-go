@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.46 — 2026-11-28
+
+refactor: la lectura de la carpeta de migraciones pasa a MigrationsFilesReaderDiskRepository [id 28]
+
+RunMigrationsService hacia os.ReadDir (E/S en el servicio). El repo de disco lista los .sql por nombre; el servicio aparta el de la tabla de control. Probado: ./console run-migrations sobre una BD vacia.
+
 ## 0.20.45 — 2026-11-28
 
 refactor: ToPrimitivesOrEmpty de proyecto y agente como metodo que acepta nil [id 19]
