@@ -3,6 +3,7 @@ package sendalertemail
 import (
     "errors"
     "html"
+    "strings"
 
     "siem-backend/src/core/config"
 
@@ -54,7 +55,7 @@ func (s *SendAlertEmailService) Invoke(sendAlertEmailDto *SendAlertEmailDto) (*S
     }
     s.funcMailer.SetSendmailPath(s.environmentReaderRawRepository.GetSendmailPath())
     s.funcMailer.SetFrom(emailFrom)
-    s.funcMailer.SetTitleFrom(appName + " (" + environment + ")")
+    s.funcMailer.SetTitleFrom(config.Tr(enums.AlertEmailFormatEnum.TITLE_FROM, appName, environment))
     s.funcMailer.AddTo(emailTo)
     s.funcMailer.SetSubject(s.getSubject(environment))
     s.funcMailer.SetContent(s.getHtmlBody())
@@ -80,7 +81,7 @@ func (s *SendAlertEmailService) failIfWrongInput() error {
 
 func (s *SendAlertEmailService) getSubject(environment string) string {
     subjectTag := enums.AlertEmailTypeEnum.SUBJECT_TAGS[s.sendAlertEmailDto.GetAlertType()]
-    return subjectTag + " (" + environment + ") " + s.getServerInfo() + " - " + s.sendAlertEmailDto.GetSubject()
+    return config.Tr(enums.AlertEmailFormatEnum.SUBJECT, subjectTag, environment, s.getServerInfo(), s.sendAlertEmailDto.GetSubject())
 }
 
 // getServerInfo "nombre (ip)" de la maquina. La alerta sale aunque no se sepa (excepcion del servicio de alerta, vault
@@ -92,23 +93,20 @@ func (s *SendAlertEmailService) getServerInfo() string {
     }
     serverIp, err := s.serverIdentifier.GetServerIp()
     if err != nil {
-        return serverName + " (" + err.Error() + ")"
+        return config.Tr(enums.AlertEmailFormatEnum.SERVER_INFO, serverName, err.Error())
     }
-    return serverName + " (" + serverIp + ")"
+    return config.Tr(enums.AlertEmailFormatEnum.SERVER_INFO, serverName, serverIp)
 }
 
 func (s *SendAlertEmailService) getHtmlBody() string {
     alertType := s.sendAlertEmailDto.GetAlertType()
-    heading := enums.AlertEmailTypeEnum.HEADINGS[alertType]
-    color := enums.AlertEmailTypeEnum.COLORS[alertType]
-    now := s.dateTimer.GetNowDtIntoTargetTz()
-    baseUrl := html.EscapeString(s.environmentReaderRawRepository.GetBaseUrl())
-    subject := html.EscapeString(s.sendAlertEmailDto.GetSubject())
-    details := html.EscapeString(s.sendAlertEmailDto.GetDetails())
-
-    return `
-            <h3 style="color:` + color + `;">[` + now + `] ` + heading + `: ` + subject + `</h3>
-            <p><a href="` + baseUrl + `" target="_blank">` + baseUrl + `</a></p>
-            <pre>` + details + `</pre>
-        `
+    // en una sola pasada (no config.Tr): un "{n}" dentro del asunto o del detalle no se vuelve a sustituir
+    return strings.NewReplacer(
+        "{0}", enums.AlertEmailTypeEnum.COLORS[alertType],
+        "{1}", s.dateTimer.GetNowDtIntoTargetTz(),
+        "{2}", enums.AlertEmailTypeEnum.HEADINGS[alertType],
+        "{3}", html.EscapeString(s.sendAlertEmailDto.GetSubject()),
+        "{4}", html.EscapeString(s.environmentReaderRawRepository.GetBaseUrl()),
+        "{5}", html.EscapeString(s.sendAlertEmailDto.GetDetails()),
+    ).Replace(enums.AlertEmailFormatEnum.HTML_BODY)
 }

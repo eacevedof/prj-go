@@ -2,6 +2,13 @@ package enums
 
 // AlertEmailTypeEnum tipos de email de alerta: cada uno con su etiqueta en el asunto, su cabecera y su color en el
 // cuerpo.
+const (
+    alertTypeError          = "error"
+    alertTypeSecurityThreat = "security_threat"
+    alertTypeWarning        = "warning"
+    alertTypeNotice         = "notice"
+)
+
 var AlertEmailTypeEnum = struct {
     ERROR           string
     SECURITY_THREAT string
@@ -12,27 +19,27 @@ var AlertEmailTypeEnum = struct {
     HEADINGS     map[string]string
     COLORS       map[string]string
 }{
-    ERROR:           "error",
-    SECURITY_THREAT: "security_threat",
-    WARNING:         "warning",
-    NOTICE:          "notice",
+    ERROR:           alertTypeError,
+    SECURITY_THREAT: alertTypeSecurityThreat,
+    WARNING:         alertTypeWarning,
+    NOTICE:          alertTypeNotice,
 
     SUBJECT_TAGS: map[string]string{
-        "error":           "[alert]",
-        "security_threat": "[alert]: Security Threat",
-        "warning":         "[warning]",
-        "notice":          "[notice]",
+        alertTypeError:          "[alert]",
+        alertTypeSecurityThreat: "[alert]: Security Threat",
+        alertTypeWarning:        "[warning]",
+        alertTypeNotice:         "[notice]",
     },
     HEADINGS: map[string]string{
-        "error":           "Error",
-        "security_threat": "Security Threat Alert",
-        "warning":         "Warning",
-        "notice":          "Notice",
+        alertTypeError:          "Error",
+        alertTypeSecurityThreat: "Security Threat Alert",
+        alertTypeWarning:        "Warning",
+        alertTypeNotice:         "Notice",
     },
     COLORS: map[string]string{
-        "error":           "#D60202",
-        "security_threat": "#D60202",
-        "warning":         "darkorange",
-        "notice":          "royalblue",
+        alertTypeError:          "#D60202",
+        alertTypeSecurityThreat: "#D60202",
+        alertTypeWarning:        "darkorange",
+        alertTypeNotice:         "royalblue",
     },
 }

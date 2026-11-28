@@ -61,18 +61,15 @@ func (r *AgentsWriterSqliteRepository) UpdateHostDataAndLastSeenById(agentEntity
 
 // UpdateAgentById lo que se edita desde el panel: nombre, latido y si esta activo (el token y el host no cambian).
 func (r *AgentsWriterSqliteRepository) UpdateAgentById(agentId int, agentName string, heartbeatIntervalSeconds int, isEnabled bool, updatedAt string) (int, error) {
-    isEnabledValue := 0
-    if isEnabled {
-        isEnabledValue = 1
-    }
+    // el driver guarda el bool como 1/0
     sql := fmt.Sprintf(`
         -- updateAgentById
         UPDATE `+"`app_agents`"+`
-        SET agent_name = ?, heartbeat_interval_seconds = %d, is_enabled = %d, updated_at = ?
+        SET agent_name = ?, heartbeat_interval_seconds = %d, is_enabled = ?, updated_at = ?
         WHERE 1=1
         AND id = %d
-        `, heartbeatIntervalSeconds, isEnabledValue, agentId)
-    return r.Execute(sql, agentName, updatedAt)
+        `, heartbeatIntervalSeconds, agentId)
+    return r.Execute(sql, agentName, isEnabled, updatedAt)
 }
 
 // UpdateApiTokenHashById token nuevo: el anterior deja de valer en el acto (AuthenticateAgent busca por este hash).

@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.51 — 2026-11-28
+
+refactor: literales de mailer, devops, downloads y agents a enums [id 20]
+
+AlertEmailFormatEnum para remitente, asunto y cuerpo (cuerpo sustituido en una sola pasada) y mapas de AlertEmailTypeEnum por constante; start/end de migraciones en MigrationsMessageEnum; prefijo de ocultos en DownloadsConstantsEnum; is_enabled sin 0/1 a mano (GetBoolOrDefault en la entidad, bool enlazado en el UPDATE). Probado por API: alta, is_enabled false/true/0/"1" y renovar token.
+
 ## 0.20.50 — 2026-11-28
 
 refactor: literales de los componentes y traits de shared a constantes y LogEnum [id 20]

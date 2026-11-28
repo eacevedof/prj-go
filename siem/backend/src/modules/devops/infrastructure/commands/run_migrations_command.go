@@ -3,6 +3,7 @@ package commands
 import (
     sharedcommands "siem-backend/src/modules/shared/infrastructure/commands"
 
+    "siem-backend/src/modules/devops/domain/enums"
     "siem-backend/src/modules/devops/application/runmigrations"
 )
 
@@ -20,7 +21,7 @@ func RunMigrationsCommandGetInstance(input []string) *RunMigrationsCommand {
 
 func (c *RunMigrationsCommand) Run() {
     const logTitle = "RunMigrationsCommand.Run"
-    c.LogDebugCli("start", logTitle)
+    c.LogDebugCli(enums.MigrationsMessageEnum.MIGRATIONS_STARTED, logTitle)
     runMigrationsResultDto, err := runmigrations.RunMigrationsServiceGetInstance().Invoke(
         runmigrations.RunMigrationsDtoFromPrimitives(map[string]any{}),
     )
@@ -30,5 +31,5 @@ func (c *RunMigrationsCommand) Run() {
     for _, message := range runMigrationsResultDto.GetMessages() {
         c.LogDebugCli(message, logTitle)
     }
-    c.LogDebugCli("end", logTitle)
+    c.LogDebugCli(enums.MigrationsMessageEnum.MIGRATIONS_ENDED, logTitle)
 }

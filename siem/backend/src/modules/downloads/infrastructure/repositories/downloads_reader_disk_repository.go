@@ -7,6 +7,7 @@ import (
     "os"
     "path/filepath"
     "sort"
+    "strings"
 
     "siem-backend/src/modules/downloads/domain/enums"
 )
@@ -32,7 +33,7 @@ func (r *DownloadsReaderDiskRepository) GetDownloadFiles(pathDownloads string) (
 
     downloadFiles := []map[string]any{}
     for _, dirEntry := range dirEntries {
-        if dirEntry.IsDir() || dirEntry.Name()[0] == '.' {
+        if dirEntry.IsDir() || strings.HasPrefix(dirEntry.Name(), enums.DownloadsConstantsEnum.HIDDEN_FILE_PREFIX) {
             continue
         }
         fileInfo, err := dirEntry.Info()

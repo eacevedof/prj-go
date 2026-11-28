@@ -2,6 +2,8 @@ package enums
 
 // MigrationsMessageEnum traza de RunMigrationsService ({0}... los rellena config.Tr).
 var MigrationsMessageEnum = struct {
+    MIGRATIONS_STARTED              string
+    MIGRATIONS_ENDED                string
     NO_MIGRATIONS_FILES_FOUND       string
     NO_MIGRATIONS_FILES_TO_BE_RAN   string
     MIGRATIONS_TABLE_ALREADY_EXISTS string
@@ -10,6 +12,8 @@ var MigrationsMessageEnum = struct {
     RUNNING_MIGRATION_X             string
     SAVED_MIGRATION_X               string
 }{
+    MIGRATIONS_STARTED:              "start",
+    MIGRATIONS_ENDED:                "end",
     NO_MIGRATIONS_FILES_FOUND:       "No migrations files found",
     NO_MIGRATIONS_FILES_TO_BE_RAN:   "No migrations files to be ran",
     MIGRATIONS_TABLE_ALREADY_EXISTS: "migrations table wont be created, already exists",

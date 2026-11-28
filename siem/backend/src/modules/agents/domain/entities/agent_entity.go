@@ -63,7 +63,7 @@ func AgentEntityFromPrimitives(primitives map[string]any) *AgentEntity {
         agentName:                sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.AGENT_NAME),
         apiTokenHash:             sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.API_TOKEN_HASH),
         heartbeatIntervalSeconds: sharedservices.GetIntOrDefault(primitives, enums.AgentsKeyEnum.HEARTBEAT_INTERVAL_SECONDS, DEFAULT_HEARTBEAT_INTERVAL_SECONDS),
-        isEnabled:                sharedservices.GetIntOrDefault(primitives, enums.AgentsKeyEnum.IS_ENABLED, 1) == 1,
+        isEnabled:                sharedservices.GetBoolOrDefault(primitives, enums.AgentsKeyEnum.IS_ENABLED, true),
         hostName:                 sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_NAME),
         hostOs:                   sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_OS),
         hostIp:                   sharedservices.GetTrimmedString(primitives, enums.AgentsKeyEnum.HOST_IP),
