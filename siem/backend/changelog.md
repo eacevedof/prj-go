@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.28 — 2026-11-28
+
+refactor: MonitorsView se parte en MonitorsTableView y MonitorFormDialogView [id 35]
+
+Tabla y filtros por un lado; modal de alta y edicion por otro (patron ProjectsTableView + ProjectFormView): Editar pasa por MonitorsEventEnum.EDIT_MONITOR_REQUESTED, que atiende UpdateMonitorController. Mismos ids del DOM y mismo comportamiento; los controllers de Monitors usan las dos vistas. MonitorsView queda como fachada transitoria para main.js y Menu (LoadMenuController, RunMenuActionController).
+
 ## 0.20.27 — 2026-11-28
 
 refactor: EventsFiltersDto pasa a AbstractEventsFiltersDto [id 23]

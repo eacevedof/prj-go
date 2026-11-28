@@ -4,7 +4,7 @@ import { MonitorsEventEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsEve
 import { MonitorsMessageEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsMessageEnum.js";
 import { FilterMonitorsDto } from "/js/Modules/Monitors/Application/FilterMonitors/FilterMonitorsDto.js";
 import { FilterMonitorsService } from "/js/Modules/Monitors/Application/FilterMonitors/FilterMonitorsService.js";
-import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+import { MonitorsTableView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsTableView.js";
 
 /**
  * Tabla de monitores del detalle de un proyecto: la pinta cada vez que llega la lista (MONITORS_LISTED, tambien en el
@@ -14,12 +14,12 @@ import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/Monitors
 export class FilterMonitorsController {
 
     #subscriber;
-    #monitorsView;
+    #monitorsTableView;
     #monitors = [];
 
     constructor() {
         this.#subscriber = Subscriber.getInstance();
-        this.#monitorsView = MonitorsView.getInstance();
+        this.#monitorsTableView = MonitorsTableView.getInstance();
     }
 
     /**
@@ -32,7 +32,7 @@ export class FilterMonitorsController {
     init() {
         this.#subscriber.subscribe(MonitorsEventEnum.MONITORS_LISTED, (request) => {
             this.#monitors = Array.isArray(request.monitors) ? request.monitors : [];
-            this.invoke({ filters: this.#monitorsView.getFilters() });
+            this.invoke({ filters: this.#monitorsTableView.getFilters() });
         });
         this.#subscriber.subscribe(MonitorsEventEnum.MONITORS_FILTERS_CHANGED, (request) => this.invoke(request));
     }
@@ -51,11 +51,11 @@ export class FilterMonitorsController {
                     monitorEnabled: request.filters?.monitorEnabled,
                 })
             );
-            this.#monitorsView.renderFilteredMonitors(filterMonitorsResultDto.getFilteredMonitors());
+            this.#monitorsTableView.renderFilteredMonitors(filterMonitorsResultDto.getFilteredMonitors());
         }
         catch (error) {
             console.error("FilterMonitorsController.invoke", error);
-            this.#monitorsView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            this.#monitorsTableView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }

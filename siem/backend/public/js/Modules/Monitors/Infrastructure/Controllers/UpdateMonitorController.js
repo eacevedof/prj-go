@@ -12,12 +12,14 @@ import { MonitorsMessageEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsM
 import { MonitorsTextEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsTextEnum.js";
 import { UpdateMonitorDto } from "/js/Modules/Monitors/Application/UpdateMonitor/UpdateMonitorDto.js";
 import { UpdateMonitorService } from "/js/Modules/Monitors/Application/UpdateMonitor/UpdateMonitorService.js";
-import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+import { MonitorFormDialogView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorFormDialogView.js";
+import { MonitorsTableView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsTableView.js";
 import { MonitorsException } from "/js/Modules/Monitors/Domain/Exceptions/MonitorsException.js";
 
 /**
- * Cambio de un monitor: desde el formulario (editar) o desde la tabla (activar / desactivar, isFromTable). Los errores
- * se pintan donde se pidio el cambio: en el formulario o encima de la tabla.
+ * Cambio de un monitor: desde el formulario (editar; "Editar" de la tabla abre el modal, EDIT_MONITOR_REQUESTED) o
+ * desde la tabla (activar / desactivar, isFromTable). Los errores se pintan donde se pidio el cambio: en el formulario
+ * o encima de la tabla.
  */
 export class UpdateMonitorController {
 
@@ -26,7 +28,8 @@ export class UpdateMonitorController {
     #subscriber;
     #textFormatter;
     #navigationView;
-    #monitorsView;
+    #monitorFormDialogView;
+    #monitorsTableView;
 
     constructor() {
         this.#dispatcher = Dispatcher.getInstance();
@@ -34,7 +37,8 @@ export class UpdateMonitorController {
         this.#subscriber = Subscriber.getInstance();
         this.#textFormatter = TextFormatter.getInstance();
         this.#navigationView = NavigationView.getInstance();
-        this.#monitorsView = MonitorsView.getInstance();
+        this.#monitorFormDialogView = MonitorFormDialogView.getInstance();
+        this.#monitorsTableView = MonitorsTableView.getInstance();
     }
 
     /**
@@ -45,6 +49,7 @@ export class UpdateMonitorController {
     }
 
     init() {
+        this.#subscriber.subscribe(MonitorsEventEnum.EDIT_MONITOR_REQUESTED, (request) => this.#monitorFormDialogView.openEditDialog(request.monitor));
         this.#subscriber.subscribe(MonitorsEventEnum.UPDATE_MONITOR_REQUESTED, (request) => this.invoke(request));
     }
 
@@ -53,13 +58,13 @@ export class UpdateMonitorController {
      */
     async invoke(request) {
         const isFromTable = request.isFromTable === true;
-        if (!isFromTable) this.#monitorsView.renderBusy();
+        if (!isFromTable) this.#monitorFormDialogView.renderBusy();
         try {
             const updateMonitorResultDto = await UpdateMonitorService.getInstance().invoke(
                 UpdateMonitorDto.fromPrimitives({ ...request, dashboardToken: this.#sessionStorer.getDashboardToken() })
             );
             if (!isFromTable) {
-                this.#monitorsView.renderSaved(
+                this.#monitorFormDialogView.renderSaved(
                     this.#textFormatter.getFormatted(MonitorsTextEnum.MONITOR_UPDATED, updateMonitorResultDto.getMonitorName())
                 );
             }
@@ -75,13 +80,13 @@ export class UpdateMonitorController {
                 console.error("UpdateMonitorController.invoke", error);
             }
             if (isFromTable) {
-                this.#monitorsView.renderErrors(errors);
+                this.#monitorsTableView.renderErrors(errors);
                 return;
             }
-            this.#monitorsView.renderFormErrors(errors);
+            this.#monitorFormDialogView.renderFormErrors(errors);
         }
         finally {
-            if (!isFromTable) this.#monitorsView.renderIdle();
+            if (!isFromTable) this.#monitorFormDialogView.renderIdle();
         }
     }
 }

@@ -10,7 +10,8 @@ import { MonitorsEventEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsEve
 import { MonitorsMessageEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsMessageEnum.js";
 import { DeleteMonitorDto } from "/js/Modules/Monitors/Application/DeleteMonitor/DeleteMonitorDto.js";
 import { DeleteMonitorService } from "/js/Modules/Monitors/Application/DeleteMonitor/DeleteMonitorService.js";
-import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+import { MonitorFormDialogView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorFormDialogView.js";
+import { MonitorsTableView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsTableView.js";
 import { MonitorsException } from "/js/Modules/Monitors/Domain/Exceptions/MonitorsException.js";
 
 /**
@@ -22,14 +23,16 @@ export class DeleteMonitorController {
     #sessionStorer;
     #subscriber;
     #navigationView;
-    #monitorsView;
+    #monitorFormDialogView;
+    #monitorsTableView;
 
     constructor() {
         this.#dispatcher = Dispatcher.getInstance();
         this.#sessionStorer = SessionStorer.getInstance();
         this.#subscriber = Subscriber.getInstance();
         this.#navigationView = NavigationView.getInstance();
-        this.#monitorsView = MonitorsView.getInstance();
+        this.#monitorFormDialogView = MonitorFormDialogView.getInstance();
+        this.#monitorsTableView = MonitorsTableView.getInstance();
     }
 
     /**
@@ -55,7 +58,7 @@ export class DeleteMonitorController {
                 })
             );
             // si se estaba editando ese monitor, el formulario no puede quedarse apuntando a uno que ya no existe
-            this.#monitorsView.resetForm();
+            this.#monitorFormDialogView.resetForm();
             this.#navigationView.renderCurrentScreen();
         }
         catch (error) {
@@ -64,11 +67,11 @@ export class DeleteMonitorController {
                 return;
             }
             if (error instanceof MonitorsException) {
-                this.#monitorsView.renderErrors(error.getErrors());
+                this.#monitorsTableView.renderErrors(error.getErrors());
                 return;
             }
             console.error("DeleteMonitorController.invoke", error);
-            this.#monitorsView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            this.#monitorsTableView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }

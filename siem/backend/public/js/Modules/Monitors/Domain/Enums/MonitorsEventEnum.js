@@ -3,6 +3,8 @@ export const MonitorsEventEnum = Object.freeze({
     CREATE_MONITOR_REQUESTED: "monitors.create-monitor-requested",
     // {monitorUuid, ...campos del formulario}: editar, o activar/desactivar desde la tabla
     UPDATE_MONITOR_REQUESTED: "monitors.update-monitor-requested",
+    // {monitor}: "Editar" de la tabla (MonitorsTableView); UpdateMonitorController abre el modal con ese monitor
+    EDIT_MONITOR_REQUESTED: "monitors.edit-monitor-requested",
     // {monitorUuid}: ya confirmado en la tabla (segundo clic)
     DELETE_MONITOR_REQUESTED: "monitors.delete-monitor-requested",
     // {monitors}: llego la lista del proyecto (ListMonitorsController); FilterMonitorsController pinta la tabla

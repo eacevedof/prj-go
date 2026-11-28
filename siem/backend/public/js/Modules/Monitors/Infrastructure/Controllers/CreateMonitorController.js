@@ -15,7 +15,7 @@ import { MonitorsMessageEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsM
 import { MonitorsTextEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsTextEnum.js";
 import { CreateMonitorDto } from "/js/Modules/Monitors/Application/CreateMonitor/CreateMonitorDto.js";
 import { CreateMonitorService } from "/js/Modules/Monitors/Application/CreateMonitor/CreateMonitorService.js";
-import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+import { MonitorFormDialogView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorFormDialogView.js";
 import { MonitorsException } from "/js/Modules/Monitors/Domain/Exceptions/MonitorsException.js";
 
 /**
@@ -30,7 +30,7 @@ export class CreateMonitorController {
     #subscriber;
     #textFormatter;
     #navigationView;
-    #monitorsView;
+    #monitorFormDialogView;
 
     constructor() {
         this.#dispatcher = Dispatcher.getInstance();
@@ -38,7 +38,7 @@ export class CreateMonitorController {
         this.#subscriber = Subscriber.getInstance();
         this.#textFormatter = TextFormatter.getInstance();
         this.#navigationView = NavigationView.getInstance();
-        this.#monitorsView = MonitorsView.getInstance();
+        this.#monitorFormDialogView = MonitorFormDialogView.getInstance();
     }
 
     /**
@@ -51,7 +51,7 @@ export class CreateMonitorController {
     init() {
         this.#subscriber.subscribe(MonitorsEventEnum.CREATE_MONITOR_REQUESTED, (request) => this.invoke(request));
         this.#subscriber.subscribe(AgentsEventEnum.CREATE_MONITOR_REQUESTED, (request) => {
-            this.#monitorsView.openCreateDialogInAgent(String(request.agentUuid ?? ""), String(request.agentName ?? ""));
+            this.#monitorFormDialogView.openCreateDialogInAgent(String(request.agentUuid ?? ""), String(request.agentName ?? ""));
         });
     }
 
@@ -59,21 +59,21 @@ export class CreateMonitorController {
      * @param {Object} request los campos del formulario (ver CreateMonitorDto) + projectUuid
      */
     async invoke(request) {
-        this.#monitorsView.renderBusy();
+        this.#monitorFormDialogView.renderBusy();
         try {
             const createMonitorResultDto = await CreateMonitorService.getInstance().invoke(
                 CreateMonitorDto.fromPrimitives({ ...request, dashboardToken: this.#sessionStorer.getDashboardToken() })
             );
             // en la pantalla Monitores (todos los proyectos) se queda en ella: el monitor sale en la lista repintada
             if (this.#navigationView.getRoute().screen === ScreenEnum.MONITORS) {
-                this.#monitorsView.renderSaved("");
+                this.#monitorFormDialogView.renderSaved("");
                 this.#navigationView.renderCurrentScreen();
                 return;
             }
             // en el resto: el alta para todos puede ser en otro proyecto (desplegable del modal): se va a el, donde el
             // monitor ya sale en su tabla (el aviso solo queda si es el mismo proyecto: cambiar de proyecto limpia avisos)
             this.#navigationView.goToProjectDetail(request.projectUuid);
-            this.#monitorsView.renderSaved(
+            this.#monitorFormDialogView.renderSaved(
                 this.#textFormatter.getFormatted(MonitorsTextEnum.MONITOR_CREATED, createMonitorResultDto.getMonitorName())
             );
         }
@@ -83,14 +83,14 @@ export class CreateMonitorController {
                 return;
             }
             if (error instanceof MonitorsException) {
-                this.#monitorsView.renderFormErrors(error.getErrors());
+                this.#monitorFormDialogView.renderFormErrors(error.getErrors());
                 return;
             }
             console.error("CreateMonitorController.invoke", error);
-            this.#monitorsView.renderFormErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            this.#monitorFormDialogView.renderFormErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
         }
         finally {
-            this.#monitorsView.renderIdle();
+            this.#monitorFormDialogView.renderIdle();
         }
     }
 }

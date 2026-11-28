@@ -11,7 +11,8 @@ import { MonitorsEventEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsEve
 import { MonitorsMessageEnum } from "/js/Modules/Monitors/Domain/Enums/MonitorsMessageEnum.js";
 import { ListMonitorsDto } from "/js/Modules/Monitors/Application/ListMonitors/ListMonitorsDto.js";
 import { ListMonitorsService } from "/js/Modules/Monitors/Application/ListMonitors/ListMonitorsService.js";
-import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+import { MonitorFormDialogView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorFormDialogView.js";
+import { MonitorsTableView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsTableView.js";
 import { MonitorsException } from "/js/Modules/Monitors/Domain/Exceptions/MonitorsException.js";
 
 /**
@@ -24,13 +25,15 @@ export class ListMonitorsController {
     #dispatcher;
     #sessionStorer;
     #subscriber;
-    #monitorsView;
+    #monitorFormDialogView;
+    #monitorsTableView;
 
     constructor() {
         this.#dispatcher = Dispatcher.getInstance();
         this.#sessionStorer = SessionStorer.getInstance();
         this.#subscriber = Subscriber.getInstance();
-        this.#monitorsView = MonitorsView.getInstance();
+        this.#monitorFormDialogView = MonitorFormDialogView.getInstance();
+        this.#monitorsTableView = MonitorsTableView.getInstance();
     }
 
     /**
@@ -43,10 +46,14 @@ export class ListMonitorsController {
     init() {
         this.#subscriber.subscribe(SharedEventEnum.SCREEN_REQUESTED, (request) => {
             if (request.screen !== ScreenEnum.PROJECT_DETAIL) return;
-            this.#monitorsView.renderProject(request.pathParam ?? "");
+            this.#monitorsTableView.renderProject(request.pathParam ?? "");
+            this.#monitorFormDialogView.renderProject(request.pathParam ?? "");
             this.invoke({ projectUuid: request.pathParam });
         });
-        this.#subscriber.subscribe(SessionEventEnum.USER_LOGGED_OUT, () => this.#monitorsView.renderProject(""));
+        this.#subscriber.subscribe(SessionEventEnum.USER_LOGGED_OUT, () => {
+            this.#monitorsTableView.renderProject("");
+            this.#monitorFormDialogView.renderProject("");
+        });
     }
 
     /**
@@ -60,7 +67,8 @@ export class ListMonitorsController {
                     projectUuid: request.projectUuid,
                 })
             );
-            this.#monitorsView.renderMonitors(listMonitorsResultDto.getMonitors());
+            this.#monitorsTableView.renderMonitors(listMonitorsResultDto.getMonitors());
+            this.#monitorFormDialogView.renderMonitors(listMonitorsResultDto.getMonitors());
             this.#dispatcher.dispatch(MonitorsEventEnum.MONITORS_LISTED, { monitors: listMonitorsResultDto.getMonitors() });
         }
         catch (error) {
@@ -69,11 +77,11 @@ export class ListMonitorsController {
                 return;
             }
             if (error instanceof MonitorsException) {
-                this.#monitorsView.renderErrors(error.getErrors());
+                this.#monitorsTableView.renderErrors(error.getErrors());
                 return;
             }
             console.error("ListMonitorsController.invoke", error);
-            this.#monitorsView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            this.#monitorsTableView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
         }
     }
 }
