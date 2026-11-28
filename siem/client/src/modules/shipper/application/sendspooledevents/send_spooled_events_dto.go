@@ -1,8 +1,10 @@
 package sendspooledevents
 
-import sharedservices "siem-client/src/modules/shared/domain/services"
+import (
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
-const MAX_BATCHES_DEFAULT = 20
+    "siem-client/src/modules/shipper/domain/enums"
+)
 
 type SendSpooledEventsDto struct {
     // lotes como mucho por pasada: con el backend recien vuelto, el spool se vacia en varias pasadas sin saturarlo
@@ -12,7 +14,7 @@ type SendSpooledEventsDto struct {
 func SendSpooledEventsDtoFromPrimitives(primitives map[string]any) *SendSpooledEventsDto {
     maxBatches := sharedservices.GetInt(primitives, "maxBatches")
     if maxBatches < 1 {
-        maxBatches = MAX_BATCHES_DEFAULT
+        maxBatches = enums.ShipperLimitEnum.MAX_BATCHES_DEFAULT
     }
     return &SendSpooledEventsDto{maxBatches: maxBatches}
 }

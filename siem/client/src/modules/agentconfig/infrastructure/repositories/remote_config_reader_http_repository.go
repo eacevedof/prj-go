@@ -1,6 +1,7 @@
 package repositories
 
 import (
+    sharedenums "siem-client/src/modules/shared/domain/enums"
     "siem-client/src/modules/shared/infrastructure/components/jsonposter"
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
 )
@@ -21,6 +22,6 @@ func RemoteConfigReaderHttpRepositoryGetInstance() *RemoteConfigReaderHttpReposi
 
 // GetRemoteConfigResponse codigo HTTP y body. error = no hubo respuesta (red, DNS, timeout).
 func (r *RemoteConfigReaderHttpRepository) GetRemoteConfigResponse(agentConfigUrl string, apiToken string) (int, string, error) {
-    userAgent := r.environmentReaderRawRepository.GetAppName() + "/" + r.environmentReaderRawRepository.GetAppVersion()
+    userAgent := r.environmentReaderRawRepository.GetAppName() + sharedenums.UserAgentEnum.NAME_VERSION_SEPARATOR + r.environmentReaderRawRepository.GetAppVersion()
     return r.jsonPoster.GetJson(agentConfigUrl, apiToken, userAgent)
 }

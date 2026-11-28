@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.14 — 2026-11-28
+
+refactor: shipper y logs: ServerIdentifier con errores, Logger sin configuracion, LogTrait con enums y colores [ids 2, 9, 10, 19, 20, 24, 25]
+
+ServerIdentifier devuelve (valor, error); el shipper los propaga y LogTrait cae al nombre o a ?. Logger ya no lee configuration (la ruta la pasa quien llama). LogTrait: LogEnum, CONSOLE_DATE_TIME, CliColorTrait y getMixedAsString como metodo. Shipper: s.sendSpooledEventsDto, ExceptionEnum CODE_ACCEPTED/BAD_REQUEST/UNAUTHORIZED, ShipperLimitEnum, ShipperBatchEnum, BACKEND_REJECTED_BATCH, UserAgentEnum, comentario sharedservices.Tr.
+
 ## 0.6.13 — 2026-11-28
 
 refactor: spool, estado y .env con enums; errores del .env y de Setenv propagados [ids 13, 20]

@@ -6,6 +6,7 @@ import (
     "strconv"
     "time"
 
+    sharedenums "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/components/server"
     "siem-client/src/modules/shared/infrastructure/components/uuid"
@@ -20,8 +21,6 @@ import (
     "siem-client/src/modules/shipper/infrastructure/repositories"
     "siem-client/src/modules/shipper/domain/exceptions"
 )
-
-const responseBodyMaxLengthInError = 300
 
 // SendSpooledEventsService vacia el spool hacia el backend, del lote mas antiguo al mas nuevo:
 //   - 202: el backend lo tiene; se borra del spool.
@@ -82,7 +81,7 @@ func (s *SendSpooledEventsService) Invoke(sendSpooledEventsDto *SendSpooledEvent
     }
     batchUuids = batchUuids[droppedBatches:]
 
-    for _, batchUuid := range batchUuids[:min(len(batchUuids), sendSpooledEventsDto.GetMaxBatches())] {
+    for _, batchUuid := range batchUuids[:min(len(batchUuids), s.sendSpooledEventsDto.GetMaxBatches())] {
         if err := s.sendSpoolBatch(batchUuid); err != nil {
             return nil, err
         }
@@ -95,7 +94,7 @@ func (s *SendSpooledEventsService) Invoke(sendSpooledEventsDto *SendSpooledEvent
             return nil, err
         }
         if isHeartbeatDue {
-            if err := s.sendIngestBatch(s.uuidGenerator.GetUniqueIdWithPrefix("hb-"), []map[string]any{}); err != nil {
+            if err := s.sendIngestBatch(s.uuidGenerator.GetUniqueIdWithPrefix(enums.ShipperBatchEnum.HEARTBEAT_ID_PREFIX), []map[string]any{}); err != nil {
                 return nil, err
             }
             isHeartbeatSent = 1
@@ -150,19 +149,29 @@ func (s *SendSpooledEventsService) sendSpoolBatch(batchUuid string) error {
 }
 
 // errBatchRejected senal interna (no sale del servicio): el backend contesto 400 a este lote.
-var errBatchRejected = exceptions.ServiceUnavailableCustom("batch rejected")
+var errBatchRejected = exceptions.ServiceUnavailableCustom(enums.ShipperMessageEnum.BACKEND_REJECTED_BATCH)
 
+// sendIngestBatch error tambien si el sistema no da el nombre de la maquina o la ruta del binario (viajan en cada
+// lote): sin ellos el backend no sabria de que agente es.
 func (s *SendSpooledEventsService) sendIngestBatch(batchUuid string, events []map[string]any) error {
+    hostName, err := s.serverIdentifier.GetServerName()
+    if err != nil {
+        return err
+    }
+    clientPath, err := s.serverIdentifier.GetExecutablePath()
+    if err != nil {
+        return err
+    }
     statusCode, responseBody, err := s.ingestBatchesWriterHttpRepository.SendIngestBatch(
         s.GetSiemEndpointUrl(),
         s.GetSiemApiToken(),
         map[string]any{
             enums.ShipperKeyEnum.BATCH_UUID: batchUuid,
             enums.ShipperKeyEnum.AGENT: map[string]any{
-                enums.ShipperKeyEnum.HOST_NAME:      s.serverIdentifier.GetServerName(),
+                enums.ShipperKeyEnum.HOST_NAME:      hostName,
                 enums.ShipperKeyEnum.HOST_OS:        runtime.GOOS,
                 enums.ShipperKeyEnum.CLIENT_VERSION: s.environmentReaderRawRepository.GetAppVersion(),
-                enums.ShipperKeyEnum.CLIENT_PATH:    s.serverIdentifier.GetExecutablePath(),
+                enums.ShipperKeyEnum.CLIENT_PATH:    clientPath,
             },
             enums.ShipperKeyEnum.EVENTS: events,
         },
@@ -172,11 +181,11 @@ func (s *SendSpooledEventsService) sendIngestBatch(batchUuid string, events []ma
     }
 
     switch statusCode {
-    case 202:
+    case sharedenums.ExceptionEnum.CODE_ACCEPTED:
         return s.saveLastSentAt()
-    case 400:
+    case sharedenums.ExceptionEnum.CODE_BAD_REQUEST:
         return errBatchRejected
-    case 401:
+    case sharedenums.ExceptionEnum.CODE_UNAUTHORIZED:
         return exceptions.UnauthorizedCustom(enums.ShipperMessageEnum.BACKEND_REJECTED_API_TOKEN)
     }
     return exceptions.ServiceUnavailableCustom(sharedservices.Tr(
@@ -202,8 +211,8 @@ func (s *SendSpooledEventsService) saveLastSentAt() error {
 
 func (s *SendSpooledEventsService) getTruncated(text string) string {
     runes := []rune(text)
-    if len(runes) <= responseBodyMaxLengthInError {
+    if len(runes) <= enums.ShipperLimitEnum.RESPONSE_BODY_MAX_LENGTH_IN_ERROR {
         return text
     }
-    return string(runes[:responseBodyMaxLengthInError])
+    return string(runes[:enums.ShipperLimitEnum.RESPONSE_BODY_MAX_LENGTH_IN_ERROR])
 }

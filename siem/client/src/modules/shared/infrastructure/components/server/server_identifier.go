@@ -6,45 +6,42 @@ import (
     "path/filepath"
 )
 
-// ServerIdentifier nombre e ip de la maquina que ejecuta la app.
+// ServerIdentifier nombre e ip de la maquina que ejecuta la app. Si el sistema no los da, devuelve el error: quien
+// llama decide si es grave.
 type ServerIdentifier struct{}
 
 func GetInstance() *ServerIdentifier {
     return &ServerIdentifier{}
 }
 
-func (s *ServerIdentifier) GetServerName() string {
-    hostname, err := os.Hostname()
-    if err != nil {
-        return ""
-    }
-    return hostname
+func (s *ServerIdentifier) GetServerName() (string, error) {
+    return os.Hostname()
 }
 
-// GetServerIp la primera IPv4 del hostname, o el propio nombre si no se resuelve.
-func (s *ServerIdentifier) GetServerIp() string {
-    serverName := s.GetServerName()
+// GetServerIp la primera IPv4 del hostname, o el propio nombre si no tiene ninguna. error si el nombre no se resuelve.
+func (s *ServerIdentifier) GetServerIp() (string, error) {
+    serverName, err := s.GetServerName()
+    if err != nil {
+        return "", err
+    }
     addresses, err := net.LookupHost(serverName)
     if err != nil {
-        return serverName
+        return "", err
     }
     for _, address := range addresses {
         if ip := net.ParseIP(address); ip != nil && ip.To4() != nil {
-            return address
+            return address, nil
         }
     }
-    return serverName
+    return serverName, nil
 }
 
-// GetExecutablePath ruta absoluta del binario que se esta ejecutando (symlinks resueltos), o "" si el SO no la da.
-// Viaja al backend para que el panel diga donde desinstalar el agente.
-func (s *ServerIdentifier) GetExecutablePath() string {
+// GetExecutablePath ruta absoluta del binario que se esta ejecutando (symlinks resueltos). Viaja al backend para que
+// el panel diga donde desinstalar el agente.
+func (s *ServerIdentifier) GetExecutablePath() (string, error) {
     executable, err := os.Executable()
     if err != nil {
-        return ""
+        return "", err
     }
-    if resolved, err := filepath.EvalSymlinks(executable); err == nil {
-        return resolved
-    }
-    return executable
+    return filepath.EvalSymlinks(executable)
 }

@@ -30,3 +30,10 @@ var ShipperStateFileEnum = struct {
 }{
     SHIPPER: "shipper.json",
 }
+
+// ShipperBatchEnum el lote vacio del latido: su batch_uuid lleva este prefijo (los de los colectores, SpoolEnum).
+var ShipperBatchEnum = struct {
+    HEARTBEAT_ID_PREFIX string
+}{
+    HEARTBEAT_ID_PREFIX: "hb-",
+}
