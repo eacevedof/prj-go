@@ -47,6 +47,7 @@ type CollectInfraVersionsService struct {
     processesReaderProcRepository           *connectionsrepositories.ProcessesReaderProcRepository
     connectionEntitiesBuilder               *connectionsservices.ConnectionEntitiesBuilder
     containersReaderSocketRepository        *dockerrepositories.ContainersReaderSocketRepository
+    dockerEngineReaderSocketRepository      *dockerrepositories.DockerEngineReaderSocketRepository
     executableOwnershipReaderDiskRepository *repositories.ExecutableOwnershipReaderDiskRepository
     programVersionReaderExecRepository      *repositories.ProgramVersionReaderExecRepository
     processCgroupReaderProcRepository       *repositories.ProcessCgroupReaderProcRepository
@@ -88,6 +89,7 @@ func CollectInfraVersionsServiceGetInstance() *CollectInfraVersionsService {
         processesReaderProcRepository:           connectionsrepositories.ProcessesReaderProcRepositoryGetInstance(),
         connectionEntitiesBuilder:               connectionsservices.ConnectionEntitiesBuilderGetInstance(),
         containersReaderSocketRepository:        dockerrepositories.ContainersReaderSocketRepositoryGetInstance(),
+        dockerEngineReaderSocketRepository:      dockerrepositories.DockerEngineReaderSocketRepositoryGetInstance(),
         executableOwnershipReaderDiskRepository: repositories.ExecutableOwnershipReaderDiskRepositoryGetInstance(),
         programVersionReaderExecRepository:      repositories.ProgramVersionReaderExecRepositoryGetInstance(),
         processCgroupReaderProcRepository:       repositories.ProcessCgroupReaderProcRepositoryGetInstance(),
@@ -239,7 +241,7 @@ func (s *CollectInfraVersionsService) loadSystemAndDockerComponents(previousComp
     }
 
     socketPath := s.agentConfigEntity.GetDockerConfigEntity().GetSocketPath()
-    engineVersion, err := s.containersReaderSocketRepository.GetEngineVersion(socketPath)
+    engineVersion, err := s.dockerEngineReaderSocketRepository.GetEngineVersion(socketPath)
     var inspects []map[string]any
     var unreadContainerNames []string
     if err == nil {
@@ -247,7 +249,7 @@ func (s *CollectInfraVersionsService) loadSystemAndDockerComponents(previousComp
     }
     if err != nil {
         // sin socket no hay Docker en esta maquina: no es un aviso, simplemente no hay piezas de Docker
-        if s.containersReaderSocketRepository.IsSocketPresent(socketPath) {
+        if s.dockerEngineReaderSocketRepository.IsSocketPresent(socketPath) {
             s.dockerWarning = sharedservices.Tr(enums.InfraVersionsMessageEnum.DOCKER_UNAVAILABLE_X, err.Error())
             s.componentEntities = append(s.componentEntities, s.previousInfraComponentsSelector.GetDockerManagedEntities(previousComponents)...)
         }

@@ -2,11 +2,8 @@ package repositories
 
 import (
     "encoding/json"
-    "errors"
     "fmt"
-    "io/fs"
     "net/url"
-    "os"
     "strconv"
     "strings"
     "sync"
@@ -19,8 +16,9 @@ import (
     "siem-client/src/modules/docker/domain/entities"
 )
 
-// ContainersReaderSocketRepository contenedores, sus recursos, sus logs y la version del motor, de la API de Docker
-// por el socket (solo GET). Lo usan los colectores de Docker y el inventario de versiones (infraversions).
+// ContainersReaderSocketRepository contenedores, sus recursos y sus logs, de la API de Docker por el socket (solo
+// GET). Lo usan los colectores de Docker y el inventario de versiones (infraversions). El motor (socket y version):
+// DockerEngineReaderSocketRepository.
 type ContainersReaderSocketRepository struct{}
 
 // inspectMaxAge un inspect cacheado se pide de nuevo como tarde a este tiempo, aunque su resumen no haya cambiado
@@ -44,13 +42,6 @@ var (
 
 func ContainersReaderSocketRepositoryGetInstance() *ContainersReaderSocketRepository {
     return &ContainersReaderSocketRepository{}
-}
-
-// IsSocketPresent sin socket no hay Docker en esta maquina (no es un error: simplemente no hay contenedores). Un
-// fallo de stat que no sea "no existe" (permisos) cuenta como presente: Docker esta, pero no responde.
-func (r *ContainersReaderSocketRepository) IsSocketPresent(socketPath string) bool {
-    _, err := os.Stat(socketPath)
-    return !errors.Is(err, fs.ErrNotExist)
 }
 
 // GetAllContainerEntities todos los contenedores (tambien los parados) y los ids de los que no se han podido
@@ -85,20 +76,6 @@ func (r *ContainersReaderSocketRepository) GetRunningContainerInspects(socketPat
         skippedContainerNames = append(skippedContainerNames, r.getSummaryContainerName(containerSummary, r.getSummaryContainerId(containerSummary)))
     }
     return inspects, skippedContainerNames, nil
-}
-
-// GetEngineVersion la version del motor de Docker (GET /version: "27.3.1").
-func (r *ContainersReaderSocketRepository) GetEngineVersion(socketPath string) (string, error) {
-    body, err := dockersocket.GetInstance(socketPath).GetBody(enums.DockerApiPathEnum.VERSION)
-    if err != nil {
-        return "", err
-    }
-    versionInfo := map[string]any{}
-    if err := json.Unmarshal(body, &versionInfo); err != nil {
-        return "", err
-    }
-    version, _ := versionInfo[enums.DockerInspectKeyEnum.VERSION].(string)
-    return version, nil
 }
 
 // GetContainerRawStats una muestra (one-shot: no espera al segundo de muestreo de docker stats).

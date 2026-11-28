@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.36 — 2026-11-28
+
+refactor: DockerEngineReaderSocketRepository para el socket y la version del motor [id 31]
+
+IsSocketPresent y GetEngineVersion salen de ContainersReaderSocketRepository a su propio repo; los usa CollectInfraVersionsService.
+
 ## 0.6.35 — 2026-11-28
 
 refactor: fallos parciales de los colectores de Docker anotados en el resultado [id 26]
