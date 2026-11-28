@@ -16,6 +16,26 @@ import (
     "siem-backend/src/modules/shared/domain/enums"
 )
 
+// cabeceras MIME del email y de sus partes (RFC 2045/2046)
+const (
+    mimeVersionHeader           = "MIME-Version: 1.0"
+    htmlContentTypeHeader       = "Content-Type: text/html; charset=\"UTF-8\""
+    htmlPartContentTypeHeader   = "Content-Type: text/html; charset=UTF-8"
+    multipartContentTypeHeader  = "Content-Type: multipart/mixed; boundary=\"%s\""
+    attachmentContentTypeHeader = "Content-Type: %s; name=\"%s\""
+    encoding8bitHeader          = "Content-Transfer-Encoding: 8bit"
+    encoding7bitHeader          = "Content-Transfer-Encoding: 7bit"
+    encodingBase64Header        = "Content-Transfer-Encoding: base64"
+    attachmentDispositionHeader = "Content-Disposition: attachment; "
+    mimePreamble                = "This is a MIME encoded message."
+    boundaryDelimiter           = "--"
+    // un adjunto sin tipo conocido
+    defaultAttachmentMime = "application/octet-stream"
+    // chunk_split() de PHP: lineas de 76 caracteres en base64 (RFC 2045)
+    base64LineLength = 76
+    base64LineBreak  = "\r\n"
+)
+
 // FuncMailer el mail() de PHP: html y adjuntos opcionales, entregado al comando de APP_SENDMAIL_PATH (el
 // sendmail_path del php.ini). En local es el sendmail de busybox apuntando a Mailpit (docker/app/Dockerfile).
 // Componente: no captura ni loguea, si no se puede enviar devuelve el error.
@@ -97,16 +117,16 @@ func (m *FuncMailer) loadHeaderFrom() {
 
 func (m *FuncMailer) loadHeaderMime() {
     headers := []string{
-        "MIME-Version: 1.0",
-        "Content-Type: text/html; charset=\"UTF-8\"",
-        "Content-Transfer-Encoding: 8bit",
+        mimeVersionHeader,
+        htmlContentTypeHeader,
+        encoding8bitHeader,
     }
     if m.boundary != "" {
         headers = []string{
-            "MIME-Version: 1.0",
-            "Content-Type: multipart/mixed; boundary=\"" + m.boundary + "\"",
-            "Content-Transfer-Encoding: 7bit",
-            "This is a MIME encoded message.",
+            mimeVersionHeader,
+            fmt.Sprintf(multipartContentTypeHeader, m.boundary),
+            encoding7bitHeader,
+            mimePreamble,
         }
     }
     m.headers = append(m.headers, headers...)
@@ -129,9 +149,9 @@ func (m *FuncMailer) getMultipart() string {
         return ""
     }
     return strings.Join([]string{
-        "--" + m.boundary,
-        "Content-Type: text/html; charset=UTF-8",
-        "Content-Transfer-Encoding: 8bit",
+        boundaryDelimiter + m.boundary,
+        htmlPartContentTypeHeader,
+        encoding8bitHeader,
     }, "\n")
 }
 
@@ -147,7 +167,7 @@ func (m *FuncMailer) getAttachment(attachment MailAttachment) (string, error) {
 
     mimeType := attachment.Mime
     if mimeType == "" {
-        mimeType = "application/octet-stream"
+        mimeType = defaultAttachmentMime
     }
     attachmentFileName := attachment.FileName
     if attachmentFileName == "" {
@@ -156,12 +176,12 @@ func (m *FuncMailer) getAttachment(attachment MailAttachment) (string, error) {
 
     return strings.Join([]string{
         "",
-        "--" + m.boundary,
-        "Content-Type: " + mimeType + "; name=\"" + attachmentFileName + "\"",
-        "Content-Transfer-Encoding: base64",
-        "Content-Disposition: attachment; ",
-        m.getChunkSplit(base64.StdEncoding.EncodeToString(content), 76),
-        "--" + m.boundary + "--",
+        boundaryDelimiter + m.boundary,
+        fmt.Sprintf(attachmentContentTypeHeader, mimeType, attachmentFileName),
+        encodingBase64Header,
+        attachmentDispositionHeader,
+        m.getChunkSplit(base64.StdEncoding.EncodeToString(content), base64LineLength),
+        boundaryDelimiter + m.boundary + boundaryDelimiter,
         "",
     }, "\n"), nil
 }
@@ -171,7 +191,7 @@ func (m *FuncMailer) getChunkSplit(text string, chunkLength int) string {
     var chunks strings.Builder
     for start := 0; start < len(text); start += chunkLength {
         end := min(start+chunkLength, len(text))
-        chunks.WriteString(text[start:end] + "\r\n")
+        chunks.WriteString(text[start:end] + base64LineBreak)
     }
     return chunks.String()
 }

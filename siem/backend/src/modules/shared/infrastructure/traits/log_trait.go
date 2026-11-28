@@ -8,6 +8,7 @@ import (
 
     "siem-backend/src/core/boot"
 
+    "siem-backend/src/modules/shared/domain/enums"
     "siem-backend/src/modules/shared/infrastructure/components/datetimer"
     "siem-backend/src/modules/shared/infrastructure/components/httprequester"
     "siem-backend/src/modules/shared/infrastructure/components/logger"
@@ -18,6 +19,7 @@ import (
 // Cada entrada lleva la ip de quien la provoca (cliente HTTP, o "cli-<ip>" desde consola) y su nivel. La ip del
 // cliente sale del HttpRequester de la peticion: quien no lo tiene (un repositorio) loguea "unknown" en la API.
 type LogTrait struct {
+    cliColorTrait CliColorTrait
     httpRequester *httprequester.HttpRequester
 }
 
@@ -26,31 +28,31 @@ func NewLogTrait(httpRequester *httprequester.HttpRequester) LogTrait {
 }
 
 func (t LogTrait) LogDebug(mixed any, title string) {
-    t.writeLevelLog("debug", "DEBUG", mixed, title)
+    t.writeLevelLog(enums.LogEnum.TYPE_DEBUG, enums.LogEnum.LEVEL_DEBUG, mixed, title)
 }
 
 func (t LogTrait) LogInfo(mixed any, title string) {
-    t.writeLevelLog("info", "INFO", mixed, title)
+    t.writeLevelLog(enums.LogEnum.TYPE_INFO, enums.LogEnum.LEVEL_INFO, mixed, title)
 }
 
 func (t LogTrait) LogSql(sql string, title string) {
-    t.writeLevelLog("sql", "SQL", sql, title)
+    t.writeLevelLog(enums.LogEnum.TYPE_SQL, enums.LogEnum.LEVEL_SQL, sql, title)
 }
 
 func (t LogTrait) LogWarning(mixed any, title string) {
-    t.writeLevelLog("warning", "WARNING", mixed, title)
+    t.writeLevelLog(enums.LogEnum.TYPE_WARNING, enums.LogEnum.LEVEL_WARNING, mixed, title)
 }
 
 func (t LogTrait) LogError(mixed any, title string) {
-    t.writeLevelLog("error", "ERROR", mixed, title)
+    t.writeLevelLog(enums.LogEnum.TYPE_ERROR, enums.LogEnum.LEVEL_ERROR, mixed, title)
 }
 
 // LogException lo que va en todo error inesperado: tipo, mensaje y traza.
 func (t LogTrait) LogException(err error, title string) {
     if title == "" {
-        title = "ERROR"
+        title = enums.LogEnum.LEVEL_ERROR
     }
-    t.writeLevelLog("error", "ERROR", strings.Join([]string{
+    t.writeLevelLog(enums.LogEnum.TYPE_ERROR, enums.LogEnum.LEVEL_ERROR, strings.Join([]string{
         "ex type:\n\t" + fmt.Sprintf("%T", err),
         "ex message:\n\t" + err.Error(),
         "ex trace:\n\t" + string(debug.Stack()),
@@ -65,8 +67,8 @@ func (t LogTrait) LogDebugCli(mixed any, title string) {
 
     now := time.Now().UTC().Format(datetimer.FORMAT_FULL_DT)
     mixedAsString := t.getMixedAsString(mixed)
-    logger.GetInstance().WriteLog("debug", "["+now+"]["+title+"]\n"+mixedAsString, boot.BootPathsEnum.PATH_LOGS)
-    fmt.Println("\033[97m[" + now + "]\033[0m\033[93m[" + title + "]\033[0m\n\033[92m" + mixedAsString + "\033[0m")
+    logger.GetInstance().WriteLog(enums.LogEnum.TYPE_DEBUG, "["+now+"]["+title+"]\n"+mixedAsString, boot.BootPathsEnum.PATH_LOGS)
+    fmt.Println(t.cliColorTrait.GetWhite("["+now+"]") + t.cliColorTrait.GetYellow("["+title+"]") + "\n" + t.cliColorTrait.GetGreen(mixedAsString))
 }
 
 func (t LogTrait) writeLevelLog(fileName string, level string, mixed any, title string) {
@@ -86,17 +88,17 @@ func (t LogTrait) getRemoteClientIp() string {
         // el log no debe fallar por no resolver la ip de la maquina (bloqueado 38): sin ip, "cli-unknown"
         serverIp, err := server.GetInstance().GetServerIp()
         if err != nil {
-            return "cli-unknown"
+            return enums.LogEnum.CLI_CLIENT_IP_PREFIX + enums.LogEnum.UNKNOWN_CLIENT_IP
         }
-        return "cli-" + serverIp
+        return enums.LogEnum.CLI_CLIENT_IP_PREFIX + serverIp
     }
     if t.httpRequester == nil {
-        return "unknown"
+        return enums.LogEnum.UNKNOWN_CLIENT_IP
     }
     if clientIp := t.httpRequester.GetClientIp(); clientIp != "" {
         return clientIp
     }
-    return "unknown"
+    return enums.LogEnum.UNKNOWN_CLIENT_IP
 }
 
 func (t LogTrait) getMixedAsString(mixed any) string {

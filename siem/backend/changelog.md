@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.50 — 2026-11-28
+
+refactor: literales de los componentes y traits de shared a constantes y LogEnum [id 20]
+
+LogTrait: tipos/niveles e ip desconocida en LogEnum, colores de LogDebugCli por CliColorTrait (misma salida). Constantes privadas del paquete en Logger (permisos, extensiones), FuncMailer (cabeceras MIME, 76, mime por defecto), DbFactory (driver, pragmas, conexiones), HttpRequester (zona Local, largo del idioma, separador), EnvironmentReaderRawRepository (on/yes) y AbstractConsoleCommand (--clave=, sangria).
+
 ## 0.20.49 — 2026-11-28
 
 refactor: literales de cmd/ a constantes y enums [id 20]

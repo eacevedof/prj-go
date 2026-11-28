@@ -11,6 +11,14 @@ import (
     "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
 )
 
+const (
+    sqliteDriverName = "sqlite"
+    // claves foraneas (ON DELETE CASCADE), espera de 5 s ante un bloqueo, WAL y fsync normal (suficiente con WAL)
+    sqliteDsnPragmas = "?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)"
+    // SQLite admite un escritor a la vez
+    sqliteMaxOpenConnections = 1
+)
+
 // una conexion por fichero para todo el proceso (en PHP, un PDO por repositorio y peticion)
 var (
     sqliteDbsByPath = map[string]*sql.DB{}
@@ -38,11 +46,11 @@ func (f *DbFactory) GetSqlitePdoByEnvConfiguration() (*sql.DB, error) {
         return sqliteDb, nil
     }
 
-    sqliteDb, err := sql.Open("sqlite", pathSqlite+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)")
+    sqliteDb, err := sql.Open(sqliteDriverName, pathSqlite+sqliteDsnPragmas)
     if err != nil {
         return nil, err
     }
-    sqliteDb.SetMaxOpenConns(1)
+    sqliteDb.SetMaxOpenConns(sqliteMaxOpenConnections)
     sqliteDbsByPath[pathSqlite] = sqliteDb
     return sqliteDb, nil
 }

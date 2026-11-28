@@ -16,7 +16,15 @@ import (
     "siem-backend/src/modules/shared/domain/enums"
 )
 
-const userAgentMaxLength = 500
+const (
+    userAgentMaxLength = 500
+    // zona que Go acepta pero no es IANA (la del servidor): no vale como zona del cliente
+    localTimeZoneName = "Local"
+    // "es-ES" -> "es"
+    languageCodeLength = 2
+    // en Accept-Language y X-Forwarded-For los valores van separados por comas
+    headerValuesSeparator = ","
+)
 
 var bearerTokenPattern = regexp.MustCompile(`(?i)^Bearer\s+(\S+)$`)
 
@@ -156,7 +164,7 @@ func (h *HttpRequester) GetClientIp() string {
         return ip
     }
     // "cliente, proxy1, proxy2": el cliente es el primer salto
-    if ip := strings.TrimSpace(strings.Split(h.request.Header.Get(enums.HttpEnum.HEADER_X_FORWARDED_FOR), ",")[0]); ip != "" {
+    if ip := strings.TrimSpace(strings.Split(h.request.Header.Get(enums.HttpEnum.HEADER_X_FORWARDED_FOR), headerValuesSeparator)[0]); ip != "" {
         return ip
     }
     if remoteAddr := h.request.RemoteAddr; remoteAddr != "" {
@@ -171,7 +179,7 @@ func (h *HttpRequester) GetClientIp() string {
 // GetTimeZone cabecera opcional "X-Time-Zone: Europe/Madrid". Solo si es una zona IANA valida.
 func (h *HttpRequester) GetTimeZone() string {
     timeZone := h.GetHeaderValueByKey(enums.HttpEnum.HEADER_X_TIME_ZONE)
-    if timeZone == "" || timeZone == "Local" {
+    if timeZone == "" || timeZone == localTimeZoneName {
         return ""
     }
     if _, err := time.LoadLocation(timeZone); err != nil {
@@ -182,9 +190,9 @@ func (h *HttpRequester) GetTimeZone() string {
 
 // GetLanguageCode "es-ES,es;q=0.9,en;q=0.8" -> "es": la primera preferencia, si la API la entiende.
 func (h *HttpRequester) GetLanguageCode() string {
-    languageCode := strings.TrimSpace(strings.Split(h.GetHeaderValueByKey(enums.HttpEnum.HEADER_ACCEPT_LANGUAGE), ",")[0])
-    if len(languageCode) > 2 {
-        languageCode = languageCode[:2]
+    languageCode := strings.TrimSpace(strings.Split(h.GetHeaderValueByKey(enums.HttpEnum.HEADER_ACCEPT_LANGUAGE), headerValuesSeparator)[0])
+    if len(languageCode) > languageCodeLength {
+        languageCode = languageCode[:languageCodeLength]
     }
     languageCode = strings.ToLower(languageCode)
     if slices.Contains(enums.LanguageCodeEnum.VALUES, languageCode) {

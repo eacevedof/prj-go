@@ -19,6 +19,14 @@ const (
     EXIT_CODE_INFRASTRUCTURE_ERROR = 2
 )
 
+const (
+    // --clave=valor
+    optionPrefix         = "--"
+    optionValueSeparator = "="
+    // JSON_PRETTY_PRINT: 4 espacios
+    resultJsonIndent = "    "
+)
+
 // AbstractConsoleCommand el AbstractHttpController de la consola (vault: CLI Commands as Controllers): lee
 // --clave=valor, imprime el ResultDto en JSON por stdout (sin color: se puede pasar a jq) y los errores en rojo por
 // stderr con su codigo de salida.
@@ -42,10 +50,10 @@ func NewAbstractConsoleCommand(input []string) AbstractConsoleCommand {
 
 // GetOptionValue --user_name="Ana Lopez" -> "Ana Lopez". Si no se pasa, "" (el servicio decide si es obligatorio).
 func (c *AbstractConsoleCommand) GetOptionValue(optionName string) string {
-    optionPrefix := "--" + optionName + "="
+    optionNamePrefix := optionPrefix + optionName + optionValueSeparator
     for _, argument := range c.input {
-        if strings.HasPrefix(argument, optionPrefix) {
-            return argument[len(optionPrefix):]
+        if strings.HasPrefix(argument, optionNamePrefix) {
+            return argument[len(optionNamePrefix):]
         }
     }
     return ""
@@ -57,7 +65,7 @@ func (c *AbstractConsoleCommand) PrintResult(resultDto any) {
     var jsonBuffer bytes.Buffer
     jsonEncoder := json.NewEncoder(&jsonBuffer)
     jsonEncoder.SetEscapeHTML(false)
-    jsonEncoder.SetIndent("", "    ")
+    jsonEncoder.SetIndent("", resultJsonIndent)
     if err := jsonEncoder.Encode(resultDto); err != nil {
         c.ExitWithUnexpectedError(err, "AbstractConsoleCommand.PrintResult")
     }

@@ -14,8 +14,14 @@ import (
 // version publicada en /api/v1: es la del CONTRATO (la misma que task-php). Al subirla, anotar el
 // cambio en changelog.md
 const (
-    appVersion       = "0.20.49"
+    appVersion       = "0.20.50"
     appVersionUpdate = "2026-11-28"
+)
+
+// valores de APP_DEBUG que filter_var(FILTER_VALIDATE_BOOLEAN) da por ciertos y strconv.ParseBool no
+const (
+    debugValueOn  = "on"
+    debugValueYes = "yes"
 )
 
 // EnvironmentReaderRawRepository fuente UNICA de lectura de entorno: un getter semantico por cada clave del .env
@@ -96,7 +102,7 @@ func (e *EnvironmentReaderRawRepository) IsTest() bool {
 // IsDebug filter_var(FILTER_VALIDATE_BOOLEAN): "1", "true", "on", "yes".
 func (e *EnvironmentReaderRawRepository) IsDebug() bool {
     rawDebugValue := strings.ToLower(e.get(enums.AppEnvKeyEnum.APP_DEBUG))
-    if rawDebugValue == "on" || rawDebugValue == "yes" {
+    if rawDebugValue == debugValueOn || rawDebugValue == debugValueYes {
         return true
     }
     isDebug, _ := strconv.ParseBool(rawDebugValue)
