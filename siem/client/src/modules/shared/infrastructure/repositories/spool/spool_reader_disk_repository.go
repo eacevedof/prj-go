@@ -14,8 +14,6 @@ import (
     sharedexceptions "siem-client/src/modules/shared/domain/exceptions"
 )
 
-const SPOOL_FILE_EXTENSION = ".json"
-
 // SpoolReaderDiskRepository el spool: los lotes de eventos recogidos y aun no entregados. Un fichero
 // <batch_uuid>.json por lote (lista JSON de eventos). El batch_uuid empieza por la hora en hex: ordenar por nombre es
 // ordenar por antiguedad.
@@ -37,10 +35,10 @@ func (r *SpoolReaderDiskRepository) GetAllSpoolBatchUuids(spoolPath string) ([]s
 
     batchUuids := []string{}
     for _, dirEntry := range dirEntries {
-        if dirEntry.IsDir() || !strings.HasSuffix(dirEntry.Name(), SPOOL_FILE_EXTENSION) {
+        if dirEntry.IsDir() || !strings.HasSuffix(dirEntry.Name(), sharedenums.SpoolEnum.FILE_EXTENSION) {
             continue
         }
-        batchUuids = append(batchUuids, strings.TrimSuffix(dirEntry.Name(), SPOOL_FILE_EXTENSION))
+        batchUuids = append(batchUuids, strings.TrimSuffix(dirEntry.Name(), sharedenums.SpoolEnum.FILE_EXTENSION))
     }
     sort.Strings(batchUuids)
     return batchUuids, nil
@@ -49,7 +47,7 @@ func (r *SpoolReaderDiskRepository) GetAllSpoolBatchUuids(spoolPath string) ([]s
 // GetSpoolBatchEvents los eventos de un lote. error: *SpoolException si el fichero se lee pero no es una lista JSON de
 // eventos (corrupto: no tiene arreglo); cualquier otro (disco, permisos) es de E/S y se puede reintentar.
 func (r *SpoolReaderDiskRepository) GetSpoolBatchEvents(spoolPath string, batchUuid string) ([]map[string]any, error) {
-    rawJson, err := os.ReadFile(filepath.Join(spoolPath, batchUuid+SPOOL_FILE_EXTENSION))
+    rawJson, err := os.ReadFile(filepath.Join(spoolPath, batchUuid+sharedenums.SpoolEnum.FILE_EXTENSION))
     if err != nil {
         return nil, err
     }

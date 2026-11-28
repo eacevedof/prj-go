@@ -2,7 +2,7 @@ package configuration
 
 import (
     "os"
-    "strconv"
+    "slices"
     "strings"
     "sync"
 
@@ -14,7 +14,7 @@ import (
 // Version del cliente: la muestran `version` y `help`, viaja al backend en cada envio (agent.client_version) y da
 // nombre a los binarios de make dist. Al subirla, anotar el cambio en changelog.md.
 const (
-    appVersion       = "0.6.12"
+    appVersion       = "0.6.13"
     appVersionUpdate = "2026-11-28"
 )
 
@@ -67,8 +67,7 @@ func (e *EnvironmentReaderRawRepository) GetSiemApiToken() string {
 // IsRemoteConfigEnabled true (defecto) = el agente baja del backend lo que tiene que vigilar (monitores del panel) y
 // siem-client.json pasa a ser opcional. "0" / "false" / "off" / "no" = solo el fichero local.
 func (e *EnvironmentReaderRawRepository) IsRemoteConfigEnabled() bool {
-    remoteConfig := strings.ToLower(e.get(enums.AppEnvKeyEnum.APP_SIEM_REMOTE_CONFIG))
-    return remoteConfig != "0" && remoteConfig != "false" && remoteConfig != "off" && remoteConfig != "no"
+    return !slices.Contains(enums.AppEnvFlagEnum.FALSE_VALUES, strings.ToLower(e.get(enums.AppEnvKeyEnum.APP_SIEM_REMOTE_CONFIG)))
 }
 
 // GetConfigPath el siem-client.json (opcional con la config remota): carpetas, comandos y docker locales.
@@ -98,12 +97,7 @@ func (e *EnvironmentReaderRawRepository) IsLocal() bool {
 
 // IsDebug filter_var(FILTER_VALIDATE_BOOLEAN): "1", "true", "on", "yes".
 func (e *EnvironmentReaderRawRepository) IsDebug() bool {
-    debug := strings.ToLower(e.get(enums.AppEnvKeyEnum.APP_DEBUG))
-    if debug == "on" || debug == "yes" {
-        return true
-    }
-    isDebug, _ := strconv.ParseBool(debug)
-    return isDebug
+    return slices.Contains(enums.AppEnvFlagEnum.TRUE_VALUES, strings.ToLower(e.get(enums.AppEnvKeyEnum.APP_DEBUG)))
 }
 
 func (e *EnvironmentReaderRawRepository) get(key string) string {

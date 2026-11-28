@@ -49,3 +49,13 @@ var AppEnvDefaultEnum = struct {
     APP_DEFAULT_LANG: "es",
     APP_SIEM_REMOTE_CONFIG: "1",
 }
+
+// AppEnvFlagEnum como se lee una clave on/off del .env (en minusculas). APP_DEBUG solo se activa con un valor de
+// TRUE_VALUES (como filter_var de PHP); APP_SIEM_REMOTE_CONFIG solo se apaga con uno de FALSE_VALUES.
+var AppEnvFlagEnum = struct {
+    TRUE_VALUES  []string
+    FALSE_VALUES []string
+}{
+    TRUE_VALUES:  []string{"1", "t", "true", "on", "yes"},
+    FALSE_VALUES: []string{"0", "false", "off", "no"},
+}

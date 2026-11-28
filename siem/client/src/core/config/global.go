@@ -2,7 +2,9 @@ package config
 
 import (
     "bufio"
+    "errors"
     "fmt"
+    "io/fs"
     "os"
     "path/filepath"
     "regexp"
@@ -24,9 +26,10 @@ var (
 // (quien solo tiene el .exe no configura nada). Prioridad: variable REAL del OS > .env > defecto.
 func AppbootLoadenv() error {
     pathEnv := filepath.Join(boot.BootPathsEnum.PATH_ROOT, ".env")
-    appbootLoadenvfile(pathEnv)
-    appbootSetdefaultenvkeys()
-    return nil
+    if err := appbootLoadenvfile(pathEnv); err != nil {
+        return err
+    }
+    return appbootSetdefaultenvkeys()
 }
 
 // Lgerr storage/logs/YYYY-MM-DD-<type>.log (mismo esquema que LogTrait/Logger).
@@ -48,10 +51,14 @@ func Tr(msgId string, args ...any) string {
     return sharedservices.Tr(msgId, args...)
 }
 
-func appbootLoadenvfile(pathEnv string) {
+// appbootLoadenvfile sin .env no pasa nada (es opcional); uno que existe y no se puede leer es un error.
+func appbootLoadenvfile(pathEnv string) error {
     envFile, err := os.Open(pathEnv)
+    if errors.Is(err, fs.ErrNotExist) {
+        return nil
+    }
     if err != nil {
-        return
+        return err
     }
     defer envFile.Close()
 
@@ -75,8 +82,11 @@ func appbootLoadenvfile(pathEnv string) {
         if _, isSet := os.LookupEnv(name); isSet {
             continue
         }
-        _ = os.Setenv(name, replacer.Replace(appbootGetenvfilevalue(value)))
+        if err := os.Setenv(name, replacer.Replace(appbootGetenvfilevalue(value))); err != nil {
+            return err
+        }
     }
+    return scanner.Err()
 }
 
 // appbootGetenvfilevalue entre comillas se toma el interior literal; sin comillas se corta el comentario en linea.
@@ -91,7 +101,7 @@ func appbootGetenvfilevalue(rawValue string) string {
 }
 
 // appbootSetdefaultenvkeys toda clave ausente o vacia toma su valor por defecto.
-func appbootSetdefaultenvkeys() {
+func appbootSetdefaultenvkeys() error {
     defaults := map[string]string{
         enums.AppEnvKeyEnum.APP_ENV: enums.AppEnvDefaultEnum.APP_ENV,
         enums.AppEnvKeyEnum.APP_DEBUG: enums.AppEnvDefaultEnum.APP_DEBUG,
@@ -104,8 +114,12 @@ func appbootSetdefaultenvkeys() {
         enums.AppEnvKeyEnum.APP_STATE_PATH:   boot.BootPathsEnum.PATH_STATE,
     }
     for key, value := range defaults {
-        if strings.TrimSpace(os.Getenv(key)) == "" {
-            _ = os.Setenv(key, value)
+        if strings.TrimSpace(os.Getenv(key)) != "" {
+            continue
+        }
+        if err := os.Setenv(key, value); err != nil {
+            return err
         }
     }
+    return nil
 }

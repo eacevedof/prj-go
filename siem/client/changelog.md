@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.13 — 2026-11-28
+
+refactor: spool, estado y .env con enums; errores del .env y de Setenv propagados [ids 13, 20]
+
+SpoolEnum y StateEnum (extensiones, .tmp, permisos), AppEnvFlagEnum (on/off del .env, sin ParseBool con _), y AppbootLoadenv devuelve los errores de Setenv, de un .env que existe y no se lee, y del scanner (sin .env sigue siendo opcional). Ficheros: repos de spool y estado, environment_reader_raw_repository.go, core/config/global.go.
+
 ## 0.6.12 — 2026-11-28
 
 refactor: componentes jsonposter, shellrunner y dockersocket con constantes privadas del paquete [ids 10, 20]
