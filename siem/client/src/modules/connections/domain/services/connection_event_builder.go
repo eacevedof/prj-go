@@ -42,7 +42,7 @@ func (b *ConnectionEventBuilder) GetChangeEvent(remoteMonitorEntity *agentconfig
 
     sourceName := sharedservices.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.PROCESS)
     if sourceName == "" {
-        sourceName = enums.UNKNOWN_PROCESS
+        sourceName = enums.ProcessNameEnum.UNKNOWN
     }
     return b.getEvent(sourceName, b.getMessage(connectionChangeEntity), attributes, occurredAt)
 }
@@ -96,7 +96,7 @@ func (b *ConnectionEventBuilder) getProcessLabel(connectionPrimitives map[string
     processName := sharedservices.GetTrimmedString(connectionPrimitives, enums.ConnectionKeyEnum.PROCESS)
     pid := sharedservices.GetInt(connectionPrimitives, enums.ConnectionKeyEnum.PID)
     if processName == "" || pid == 0 {
-        return enums.UNKNOWN_PROCESS
+        return enums.ProcessNameEnum.UNKNOWN
     }
     return sharedservices.Tr(enums.ConnectionFormatEnum.PROCESS_LABEL, processName, pid)
 }
@@ -119,7 +119,7 @@ func (b *ConnectionEventBuilder) getBaseAttributes(remoteMonitorEntity *agentcon
 
 func (b *ConnectionEventBuilder) getEvent(sourceName string, message string, attributes map[string]any, occurredAt time.Time) map[string]any {
     return map[string]any{
-        collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.NET_CONNECTION_EVENT_TYPE,
+        collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.ConnectionEventTypeEnum.NET_CONNECTION,
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: sourceName,
         collectorsenums.CollectorsKeyEnum.MESSAGE:     message,
         collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),

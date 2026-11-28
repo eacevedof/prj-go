@@ -129,7 +129,7 @@ var DockerStateFileEnum = struct {
     LOGS:       "docker-logs.json",
 }
 
-// DockerMessageEnum mensajes de error ({0}... los rellena config.Tr).
+// DockerMessageEnum mensajes de error ({0}... los rellena sharedservices.Tr).
 var DockerMessageEnum = struct {
     DOCKER_UNAVAILABLE_X_X string
 }{

@@ -49,7 +49,7 @@ func (b *HostMetricEventBuilder) getBaseAttributes(remoteMonitorEntity *agentcon
 
 func (b *HostMetricEventBuilder) getEvent(remoteMonitorEntity *agentconfigentities.RemoteMonitorEntity, message string, attributes map[string]any, occurredAt time.Time) map[string]any {
     return map[string]any{
-        collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.HOST_METRIC_EVENT_TYPE,
+        collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.HostMetricEventTypeEnum.HOST_METRIC,
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: remoteMonitorEntity.GetMonitorName(),
         collectorsenums.CollectorsKeyEnum.MESSAGE:     message,
         collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),

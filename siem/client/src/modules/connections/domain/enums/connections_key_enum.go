@@ -62,8 +62,13 @@ var ConnectionKeyEnum = struct {
     CONNECTION:  "connection",
 }
 
-// UNKNOWN_PROCESS nombre de proceso cuando no se puede saber de quien es el socket (sin permiso para leer sus fd).
-const UNKNOWN_PROCESS = "?"
+// ProcessNameEnum nombres de proceso que pone el agente.
+//   - UNKNOWN: no se puede saber de quien es el socket (sin permiso para leer sus fd).
+var ProcessNameEnum = struct {
+    UNKNOWN string
+}{
+    UNKNOWN: "?",
+}
 
 // ConnectionFormatEnum como se escriben la clave de una conexion entre dos fotos y sus extremos.
 //   - KEY_SEPARATOR: protocolo|local|remoto|inodo, y |pid en la de la conexion.
@@ -79,8 +84,8 @@ var ConnectionFormatEnum = struct {
     PROCESS_LABEL: "{0}({1})",
 }
 
-// ConnectionEventMessageEnum el mensaje de un net_connection ({0}... los rellena config.Tr; las partes se unen con
-// MESSAGE_PART_SEPARATOR porque Tr recorta los espacios de los extremos):
+// ConnectionEventMessageEnum el mensaje de un net_connection ({0}... los rellena sharedservices.Tr; las partes se unen
+// con MESSAGE_PART_SEPARATOR porque Tr recorta los espacios de los extremos):
 //
 //   opened tcp outbound firefox(4321) 192.168.1.5:52780 -> 142.250.1.1:443
 //   closed tcp outbound firefox(4321) 192.168.1.5:52780 -> 142.250.1.1:443 after 12 s
@@ -105,8 +110,12 @@ var ConnectionEventMessageEnum = struct {
     MESSAGE_PART_SEPARATOR: " ",
 }
 
-// NET_CONNECTION_EVENT_TYPE el evento de este modulo (EventTypeEnum.NET_CONNECTION del backend: mismo valor).
-const NET_CONNECTION_EVENT_TYPE = "net_connection"
+// ConnectionEventTypeEnum el evento de este modulo (EventTypeEnum.NET_CONNECTION del backend: mismo valor).
+var ConnectionEventTypeEnum = struct {
+    NET_CONNECTION string
+}{
+    NET_CONNECTION: "net_connection",
+}
 
 // ConnectionActionEnum que ha pasado entre dos pasadas: una conexion o un puerto en escucha que aparece o desaparece
 // (NetConnectionAttributeValueEnum del backend: mismos valores; la gravedad la decide el).
@@ -159,7 +168,8 @@ var ConnectionsStateEnum = struct {
     OPENED_AT_UNIX: "opened_at_unix",
 }
 
-// ConnectionsMessageEnum motivos de "no disponible" (en ingles, como el resto del agente). {0}... los rellena config.Tr.
+// ConnectionsMessageEnum motivos de "no disponible" (en ingles, como el resto del agente). {0}... los rellena
+// sharedservices.Tr.
 var ConnectionsMessageEnum = struct {
     OS_X_IS_NOT_SUPPORTED string
     CANNOT_READ_SOCKETS_X string

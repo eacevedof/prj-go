@@ -25,7 +25,7 @@ func ProcessEntityFromPrimitives(primitives map[string]any) *ProcessEntity {
 
 // UnknownProcessEntity el socket existe pero no se sabe de quien es (sin permiso para leer los fd de su proceso).
 func UnknownProcessEntity() *ProcessEntity {
-    return &ProcessEntity{pid: 0, name: enums.UNKNOWN_PROCESS, exe: ""}
+    return &ProcessEntity{pid: 0, name: enums.ProcessNameEnum.UNKNOWN, exe: ""}
 }
 
 func (e *ProcessEntity) GetPid() int {

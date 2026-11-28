@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.27 — 2026-11-28
+
+refactor: constantes sueltas de hostmetrics y connections como enums con forma de struct [id 17]
+
+HOST_METRIC_EVENT_TYPE -> HostMetricEventTypeEnum.HOST_METRIC, UNKNOWN_PROCESS -> ProcessNameEnum.UNKNOWN, NET_CONNECTION_EVENT_TYPE -> ConnectionEventTypeEnum.NET_CONNECTION; TcpStateByHex deja de repetir literales (valores de TcpStateEnum, que tiene ya todos los estados). De paso los comentarios config.Tr -> sharedservices.Tr (connections_key_enum, docker_key_enum).
+
 ## 0.6.26 — 2026-11-28
 
 refactor: trim de los textos al construir las entidades de docker y hostmetrics [id 12]

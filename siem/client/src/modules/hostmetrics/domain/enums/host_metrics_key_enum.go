@@ -1,7 +1,12 @@
 package enums
 
-// HostMetricEventTypeEnum el tipo de evento de una metrica del host (EventTypeEnum de siem-backend).
-const HOST_METRIC_EVENT_TYPE = "host_metric"
+// HostMetricEventTypeEnum el tipo de evento de una metrica del host (EventTypeEnum.HOST_METRIC de siem-backend: mismo
+// valor).
+var HostMetricEventTypeEnum = struct {
+    HOST_METRIC string
+}{
+    HOST_METRIC: "host_metric",
+}
 
 // HostMetricAttributeEnum claves de attributes de un evento host_metric. monitor_uuid, value e is_unavailable las
 // usa el backend para decidir la gravedad (con los umbrales del monitor); el resto son datos propios de cada tipo.
