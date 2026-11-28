@@ -46,7 +46,7 @@ export class ChangeCurrentProjectController {
 
     #store(projectUuid) {
         try {
-            this.#sessionStorer.saveCurrentProject(projectUuid);
+            this.#sessionStorer.saveCurrentProjectUuid(projectUuid);
         }
         catch (error) {
             // sin sessionStorage el proyecto elegido vale hasta recargar

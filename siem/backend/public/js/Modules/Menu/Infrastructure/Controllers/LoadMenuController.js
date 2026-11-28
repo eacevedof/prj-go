@@ -72,25 +72,25 @@ export class LoadMenuController {
         const projectOptions = GetProjectOptionsService.getInstance().invoke(
             GetProjectOptionsDto.fromPrimitives({ projects })
         ).getProjectOptions();
-        this.#menuView.renderProjects(projectOptions, this.#getStoredCurrentProject());
+        this.#menuView.renderProjects(projectOptions, this.#getStoredCurrentProjectUuid());
         this.#agentFormView.renderProjects(projectOptions);
         this.#monitorsView.renderProjects(projectOptions);
         this.#menuView.renderVersion(String(server[DashboardKeyEnum.APP_VERSION] ?? ""), String(server[DashboardKeyEnum.APP_ENV] ?? ""));
-        this.#storeCurrentProject(this.#menuView.getCurrentProject());
+        this.#storeCurrentProjectUuid(this.#menuView.getCurrentProjectUuid());
     }
 
-    #getStoredCurrentProject() {
+    #getStoredCurrentProjectUuid() {
         try {
-            return this.#sessionStorer.getCurrentProject();
+            return this.#sessionStorer.getCurrentProjectUuid();
         }
         catch (error) {
             return "";
         }
     }
 
-    #storeCurrentProject(projectUuid) {
+    #storeCurrentProjectUuid(projectUuid) {
         try {
-            this.#sessionStorer.saveCurrentProject(projectUuid);
+            this.#sessionStorer.saveCurrentProjectUuid(projectUuid);
         }
         catch (error) {
             // sin sessionStorage el proyecto en curso vale hasta recargar

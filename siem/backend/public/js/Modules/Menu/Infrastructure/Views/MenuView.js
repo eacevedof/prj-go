@@ -82,7 +82,7 @@ export class MenuView {
     /**
      * @returns {string} project_uuid elegido; "" si no se ha elegido ninguno
      */
-    getCurrentProject() {
+    getCurrentProjectUuid() {
         return this.#currentProjectUuid;
     }
 

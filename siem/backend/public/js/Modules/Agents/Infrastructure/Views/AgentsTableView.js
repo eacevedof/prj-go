@@ -87,7 +87,7 @@ export class AgentsTableView {
             divAgentsTable: document.getElementById("div-agents-table"),
             tbodyAgents: document.getElementById("tbody-agents"),
         };
-        this.#loadStatusOptions();
+        this.#renderStatusOptions();
         this.#elements.formAgentsFilters.addEventListener("submit", (event) => this.#onFiltersSubmit(event));
         this.#elements.inputFilterAgentText.addEventListener("input", () => this.#onTextFilterInput());
         this.#elements.selectFilterAgentStatus.addEventListener("change", () => this.#dispatchFiltersChanged());
@@ -157,7 +157,7 @@ export class AgentsTableView {
         this.#elements.pAgentsErrors.classList.toggle(CSS_HIDDEN, errors.length === 0);
     }
 
-    #loadStatusOptions() {
+    #renderStatusOptions() {
         const statusOptions = AgentStatusEnum.VALUES
             .map((agentStatus) => `<option value="${this.#htmler.getEscaped(agentStatus)}">${this.#htmler.getEscaped(AgentStatusEnum.LABELS[agentStatus])}</option>`)
             .join("");

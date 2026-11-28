@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.5 — 2026-11-28
+
+refactor: nombres CQS del proyecto en curso y de las opciones de estado [id 6]
+
+1. SessionStorer y MenuView getCurrentProject/saveCurrentProject -> getCurrentProjectUuid/saveCurrentProjectUuid (lo que
+2. guardan es el uuid); LoadMenuController #getStoredCurrentProjectUuid/#storeCurrentProjectUuid; AgentsTableView
+3. #loadStatusOptions -> #renderStatusOptions (pinta el select, no carga un campo).
+
 ## 0.20.4 — 2026-11-28
 
 fix: el filtro de proyectos compara sin tildes ni mayusculas [id 73]

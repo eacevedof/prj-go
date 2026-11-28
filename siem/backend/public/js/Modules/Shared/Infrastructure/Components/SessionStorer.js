@@ -46,14 +46,14 @@ export class SessionStorer {
     /**
      * @returns {string} project_uuid del proyecto en curso del menu; "" si no hay
      */
-    getCurrentProject() {
+    getCurrentProjectUuid() {
         return sessionStorage.getItem(CURRENT_PROJECT_KEY) ?? "";
     }
 
     /**
      * @param {string} projectUuid
      */
-    saveCurrentProject(projectUuid) {
+    saveCurrentProjectUuid(projectUuid) {
         sessionStorage.setItem(CURRENT_PROJECT_KEY, projectUuid);
     }
 }
