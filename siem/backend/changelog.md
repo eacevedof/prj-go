@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.29 — 2026-11-28
+
+refactor: EventsView se parte en EventsFiltersView, EventsHistogramView, EventsFacetsView y EventsTableView [id 35]
+
+EventsFiltersView es la duena del estado del hash (getState/goToState) y atiende los + / − de toda la seccion; histograma, facetas y tabla pintan lo suyo y lo leen de ella. SearchEventsController usa las cuatro (los nombres de eventos y facetas los aprende EventsFiltersView); los 4 casos de uso siguen igual. Mismos ids del DOM: DOM y hashes identicos al de antes en una prueba con DOM falso. EventsView queda como fachada transitoria para main.js.
+
 ## 0.20.28 — 2026-11-28
 
 refactor: MonitorsView se parte en MonitorsTableView y MonitorFormDialogView [id 35]

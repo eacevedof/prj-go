@@ -20,7 +20,10 @@ import { GetEventsFacetsService } from "/js/Modules/Events/Application/GetEvents
 import { GetEventsFilterOptionsService } from "/js/Modules/Events/Application/GetEventsFilterOptions/GetEventsFilterOptionsService.js";
 import { GetEventsHistogramService } from "/js/Modules/Events/Application/GetEventsHistogram/GetEventsHistogramService.js";
 import { SearchEventsService } from "/js/Modules/Events/Application/SearchEvents/SearchEventsService.js";
-import { EventsView } from "/js/Modules/Events/Infrastructure/Views/EventsView.js";
+import { EventsFacetsView } from "/js/Modules/Events/Infrastructure/Views/EventsFacetsView.js";
+import { EventsFiltersView } from "/js/Modules/Events/Infrastructure/Views/EventsFiltersView.js";
+import { EventsHistogramView } from "/js/Modules/Events/Infrastructure/Views/EventsHistogramView.js";
+import { EventsTableView } from "/js/Modules/Events/Infrastructure/Views/EventsTableView.js";
 import { EventsException } from "/js/Modules/Events/Domain/Exceptions/EventsException.js";
 
 // estados de Promise.allSettled
@@ -41,7 +44,10 @@ export class SearchEventsController {
     #subscriber;
     #eventsQueryParser;
     #timeRangeResolver;
-    #eventsView;
+    #eventsFacetsView;
+    #eventsFiltersView;
+    #eventsHistogramView;
+    #eventsTableView;
     // si el usuario cambia de filtros antes de que llegue la respuesta, la vieja no debe pisar a la nueva
     #lastRequestNumber = 0;
     // hash de la ultima consulta pedida: si se repite (auto-refresco) no se enseña el velo de carga
@@ -53,7 +59,10 @@ export class SearchEventsController {
         this.#subscriber = Subscriber.getInstance();
         this.#eventsQueryParser = EventsQueryParser.getInstance();
         this.#timeRangeResolver = TimeRangeResolver.getInstance();
-        this.#eventsView = EventsView.getInstance();
+        this.#eventsFacetsView = EventsFacetsView.getInstance();
+        this.#eventsFiltersView = EventsFiltersView.getInstance();
+        this.#eventsHistogramView = EventsHistogramView.getInstance();
+        this.#eventsTableView = EventsTableView.getInstance();
     }
 
     /**
@@ -77,9 +86,9 @@ export class SearchEventsController {
         const requestNumber = ++this.#lastRequestNumber;
         const state = this.#eventsQueryParser.getState(request.query);
         const fromTo = this.#timeRangeResolver.getFromTo(state, new Date());
-        this.#eventsView.renderState(state, fromTo);
+        this.#eventsFiltersView.renderState(state, fromTo);
         const queryHash = this.#eventsQueryParser.getHash(state);
-        if (queryHash !== this.#lastQueryHash) this.#eventsView.renderLoading();
+        if (queryHash !== this.#lastQueryHash) this.#eventsTableView.renderLoading();
         this.#lastQueryHash = queryHash;
 
         const eventsFiltersPrimitives = {
@@ -100,39 +109,41 @@ export class SearchEventsController {
         if (requestNumber !== this.#lastRequestNumber) return;
 
         if ([eventsResult, histogramResult, facetsResult].some((settledResult) => this.#isUnauthorized(settledResult))) {
-            this.#eventsView.renderLoaded();
+            this.#eventsTableView.renderLoaded();
             this.#lastQueryHash = "";
             this.#dispatcher.dispatch(SessionEventEnum.SESSION_EXPIRED);
             return;
         }
 
         if (eventsResult.status === PROMISE_FULFILLED) {
-            this.#eventsView.renderEvents({
+            this.#eventsTableView.renderEvents({
                 events: eventsResult.value.getEvents(),
                 page: eventsResult.value.getPage(),
                 pageSize: eventsResult.value.getPageSize(),
                 hasMore: eventsResult.value.hasMore(),
             });
+            this.#eventsFiltersView.renderNamesOfEvents(eventsResult.value.getEvents());
         }
         else {
-            this.#eventsView.renderErrors(this.#getErrors(eventsResult.reason, "events"));
+            this.#eventsTableView.renderErrors(this.#getErrors(eventsResult.reason, "events"));
         }
 
         if (histogramResult.status === PROMISE_FULFILLED) {
-            this.#eventsView.renderHistogram({
+            this.#eventsHistogramView.renderHistogram({
                 bucketSeconds: histogramResult.value.getBucketSeconds(),
                 buckets: histogramResult.value.getBuckets(),
             });
         }
         else {
-            this.#eventsView.renderHistogramErrors(this.#getErrors(histogramResult.reason, "histogram"));
+            this.#eventsHistogramView.renderHistogramErrors(this.#getErrors(histogramResult.reason, "histogram"));
         }
 
         if (facetsResult.status === PROMISE_FULFILLED) {
-            this.#eventsView.renderFacets(facetsResult.value.getFacets());
+            this.#eventsFacetsView.renderFacets(facetsResult.value.getFacets());
+            this.#eventsFiltersView.renderNamesOfFacets(facetsResult.value.getFacets());
         }
         else {
-            this.#eventsView.renderFacetsErrors(this.#getErrors(facetsResult.reason, "facets"));
+            this.#eventsFacetsView.renderFacetsErrors(this.#getErrors(facetsResult.reason, "facets"));
         }
 
         this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, {
@@ -153,7 +164,7 @@ export class SearchEventsController {
                 GetEventsFilterOptionsDto.fromPrimitives({ dashboardToken })
             );
             if (requestNumber !== this.#lastRequestNumber) return;
-            this.#eventsView.renderFilterOptions(getEventsFilterOptionsResultDto.getFilterOptions());
+            this.#eventsFiltersView.renderFilterOptions(getEventsFilterOptionsResultDto.getFilterOptions());
         }
         catch (error) {
             if (error instanceof EventsException) return;
