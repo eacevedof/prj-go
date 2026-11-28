@@ -18,6 +18,7 @@ import { CvesException } from "/js/Modules/Cves/Domain/Exceptions/CvesException.
 
 /**
  * Ficha de una CVE (#/cves/<cve_id>): la pide al entrar y en cada auto-refresco y completa las migas con su id.
+ * Cierra con SCREEN_RENDERED (auto-refresco), tambien tras un error, como la portada.
  */
 export class GetCveController {
 
@@ -72,14 +73,15 @@ export class GetCveController {
             if (error instanceof CvesException && error.getCode() === HttpCodeEnum.NOT_FOUND) {
                 this.#cveDetailView.renderErrors([]);
                 this.#cveDetailView.renderNotFound();
-                return;
             }
-            if (error instanceof CvesException) {
+            else if (error instanceof CvesException) {
                 this.#cveDetailView.renderErrors(error.getErrors());
-                return;
             }
-            console.error("GetCveController.invoke", error);
-            this.#cveDetailView.renderErrors([CvesMessageEnum.UNEXPECTED_ERROR]);
+            else {
+                console.error("GetCveController.invoke", error);
+                this.#cveDetailView.renderErrors([CvesMessageEnum.UNEXPECTED_ERROR]);
+            }
         }
+        this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, { isAutoRefreshed: true });
     }
 }

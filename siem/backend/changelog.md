@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.18 — 2026-11-28
+
+fix: #/monitors, #/cves y la ficha de CVE emiten SCREEN_RENDERED [id 63]
+
+ListAllMonitorsController, ListCvesController y GetCveController cierran el pintado con SharedEventEnum.SCREEN_RENDERED {isAutoRefreshed: true}, tambien tras un error, como GetDashboardController: sin el evento no habia auto-refresco ni pie de refresco. La parte de Agents queda para su agente.
+
 ## 0.20.17 — 2026-11-28
 
 refactor: filtro de texto de la pantalla Agentes con debounce de 300 ms [otros: AgentsListView]

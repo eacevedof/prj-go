@@ -17,6 +17,7 @@ import { MonitorsException } from "/js/Modules/Monitors/Domain/Exceptions/Monito
 /**
  * Pantalla Monitores (#/monitors): pide todos los monitores de todos los proyectos al entrar y en cada auto-refresco
  * (SCREEN_REQUESTED) y avisa con ALL_MONITORS_LISTED; la tabla la filtra y la pinta FilterAllMonitorsController.
+ * Cierra con SCREEN_RENDERED (auto-refresco), tambien tras un error, como la portada.
  */
 export class ListAllMonitorsController {
 
@@ -61,10 +62,12 @@ export class ListAllMonitorsController {
             }
             if (error instanceof MonitorsException) {
                 this.#monitorsListView.renderErrors(error.getErrors());
-                return;
             }
-            console.error("ListAllMonitorsController.invoke", error);
-            this.#monitorsListView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            else {
+                console.error("ListAllMonitorsController.invoke", error);
+                this.#monitorsListView.renderErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
+            }
         }
+        this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, { isAutoRefreshed: true });
     }
 }

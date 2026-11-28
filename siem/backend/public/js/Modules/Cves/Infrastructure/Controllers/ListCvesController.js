@@ -17,7 +17,7 @@ import { CvesException } from "/js/Modules/Cves/Domain/Exceptions/CvesException.
 /**
  * Pantalla Vulnerabilidades (#/cves): pide el inventario con sus CVE al entrar y en cada auto-refresco
  * (SCREEN_REQUESTED), pinta la cabecera de la comprobacion y avisa con CVES_LISTED; la tabla la filtra y la pinta
- * FilterCvesController.
+ * FilterCvesController. Cierra con SCREEN_RENDERED (auto-refresco), tambien tras un error, como la portada.
  */
 export class ListCvesController {
 
@@ -65,10 +65,12 @@ export class ListCvesController {
             }
             if (error instanceof CvesException) {
                 this.#cvesView.renderErrors(error.getErrors());
-                return;
             }
-            console.error("ListCvesController.invoke", error);
-            this.#cvesView.renderErrors([CvesMessageEnum.UNEXPECTED_ERROR]);
+            else {
+                console.error("ListCvesController.invoke", error);
+                this.#cvesView.renderErrors([CvesMessageEnum.UNEXPECTED_ERROR]);
+            }
         }
+        this.#dispatcher.dispatch(SharedEventEnum.SCREEN_RENDERED, { isAutoRefreshed: true });
     }
 }
