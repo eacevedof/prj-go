@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.20 — 2026-11-28
+
+fix: los eventos del daemon de Docker no se pierden si la respuesta no se lee entera [id 58]
+
+DaemonEventsReaderSocketRepository devolvia lo leido aunque scanner.Err() fallase (linea mayor que el buffer): el servicio avanzaba since y los eventos de detras se perdian. Ahora devuelve el error y CollectDaemonEventsService no guarda el since.
+
 ## 0.6.19 — 2026-11-28
 
 test: test del validador fuera de docker_config_entity_test; imports y nombres de los tests de agentconfig [ids 7, 11]

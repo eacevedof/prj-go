@@ -20,7 +20,9 @@ func DaemonEventsReaderSocketRepositoryGetInstance() *DaemonEventsReaderSocketRe
 }
 
 // GetRawDaemonEvents los eventos entre since y until, con nanosegundos: con segundos enteros, un evento en la fraccion
-// entre dos ventanas no entraba en ninguna (se perdio un "start"). Una linea que no es JSON se ignora.
+// entre dos ventanas no entraba en ninguna (se perdio un "start"). Una linea que no es JSON se ignora. Error si la
+// respuesta no se puede leer entera (una linea mayor que el buffer): quien llama no avanza since, o perderia los
+// eventos que vienen detras.
 func (r *DaemonEventsReaderSocketRepository) GetRawDaemonEvents(socketPath string, since time.Time, until time.Time) ([]map[string]any, error) {
     query := url.Values{}
     query.Set("since", getUnixWithNanos(since))
@@ -38,6 +40,9 @@ func (r *DaemonEventsReaderSocketRepository) GetRawDaemonEvents(socketPath strin
         if json.Unmarshal(scanner.Bytes(), &rawDaemonEvent) == nil {
             rawDaemonEvents = append(rawDaemonEvents, rawDaemonEvent)
         }
+    }
+    if err := scanner.Err(); err != nil {
+        return nil, err
     }
     return rawDaemonEvents, nil
 }
