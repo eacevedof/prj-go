@@ -135,14 +135,14 @@ export class DownloadsView {
         const select = this.#elements.selectDownloadsAgent;
         const selectedUuid = select.value;
         this.#agents = agents;
-        const projects = new Map();
+        const agentsByProjectName = new Map();
         agents.forEach((agent) => {
             const projectName = agent[AgentsKeyEnum.PROJECT_NAME] ?? "";
-            if (!projects.has(projectName)) projects.set(projectName, []);
-            projects.get(projectName).push(agent);
+            if (!agentsByProjectName.has(projectName)) agentsByProjectName.set(projectName, []);
+            agentsByProjectName.get(projectName).push(agent);
         });
         select.innerHTML = `<option value="">${h.getEscaped(DownloadsTextEnum.AGENT_PLACEHOLDER)}</option>` +
-            [...projects].map(([projectName, projectAgents]) => `<optgroup label="${h.getEscaped(projectName)}">
+            [...agentsByProjectName].map(([projectName, projectAgents]) => `<optgroup label="${h.getEscaped(projectName)}">
                 ${projectAgents.map((agent) => `<option value="${h.getEscaped(agent[AgentsKeyEnum.AGENT_UUID])}">${h.getEscaped(
                     [agent[AgentsKeyEnum.AGENT_NAME], agent[AgentsKeyEnum.HOST_NAME]].filter(Boolean).join(" · ")
                 )}</option>`).join("")}
@@ -376,23 +376,23 @@ export class DownloadsView {
                 instaladores.</p>`;
             return;
         }
-        const download = this.#downloads.find((item) => item.os === this.#selectedOs) ?? this.#downloads[0];
+        const download = this.#downloads.find((osDownload) => osDownload.os === this.#selectedOs) ?? this.#downloads[0];
         const serverOrigin = this.#getServerOrigin();
         const apiToken = this.#getApiToken();
         const installer = this.#installInstructionsBuilder.getInstallerCommand(download.os, serverOrigin, apiToken);
         const steps = this.#installInstructionsBuilder.getSteps(download, serverOrigin, this.#endpointUrl, apiToken);
-        const installerFiles = this.#installers.filter((item) => String(item.os).split(",").includes(download.os));
+        const installerFiles = this.#installers.filter((installerFile) => String(installerFile.os).split(",").includes(download.os));
 
         this.#elements.divDownloadsInstall.innerHTML = `
             <section class="panel install-panel">
                 <h3>2.1 Instalación asistida <span class="badge badge-ok">recomendada</span></h3>
                 <p>Copia y pega en el servidor${download.os === DownloadsOsEnum.WINDOWS ? ", en un PowerShell abierto como administrador" : ""}:</p>
                 ${h.getCodeBlock(installer.code, installer.language)}
-                <ol class="does">${DownloadsTextEnum.INSTALLER_DOES.map((item) => `<li>${h.getEscaped(item)}</li>`).join("")}</ol>
+                <ol class="does">${DownloadsTextEnum.INSTALLER_DOES.map((installerStep) => `<li>${h.getEscaped(installerStep)}</li>`).join("")}</ol>
                 ${installerFiles.length ? `<p class="muted">O descarga ${download.os === DownloadsOsEnum.WINDOWS
                     ? "los dos ficheros, déjalos juntos y haz doble clic en <code>install.bat</code>"
                     : "el instalador y lánzalo con <code>sudo sh install.sh</code>"}:
-                    ${installerFiles.map((item) => `<a href="${h.getEscaped(item.url)}" download>${h.getEscaped(item.file_name)}</a>`).join(" · ")}</p>` : ""}
+                    ${installerFiles.map((installerFile) => `<a href="${h.getEscaped(installerFile.url)}" download>${h.getEscaped(installerFile.file_name)}</a>`).join(" · ")}</p>` : ""}
             </section>
 
             <section class="panel">
@@ -425,10 +425,10 @@ export class DownloadsView {
         return `<section class="panel troubleshooting">
             <h3>2.4 ${h.getEscaped(DownloadsTextEnum.MACOS_TROUBLESHOOTING_TITLE)}</h3>
             <p class="muted">${h.getEscaped(DownloadsTextEnum.MACOS_TROUBLESHOOTING_INTRO)}</p>
-            <ol class="steps">${DownloadsTextEnum.MACOS_TROUBLESHOOTING.map((item, index) => `<li>
-                <h3>2.4.${index + 1} ${h.getEscaped(item.problem)}</h3>
-                <p>${h.getEscaped(item.fix)}</p>
-                ${item.code ? h.getCodeBlock(item.code, MACOS_SHELL) : ""}
+            <ol class="steps">${DownloadsTextEnum.MACOS_TROUBLESHOOTING.map((macosProblem, index) => `<li>
+                <h3>2.4.${index + 1} ${h.getEscaped(macosProblem.problem)}</h3>
+                <p>${h.getEscaped(macosProblem.fix)}</p>
+                ${macosProblem.code ? h.getCodeBlock(macosProblem.code, MACOS_SHELL) : ""}
             </li>`).join("")}</ol>
         </section>`;
     }

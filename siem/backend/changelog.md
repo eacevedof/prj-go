@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.7 — 2026-11-28
+
+refactor: nombres semanticos en DownloadsView [id 11]
+
+1. projects/item -> agentsByProjectName, osDownload, installerFile, installerStep y macosProblem segun lo que recorren.
+
 ## 0.20.6 — 2026-11-28
 
 refactor: claves de la API y estados con sus constantes [id 9]
