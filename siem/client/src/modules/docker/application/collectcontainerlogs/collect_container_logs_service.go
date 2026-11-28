@@ -125,7 +125,7 @@ func (s *CollectContainerLogsService) getContainerLogEvents(socketPath string, c
     }
     events := []map[string]any{}
     var newestTs time.Time
-    for _, containerLogLineEntity := range s.dockerLogStreamParser.GetContainerLogLineEntities(body, containerEntity.IsTty()) {
+    for _, containerLogLineEntity := range s.getContainerLogLineEntities(containerEntity, body) {
         if !containerLogLineEntity.GetOccurredAt().After(lastTs) {
             continue
         }
@@ -135,6 +135,14 @@ func (s *CollectContainerLogsService) getContainerLogEvents(socketPath string, c
         }
     }
     return events, newestTs, nil
+}
+
+// getContainerLogLineEntities con TTY Docker manda el log como texto; sin TTY, en tramas.
+func (s *CollectContainerLogsService) getContainerLogLineEntities(containerEntity *entities.ContainerEntity, body []byte) []*entities.ContainerLogLineEntity {
+    if containerEntity.IsTty() {
+        return s.dockerLogStreamParser.GetTtyContainerLogLineEntities(body)
+    }
+    return s.dockerLogStreamParser.GetMultiplexedContainerLogLineEntities(body)
 }
 
 // canHaveNewLines en marcha, siempre; parado, solo si se paro despues del cursor.

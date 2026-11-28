@@ -48,8 +48,8 @@ func TestNetworkValueIsTheHighestOfRxAndTx(t *testing.T) {
 
 func TestCpuMemoryAndGpuMessages(t *testing.T) {
     hostMetricSampleBuilder := services.HostMetricSampleBuilderGetInstance()
-    tests.AssertEquals(t, "cpu 12.3% used (load 0.52 0.40 0.31)", hostMetricSampleBuilder.GetCpuSample(12.34, [3]float64{0.52, 0.4, 0.31}, true).GetMessage())
-    tests.AssertEquals(t, "cpu 12.3% used", hostMetricSampleBuilder.GetCpuSample(12.34, [3]float64{}, false).GetMessage())
+    tests.AssertEquals(t, "cpu 12.3% used (load 0.52 0.40 0.31)", hostMetricSampleBuilder.GetCpuSampleWithLoadAverages(12.34, [3]float64{0.52, 0.4, 0.31}).GetMessage())
+    tests.AssertEquals(t, "cpu 12.3% used", hostMetricSampleBuilder.GetCpuSample(12.34).GetMessage())
     tests.AssertEquals(t, "memory 25.0% used (2.0 GiB of 8.0 GiB)", hostMetricSampleBuilder.GetMemorySample(25, 2<<30, 8<<30).GetMessage())
 
     gpuSample := hostMetricSampleBuilder.GetGpuSample(services.GpuStat{Name: "RTX 4090", UtilizationPercent: 45, MemoryUsedMib: 1000, MemoryTotalMib: 4000, MemoryPercent: 25, TemperatureCelsius: 61}, 2)

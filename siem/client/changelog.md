@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.33 — 2026-11-28
+
+refactor: sin argumentos flag en GetCpuSample y GetContainerLogLineEntities [id 22]
+
+HostMetricSampleBuilder: GetCpuSample(usagePercent) y GetCpuSampleWithLoadAverages (compone la anterior). DockerLogStreamParser: GetTtyContainerLogLineEntities y GetMultiplexedContainerLogLineEntities; elige CollectContainerLogsService. La lectura de /proc/loadavg (bloqueado 37) no cambia.
+
 ## 0.6.32 — 2026-11-28
 
 refactor: numeros y cadenas magicos de docker, hostmetrics y connections a enums [id 20]

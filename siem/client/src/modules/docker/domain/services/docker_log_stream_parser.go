@@ -20,9 +20,16 @@ func DockerLogStreamParserGetInstance() *DockerLogStreamParser {
     return &DockerLogStreamParser{}
 }
 
-func (p *DockerLogStreamParser) GetContainerLogLineEntities(body []byte, isTty bool) []*entities.ContainerLogLineEntity {
-    if isTty || !p.isMultiplexed(body) {
-        return p.getLineEntities(enums.DockerLogStreamEnum.STDOUT, string(body))
+// GetTtyContainerLogLineEntities el log de un contenedor con TTY: texto tal cual, todo stdout.
+func (p *DockerLogStreamParser) GetTtyContainerLogLineEntities(body []byte) []*entities.ContainerLogLineEntity {
+    return p.getLineEntities(enums.DockerLogStreamEnum.STDOUT, string(body))
+}
+
+// GetMultiplexedContainerLogLineEntities el log de un contenedor sin TTY: en tramas, salvo que el cuerpo no empiece por
+// una (vacio o texto): entonces se lee como el de un TTY.
+func (p *DockerLogStreamParser) GetMultiplexedContainerLogLineEntities(body []byte) []*entities.ContainerLogLineEntity {
+    if !p.isMultiplexed(body) {
+        return p.GetTtyContainerLogLineEntities(body)
     }
 
     // las tramas de un mismo stream se juntan antes de partir en lineas: una linea larga puede venir en varias tramas

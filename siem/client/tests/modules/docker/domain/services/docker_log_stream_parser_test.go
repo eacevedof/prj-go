@@ -22,7 +22,7 @@ func TestMultiplexedLogIsSplitByStreamAndSortedByTime(t *testing.T) {
     body = append(body, getFrame(1, "2026-11-15T18:00:02Z GET /hea")...)
     body = append(body, getFrame(1, "lth 200\n")...)
 
-    lineEntities := services.DockerLogStreamParserGetInstance().GetContainerLogLineEntities(body, false)
+    lineEntities := services.DockerLogStreamParserGetInstance().GetMultiplexedContainerLogLineEntities(body)
     tests.AssertEquals(t, 3, len(lineEntities))
     tests.AssertEquals(t, "stderr", lineEntities[0].GetStream())
     tests.AssertEquals(t, "ERROR config missing", lineEntities[0].GetText())
@@ -33,7 +33,7 @@ func TestMultiplexedLogIsSplitByStreamAndSortedByTime(t *testing.T) {
 
 func TestTtyLogIsPlainText(t *testing.T) {
     body := []byte("2026-11-15T18:00:00Z first\r\n2026-11-15T18:00:01Z second\n\n")
-    lineEntities := services.DockerLogStreamParserGetInstance().GetContainerLogLineEntities(body, true)
+    lineEntities := services.DockerLogStreamParserGetInstance().GetTtyContainerLogLineEntities(body)
     tests.AssertEquals(t, 2, len(lineEntities))
     tests.AssertEquals(t, "stdout", lineEntities[1].GetStream())
     tests.AssertEquals(t, "second", lineEntities[1].GetText())
@@ -41,7 +41,7 @@ func TestTtyLogIsPlainText(t *testing.T) {
 
 func TestLineWithoutTimestampKeepsThePreviousOne(t *testing.T) {
     body := []byte("2026-11-15T18:00:00Z panic: boom\ngoroutine 1 [running]:\n")
-    lineEntities := services.DockerLogStreamParserGetInstance().GetContainerLogLineEntities(body, true)
+    lineEntities := services.DockerLogStreamParserGetInstance().GetTtyContainerLogLineEntities(body)
     tests.AssertEquals(t, 2, len(lineEntities))
     tests.AssertEquals(t, "goroutine 1 [running]:", lineEntities[1].GetText())
     tests.AssertEquals(t, lineEntities[0].GetOccurredAt(), lineEntities[1].GetOccurredAt())

@@ -183,7 +183,10 @@ func (s *CollectHostMetricsService) getCpuSample(monitorState map[string]any) (*
     if procLoadavgContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(enums.HostMetricsPathEnum.PROC_LOADAVG); err == nil {
         loadAverages, hasLoadAverages = s.cpuUsageCalculator.GetLoadAverages(procLoadavgContent)
     }
-    return s.hostMetricSampleBuilder.GetCpuSample(usagePercent, loadAverages, hasLoadAverages), nextMonitorState, ""
+    if !hasLoadAverages {
+        return s.hostMetricSampleBuilder.GetCpuSample(usagePercent), nextMonitorState, ""
+    }
+    return s.hostMetricSampleBuilder.GetCpuSampleWithLoadAverages(usagePercent, loadAverages), nextMonitorState, ""
 }
 
 func (s *CollectHostMetricsService) getMemorySample() (*entities.HostMetricSampleEntity, map[string]any, string) {

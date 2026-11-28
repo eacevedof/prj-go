@@ -15,17 +15,26 @@ func HostMetricSampleBuilderGetInstance() *HostMetricSampleBuilder {
     return &HostMetricSampleBuilder{}
 }
 
-// GetCpuSample "cpu 12.3% used (load 0.52 0.40 0.31)".
-func (b *HostMetricSampleBuilder) GetCpuSample(usagePercent float64, loadAverages [3]float64, hasLoadAverages bool) *entities.HostMetricSampleEntity {
-    attributes := map[string]any{}
-    message := fmt.Sprintf(enums.HostMetricFormatEnum.CPU_SAMPLE, usagePercent)
-    if hasLoadAverages {
-        attributes[enums.HostMetricAttributeEnum.LOAD_1M] = loadAverages[0]
-        attributes[enums.HostMetricAttributeEnum.LOAD_5M] = loadAverages[1]
-        attributes[enums.HostMetricAttributeEnum.LOAD_15M] = loadAverages[2]
-        message += fmt.Sprintf(enums.HostMetricFormatEnum.LOAD_AVERAGES_SUFFIX, loadAverages[0], loadAverages[1], loadAverages[2])
-    }
-    return entities.HostMetricSampleEntityFromPrimitives(usagePercent, enums.MetricUnitEnum.PERCENT, message, attributes)
+// GetCpuSample "cpu 12.3% used" (sin la carga: /proc/loadavg no se ha podido leer).
+func (b *HostMetricSampleBuilder) GetCpuSample(usagePercent float64) *entities.HostMetricSampleEntity {
+    return entities.HostMetricSampleEntityFromPrimitives(
+        usagePercent, enums.MetricUnitEnum.PERCENT, fmt.Sprintf(enums.HostMetricFormatEnum.CPU_SAMPLE, usagePercent), map[string]any{},
+    )
+}
+
+// GetCpuSampleWithLoadAverages "cpu 12.3% used (load 0.52 0.40 0.31)": la de GetCpuSample mas la carga de 1, 5 y 15
+// minutos.
+func (b *HostMetricSampleBuilder) GetCpuSampleWithLoadAverages(usagePercent float64, loadAverages [3]float64) *entities.HostMetricSampleEntity {
+    return entities.HostMetricSampleEntityFromPrimitives(
+        usagePercent,
+        enums.MetricUnitEnum.PERCENT,
+        b.GetCpuSample(usagePercent).GetMessage()+fmt.Sprintf(enums.HostMetricFormatEnum.LOAD_AVERAGES_SUFFIX, loadAverages[0], loadAverages[1], loadAverages[2]),
+        map[string]any{
+            enums.HostMetricAttributeEnum.LOAD_1M:  loadAverages[0],
+            enums.HostMetricAttributeEnum.LOAD_5M:  loadAverages[1],
+            enums.HostMetricAttributeEnum.LOAD_15M: loadAverages[2],
+        },
+    )
 }
 
 // GetMemorySample "memory 63.1% used (4.8 GiB of 7.7 GiB)".
