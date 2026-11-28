@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.5 — 2026-11-28
+
+fix: agent-run avisa si la config deja de valer al repasar los avisos de los monitores remotos [id 68]
+
+printRemoteMonitorsWarnings descartaba el error de CheckAgentConfigService: con siem-client.json roto con el agente en marcha no se decia nada. Ahora pasa por printStepError (paso config-monitors), como el resto de pasos. Fichero: run_agent_command.go.
+
 ## 0.6.4 — 2026-11-28
 
 fix: el shipper solo aparta como rejected un lote que no es JSON valido; un fallo de lectura del disco se propaga [id 57]

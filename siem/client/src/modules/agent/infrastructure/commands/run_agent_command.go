@@ -161,12 +161,14 @@ func (c *RunAgentCommand) syncRemoteConfig() {
 }
 
 // printRemoteMonitorsWarnings monitores del panel que no se han podido aplicar (regex o path no validos, nombre que
-// choca con un watcher local): se avisa cuando cambia la lista, no en cada pasada.
+// choca con un watcher local): se avisa cuando cambia la lista, no en cada pasada. Si la config ha dejado de valer
+// (siem-client.json editado con el agente en marcha), se avisa como el error de cualquier otro paso.
 func (c *RunAgentCommand) printRemoteMonitorsWarnings() {
     checkAgentConfigResultDto, err := checkagentconfig.CheckAgentConfigServiceGetInstance().Invoke(
         checkagentconfig.CheckAgentConfigDtoFromPrimitives(map[string]any{}),
     )
     if err != nil {
+        c.printStepError(stepRemoteMonitors, err)
         return
     }
     c.printStepWarningIfChanged(stepRemoteMonitors, strings.Join(checkAgentConfigResultDto.GetRemoteConfigWarnings(), enums.AgentMessageEnum.PARTS_SEPARATOR))
