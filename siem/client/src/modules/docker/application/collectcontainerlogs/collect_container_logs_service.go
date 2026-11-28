@@ -1,7 +1,6 @@
 package collectcontainerlogs
 
 import (
-    "os"
     "strings"
     "time"
 
@@ -70,7 +69,7 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
             nextLastTsById[containerId] = lastTs
         }
     }
-    selfContainerIdPrefix := s.getSelfContainerIdPrefix()
+    selfContainerIdPrefix := s.getSelfContainerIdPrefix(collectContainerLogsDto.GetHostname())
     now := time.Now().UTC()
     events := []map[string]any{}
     containersRead := 0
@@ -172,11 +171,10 @@ func (s *CollectContainerLogsService) getCursor(lastTsById map[string]any, conta
     return lastTs, true
 }
 
-// getSelfContainerIdPrefix dentro de un contenedor el hostname es su id corto (salvo que se cambie con hostname:); en
-// un host normal no casara con ningun id.
-func (s *CollectContainerLogsService) getSelfContainerIdPrefix() string {
-    hostname, err := os.Hostname()
-    if err != nil || len(hostname) < enums.DockerLimitEnum.SHORT_ID_LENGTH {
+// getSelfContainerIdPrefix dentro de un contenedor el hostname (lo pasa el comando) es su id corto (salvo que se cambie
+// con hostname:); en un host normal no casara con ningun id.
+func (s *CollectContainerLogsService) getSelfContainerIdPrefix(hostname string) string {
+    if len(hostname) < enums.DockerLimitEnum.SHORT_ID_LENGTH {
         return ""
     }
     return hostname

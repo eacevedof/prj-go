@@ -45,7 +45,7 @@ func (c *CollectDockerCommand) Run() {
         c.exitWithError(err)
     }
     collectContainerLogsResultDto, err := collectcontainerlogs.CollectContainerLogsServiceGetInstance().Invoke(
-        collectcontainerlogs.CollectContainerLogsDtoFromPrimitives(map[string]any{}),
+        collectcontainerlogs.CollectContainerLogsDtoFromPrimitives(map[string]any{"hostname": c.GetServerNameOrEmpty()}),
     )
     if err != nil {
         c.exitWithError(err)

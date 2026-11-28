@@ -319,7 +319,7 @@ func (c *RunAgentCommand) collectDocker() {
         return
     }
     collectContainerLogsResultDto, err := collectcontainerlogs.CollectContainerLogsServiceGetInstance().Invoke(
-        collectcontainerlogs.CollectContainerLogsDtoFromPrimitives(map[string]any{}),
+        collectcontainerlogs.CollectContainerLogsDtoFromPrimitives(map[string]any{"hostname": c.GetServerNameOrEmpty()}),
     )
     if err != nil {
         c.printStepError(step, err)

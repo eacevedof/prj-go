@@ -9,6 +9,7 @@ import (
 
     "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
+    "siem-client/src/modules/shared/infrastructure/components/server"
     "siem-client/src/modules/shared/infrastructure/traits"
     "siem-client/src/modules/shared/domain/exceptions"
 )
@@ -24,12 +25,13 @@ const (
 type AbstractConsoleCommand struct {
     traits.CliColorTrait
     traits.LogTrait
+    serverIdentifier *server.ServerIdentifier
     // los argumentos que van tras el alias del comando
     input []string
 }
 
 func NewAbstractConsoleCommand(input []string) AbstractConsoleCommand {
-    return AbstractConsoleCommand{LogTrait: traits.NewLogTrait(), input: input}
+    return AbstractConsoleCommand{LogTrait: traits.NewLogTrait(), serverIdentifier: server.GetInstance(), input: input}
 }
 
 // GetOptionValue --name="app logs" -> "app logs". Si no se pasa, "" (el servicio decide si es obligatorio).
@@ -88,4 +90,14 @@ func (c *AbstractConsoleCommand) printErrors(code int, errors []string) {
     for _, errorMessage := range errors {
         fmt.Fprintln(os.Stderr, c.GetRed("  - "+errorMessage))
     }
+}
+
+// GetServerNameOrEmpty el hostname de la maquina que ejecuta el agente; vacio si el sistema no lo da. El comando es el
+// controller: decide que no saberlo no es grave (quien lo usa lo trata como desconocido).
+func (c *AbstractConsoleCommand) GetServerNameOrEmpty() string {
+    serverName, err := c.serverIdentifier.GetServerName()
+    if err != nil {
+        return ""
+    }
+    return serverName
 }

@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.37 — 2026-11-28
+
+refactor: el hostname para no leer el log del propio contenedor llega en CollectContainerLogsDto [id 28]
+
+CollectContainerLogsService deja de llamar a os.Hostname: el comando (agent-run y docker-collect) lo pasa en el DTO con AbstractConsoleCommand.GetServerNameOrEmpty (ServerIdentifier; si el sistema no lo da, vacio = no se sabe).
+
 ## 0.6.36 — 2026-11-28
 
 refactor: DockerEngineReaderSocketRepository para el socket y la version del motor [id 31]
