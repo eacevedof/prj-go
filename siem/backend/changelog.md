@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.69 — 2026-11-28
+
+refactor: el test de umbrales de host_metric pasa al test del resolver de gravedad [repaso: tests]
+
+TestHostMetricSeverityByMonitorThresholds estaba en events_filter_and_histogram_test.go; ahora en event_severity_resolver_test.go.
+
 ## 0.20.68 — 2026-11-28
 
 refactor: que filtro aplica cada faceta pasa del repo a FilterFieldByFacetField [id 31]

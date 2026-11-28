@@ -11,19 +11,6 @@ import (
     "siem-backend/src/modules/events/domain/services"
 )
 
-func TestHostMetricSeverityByMonitorThresholds(t *testing.T) {
-    eventSeverityResolver := services.EventSeverityResolverGetInstance()
-    thresholds := func(value float64) map[string]any {
-        return map[string]any{"value": value, "warning_threshold": 80.0, "critical_threshold": 95.0}
-    }
-    tests.AssertEquals(t, "debug", eventSeverityResolver.GetSeverity("host_metric", "x", 0, "", thresholds(40)))
-    tests.AssertEquals(t, "warning", eventSeverityResolver.GetSeverity("host_metric", "x", 0, "", thresholds(80)))
-    tests.AssertEquals(t, "critical", eventSeverityResolver.GetSeverity("host_metric", "x", 0, "", thresholds(99.5)))
-    // sin umbrales en el monitor nunca alerta; metrica no disponible, warning
-    tests.AssertEquals(t, "debug", eventSeverityResolver.GetSeverity("host_metric", "x", 0, "", map[string]any{"value": 100.0}))
-    tests.AssertEquals(t, "warning", eventSeverityResolver.GetSeverity("host_metric", "x", 0, "", map[string]any{"is_unavailable": true}))
-}
-
 func TestFilterParsesIncludedAndExcludedValues(t *testing.T) {
     eventsFilterEntity := entities.EventsFilterEntityFromPrimitives(map[string]any{
         "severity": "error, critical,,error", "not_event_type": "docker_stats", "search": " boom ", "from": "2026-11-15 00:00:00",
