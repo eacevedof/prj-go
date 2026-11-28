@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.16 — 2026-11-28
+
+refactor: AgentConfigLoaderTrait con colaboradores cableados y sin argumentos flag en trait y validador [ids 8, 11, 14, 22]
+
+Validador, merger y parser como campos del trait; getLocalAgentConfigEntityOrNil y la decision 404/vacia en GetValid; GetErrors (exige algo que vigilar) y GetErrorsWithRemoteConfig sin bool. Tests de agentconfig con nombres semanticos y el test del validador movido desde docker_config_entity_test.
+
 ## 0.6.15 — 2026-11-28
 
 refactor: consola y bucle del agente: AgentStepEnum compartido, resumen calculado en CheckAgentConfigResultDto, excepciones shared en domain [ids 7, 9, 10, 11, 13, 20, 21, 29, 32, 33]

@@ -4,9 +4,10 @@ import (
     "strings"
     "testing"
 
+    "siem-client/tests"
+
     "siem-client/src/modules/agentconfig/domain/entities"
     "siem-client/src/modules/agentconfig/domain/services"
-    "siem-client/tests"
 )
 
 func TestAgentConfigUrlComesFromTheIngestUrl(t *testing.T) {
@@ -67,21 +68,21 @@ func TestRemoteMonitorsBecomeWatchersAndMetrics(t *testing.T) {
     watcherEntities := agentConfigEntity.GetWatcherEntities()
     tests.AssertEquals(t, 3, len(watcherEntities))
 
-    folderWatcher := watcherEntities[1]
-    tests.AssertEquals(t, "nginx", folderWatcher.GetName())
-    tests.AssertEquals(t, "monitor-2", folderWatcher.GetMonitorUuid())
-    tests.AssertEquals(t, "folder", folderWatcher.GetMonitorType())
-    tests.AssertEquals(t, true, folderWatcher.IsRecursive())
-    tests.AssertEquals(t, true, folderWatcher.IsStartAtEnd())
-    tests.AssertEquals(t, true, folderWatcher.IsLineMatching("cualquier linea"))
+    folderWatcherEntity := watcherEntities[1]
+    tests.AssertEquals(t, "nginx", folderWatcherEntity.GetName())
+    tests.AssertEquals(t, "monitor-2", folderWatcherEntity.GetMonitorUuid())
+    tests.AssertEquals(t, "folder", folderWatcherEntity.GetMonitorType())
+    tests.AssertEquals(t, true, folderWatcherEntity.IsRecursive())
+    tests.AssertEquals(t, true, folderWatcherEntity.IsStartAtEnd())
+    tests.AssertEquals(t, true, folderWatcherEntity.IsLineMatching("cualquier linea"))
 
-    patternWatcher := watcherEntities[2]
-    tests.AssertEquals(t, "error", patternWatcher.GetSeverity())
-    tests.AssertEquals(t, "*", patternWatcher.GetPattern())
-    tests.AssertEquals(t, true, patternWatcher.IsLineMatching("sshd: Failed password for root"))
-    tests.AssertEquals(t, false, patternWatcher.IsLineMatching("sshd: Accepted publickey"))
+    patternWatcherEntity := watcherEntities[2]
+    tests.AssertEquals(t, "error", patternWatcherEntity.GetSeverity())
+    tests.AssertEquals(t, "*", patternWatcherEntity.GetPattern())
+    tests.AssertEquals(t, true, patternWatcherEntity.IsLineMatching("sshd: Failed password for root"))
+    tests.AssertEquals(t, false, patternWatcherEntity.IsLineMatching("sshd: Accepted publickey"))
 
-    warnings := strings.Join(agentConfigEntity.GetRemoteConfigWarnings(), "\n")
+    remoteConfigWarnings := strings.Join(agentConfigEntity.GetRemoteConfigWarnings(), "\n")
     tests.AssertEquals(t, 7, len(agentConfigEntity.GetRemoteConfigWarnings()))
     for _, expectedWarning := range []string{
         "remote monitor app-logs ignored: its name is already used",
@@ -92,24 +93,24 @@ func TestRemoteMonitorsBecomeWatchersAndMetrics(t *testing.T) {
         "remote monitor sin-uuid ignored: monitor_uuid or monitor_name",
         "remote monitor cpu ignored: its name is already used",
     } {
-        tests.AssertStringContainsString(t, expectedWarning, warnings)
+        tests.AssertStringContainsString(t, expectedWarning, remoteConfigWarnings)
     }
 }
 
 func TestNothingToWatchIsAllowedOnlyWithRemoteConfig(t *testing.T) {
-    validator := services.AgentConfigValidatorGetInstance()
-    emptyConfig := entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{})
-    tests.AssertEmpty(t, validator.GetErrorsWithRemoteConfig(emptyConfig, endpointUrl, apiToken, true))
-    tests.AssertEquals(t, []string{"watchers, commands or docker: at least one is required"}, validator.GetErrorsWithRemoteConfig(emptyConfig, endpointUrl, apiToken, false))
+    agentConfigValidator := services.AgentConfigValidatorGetInstance()
+    emptyAgentConfigEntity := entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{})
+    tests.AssertEmpty(t, agentConfigValidator.GetErrorsWithRemoteConfig(emptyAgentConfigEntity, endpointUrl, apiToken))
+    tests.AssertEquals(t, []string{"watchers, commands or docker: at least one is required"}, agentConfigValidator.GetErrors(emptyAgentConfigEntity, endpointUrl, apiToken))
 }
 
 func TestLocalWatcherMatchAndSeverityAreValidated(t *testing.T) {
     agentConfigEntity := entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{
         Watchers: []entities.WatcherPrimitives{{Name: "logs", Path: getAbsolutePath(), Match: "[", Severity: "grave"}},
     })
-    errors := strings.Join(services.AgentConfigValidatorGetInstance().GetErrors(agentConfigEntity, endpointUrl, apiToken), "\n")
-    tests.AssertStringContainsString(t, "watcher logs: match is not a valid regex", errors)
-    tests.AssertStringContainsString(t, "watcher logs: severity must be debug, info, warning, error or critical", errors)
+    agentConfigErrors := strings.Join(services.AgentConfigValidatorGetInstance().GetErrors(agentConfigEntity, endpointUrl, apiToken), "\n")
+    tests.AssertStringContainsString(t, "watcher logs: match is not a valid regex", agentConfigErrors)
+    tests.AssertStringContainsString(t, "watcher logs: severity must be debug, info, warning, error or critical", agentConfigErrors)
 }
 
 func TestRemoteConfigWithoutHashIsComparedByContent(t *testing.T) {

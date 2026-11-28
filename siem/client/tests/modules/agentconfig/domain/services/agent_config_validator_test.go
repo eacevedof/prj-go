@@ -4,10 +4,11 @@ import (
     "strings"
     "testing"
 
+    "siem-client/tests"
+
     "siem-client/src/modules/agentconfig/domain/enums"
     "siem-client/src/modules/agentconfig/domain/entities"
     "siem-client/src/modules/agentconfig/domain/services"
-    "siem-client/tests"
 )
 
 const (
@@ -36,7 +37,7 @@ func TestInvalidConfigReportsEveryError(t *testing.T) {
         },
         Commands: []entities.ScheduledCommandPrimitives{{Name: "bad name!", IntervalSeconds: 1}},
     })
-    errors := strings.Join(services.AgentConfigValidatorGetInstance().GetErrors(agentConfigEntity, "ftp://x", ""), "\n")
+    agentConfigErrors := strings.Join(services.AgentConfigValidatorGetInstance().GetErrors(agentConfigEntity, "ftp://x", ""), "\n")
 
     for _, expectedError := range []string{
         "APP_SIEM_ENDPOINT_URL",
@@ -50,15 +51,34 @@ func TestInvalidConfigReportsEveryError(t *testing.T) {
         "command is required",
         "interval_seconds: must be between 5 and 86400",
     } {
-        tests.AssertStringContainsString(t, expectedError, errors)
+        tests.AssertStringContainsString(t, expectedError, agentConfigErrors)
     }
 }
 
 func TestNothingToWatch(t *testing.T) {
-    errors := services.AgentConfigValidatorGetInstance().GetErrors(
+    agentConfigErrors := services.AgentConfigValidatorGetInstance().GetErrors(
         entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{}), endpointUrl, apiToken,
     )
-    tests.AssertEquals(t, []string{"watchers, commands or docker: at least one is required"}, errors)
+    tests.AssertEquals(t, []string{"watchers, commands or docker: at least one is required"}, agentConfigErrors)
+}
+
+func TestDockerOnlyConfigIsValidAndBadValuesAreReported(t *testing.T) {
+    agentConfigValidator := services.AgentConfigValidatorGetInstance()
+    dockerOnlyAgentConfigEntity := entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{Docker: entities.DockerConfigPrimitives{IsEnabled: true}})
+    tests.AssertEmpty(t, agentConfigValidator.GetErrors(dockerOnlyAgentConfigEntity, endpointUrl, apiToken))
+
+    badDockerAgentConfigEntity := entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{Docker: entities.DockerConfigPrimitives{
+        IsEnabled: true, SocketPath: "docker.sock", StatsIntervalSeconds: 5, LogsMaxLinesPerContainer: 9000, LogsExcludePatterns: []string{"["},
+    }})
+    agentConfigErrors := strings.Join(agentConfigValidator.GetErrors(badDockerAgentConfigEntity, endpointUrl, apiToken), "\n")
+    for _, expectedError := range []string{
+        "docker.socket_path: must be an absolute path",
+        "docker.stats_interval_seconds: must be between 10 and 3600",
+        "docker.logs_max_lines_per_container: must be between 1 and 5000",
+        "docker.logs_exclude: [ is not a valid glob",
+    } {
+        tests.AssertStringContainsString(t, expectedError, agentConfigErrors)
+    }
 }
 
 func getAbsolutePath() string {

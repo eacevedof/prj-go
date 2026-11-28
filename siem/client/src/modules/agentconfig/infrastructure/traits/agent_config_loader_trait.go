@@ -2,9 +2,9 @@ package traits
 
 import (
     sharedservices "siem-client/src/modules/shared/domain/services"
+    sharedtraits "siem-client/src/modules/shared/infrastructure/traits"
     "siem-client/src/modules/shared/infrastructure/repositories/configuration"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
-    sharedtraits "siem-client/src/modules/shared/infrastructure/traits"
 
     "siem-client/src/modules/agentconfig/domain/enums"
     "siem-client/src/modules/agentconfig/domain/entities"
@@ -23,57 +23,72 @@ import (
 type AgentConfigLoaderTrait struct {
     sharedtraits.ErrorStackTrait
     environmentReaderRawRepository  *configuration.EnvironmentReaderRawRepository
-    agentConfigReaderJsonRepository *repositories.AgentConfigReaderJsonRepository
     stateReaderJsonRepository       *state.StateReaderJsonRepository
+    agentConfigReaderJsonRepository *repositories.AgentConfigReaderJsonRepository
+    agentConfigValidator            *services.AgentConfigValidator
+    remoteConfigParser              *services.RemoteConfigParser
+    remoteMonitorsMerger            *services.RemoteMonitorsMerger
 }
 
 func NewAgentConfigLoaderTrait() AgentConfigLoaderTrait {
     return AgentConfigLoaderTrait{
         environmentReaderRawRepository:  configuration.GetInstance(),
-        agentConfigReaderJsonRepository: repositories.AgentConfigReaderJsonRepositoryGetInstance(),
         stateReaderJsonRepository:       state.StateReaderJsonRepositoryGetInstance(),
+        agentConfigReaderJsonRepository: repositories.AgentConfigReaderJsonRepositoryGetInstance(),
+        agentConfigValidator:            services.AgentConfigValidatorGetInstance(),
+        remoteConfigParser:              services.RemoteConfigParserGetInstance(),
+        remoteMonitorsMerger:            services.RemoteMonitorsMergerGetInstance(),
     }
 }
 
 // GetValidAgentConfigEntityOrFail error: *AgentConfigException (404 sin fichero y sin config remota, 400 fichero o
-// valores no validos). Un monitor remoto que no vale no es un error: se ignora y queda en GetRemoteConfigWarnings.
+// valores no validos) o uno inesperado (no se puede mirar si el fichero existe). Un monitor remoto que no vale no es un
+// error: se ignora y queda en GetRemoteConfigWarnings.
 func (t AgentConfigLoaderTrait) GetValidAgentConfigEntityOrFail() (*entities.AgentConfigEntity, error) {
     isRemoteConfigEnabled := t.environmentReaderRawRepository.IsRemoteConfigEnabled()
-    agentConfigEntity, err := t.getLocalAgentConfigEntityOrFail(isRemoteConfigEnabled)
+    agentConfigEntity, err := t.getLocalAgentConfigEntityOrNil()
     if err != nil {
         return nil, err
     }
+    if agentConfigEntity == nil {
+        // sin fichero: con la config remota, una config vacia (todo por defecto); sin ella, 404
+        if !isRemoteConfigEnabled {
+            return nil, exceptions.NotFoundCustom(
+                sharedservices.Tr(enums.AgentConfigMessageEnum.CONFIG_FILE_X_NOT_FOUND, t.environmentReaderRawRepository.GetConfigPath()),
+            )
+        }
+        agentConfigEntity = entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{})
+    }
 
-    errors := services.AgentConfigValidatorGetInstance().GetErrorsWithRemoteConfig(
-        agentConfigEntity,
-        t.environmentReaderRawRepository.GetSiemEndpointUrl(),
-        t.environmentReaderRawRepository.GetSiemApiToken(),
-        isRemoteConfigEnabled,
-    )
-    if len(errors) > 0 {
+    endpointUrl := t.environmentReaderRawRepository.GetSiemEndpointUrl()
+    apiToken := t.environmentReaderRawRepository.GetSiemApiToken()
+    var agentConfigErrors []string
+    if isRemoteConfigEnabled {
+        agentConfigErrors = t.agentConfigValidator.GetErrorsWithRemoteConfig(agentConfigEntity, endpointUrl, apiToken)
+    } else {
+        agentConfigErrors = t.agentConfigValidator.GetErrors(agentConfigEntity, endpointUrl, apiToken)
+    }
+    if len(agentConfigErrors) > 0 {
         return nil, exceptions.BadRequestCustom(
-            t.GetErrorStackMessage(sharedservices.Tr(enums.AgentConfigMessageEnum.CONFIG_HAS_ERRORS), errors),
+            t.GetErrorStackMessage(sharedservices.Tr(enums.AgentConfigMessageEnum.CONFIG_HAS_ERRORS), agentConfigErrors),
         )
     }
 
     if isRemoteConfigEnabled {
-        services.RemoteMonitorsMergerGetInstance().Merge(agentConfigEntity, t.getSavedRemoteMonitorEntities())
+        t.remoteMonitorsMerger.Merge(agentConfigEntity, t.getSavedRemoteMonitorEntities())
     }
     return agentConfigEntity, nil
 }
 
-// getLocalAgentConfigEntityOrFail sin fichero: con la config remota, una config vacia (todo por defecto); sin ella, 404.
-func (t AgentConfigLoaderTrait) getLocalAgentConfigEntityOrFail(isRemoteConfigEnabled bool) (*entities.AgentConfigEntity, error) {
+// getLocalAgentConfigEntityOrNil siem-client.json; nil si no hay fichero (quien llama decide si eso vale).
+func (t AgentConfigLoaderTrait) getLocalAgentConfigEntityOrNil() (*entities.AgentConfigEntity, error) {
     pathConfigFile := t.environmentReaderRawRepository.GetConfigPath()
     doesConfigFileExist, err := t.agentConfigReaderJsonRepository.DoesConfigFileExist(pathConfigFile)
     if err != nil {
         return nil, err
     }
     if !doesConfigFileExist {
-        if isRemoteConfigEnabled {
-            return entities.AgentConfigEntityFromPrimitives(entities.AgentConfigPrimitives{}), nil
-        }
-        return nil, exceptions.NotFoundCustom(sharedservices.Tr(enums.AgentConfigMessageEnum.CONFIG_FILE_X_NOT_FOUND, pathConfigFile))
+        return nil, nil
     }
 
     agentConfigEntity, err := t.agentConfigReaderJsonRepository.GetAgentConfigEntity(pathConfigFile)
@@ -92,7 +107,7 @@ func (t AgentConfigLoaderTrait) getSavedRemoteMonitorEntities() []*entities.Remo
     if err != nil {
         return []*entities.RemoteMonitorEntity{}
     }
-    return services.RemoteConfigParserGetInstance().GetRemoteMonitorEntities(remoteConfig)
+    return t.remoteConfigParser.GetRemoteMonitorEntities(remoteConfig)
 }
 
 func (t AgentConfigLoaderTrait) GetConfigPath() string {

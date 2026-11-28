@@ -27,27 +27,28 @@ func AgentConfigValidatorGetInstance() *AgentConfigValidator {
     }
 }
 
-// GetErrors la config local sola (sin config remota): tiene que vigilar algo.
+// GetErrors la config local sola (sin config remota): ademas tiene que vigilar algo.
 func (v *AgentConfigValidator) GetErrors(agentConfigEntity *entities.AgentConfigEntity, endpointUrl string, apiToken string) []string {
-    return v.GetErrorsWithRemoteConfig(agentConfigEntity, endpointUrl, apiToken, false)
+    agentConfigErrors := v.GetErrorsWithRemoteConfig(agentConfigEntity, endpointUrl, apiToken)
+    hasNothingToWatch := len(agentConfigEntity.GetWatcherEntities()) == 0 && len(agentConfigEntity.GetScheduledCommandEntities()) == 0 &&
+        !agentConfigEntity.GetDockerConfigEntity().IsEnabled()
+    if hasNothingToWatch {
+        agentConfigErrors = append(agentConfigErrors, enums.AgentConfigMessageEnum.NOTHING_TO_WATCH)
+    }
+    return agentConfigErrors
 }
 
 // GetErrorsWithRemoteConfig valida la config LOCAL (los monitores remotos los filtra RemoteMonitorsMerger). Con la
 // config remota activa el agente puede no tener nada local que vigilar: lo que vigila le llega del backend.
-func (v *AgentConfigValidator) GetErrorsWithRemoteConfig(agentConfigEntity *entities.AgentConfigEntity, endpointUrl string, apiToken string, isRemoteConfigEnabled bool) []string {
-    errors := v.getConnectionErrors(endpointUrl, apiToken)
-    errors = append(errors, v.getIntervalsErrors(agentConfigEntity)...)
-    isDockerEnabled := agentConfigEntity.GetDockerConfigEntity().IsEnabled()
-    hasNothingToWatch := len(agentConfigEntity.GetWatcherEntities()) == 0 && len(agentConfigEntity.GetScheduledCommandEntities()) == 0 && !isDockerEnabled
-    if hasNothingToWatch && !isRemoteConfigEnabled {
-        errors = append(errors, enums.AgentConfigMessageEnum.NOTHING_TO_WATCH)
+func (v *AgentConfigValidator) GetErrorsWithRemoteConfig(agentConfigEntity *entities.AgentConfigEntity, endpointUrl string, apiToken string) []string {
+    agentConfigErrors := v.getConnectionErrors(endpointUrl, apiToken)
+    agentConfigErrors = append(agentConfigErrors, v.getIntervalsErrors(agentConfigEntity)...)
+    agentConfigErrors = append(agentConfigErrors, v.getWatchersErrors(agentConfigEntity.GetWatcherEntities())...)
+    agentConfigErrors = append(agentConfigErrors, v.getCommandsErrors(agentConfigEntity.GetScheduledCommandEntities())...)
+    if !agentConfigEntity.GetDockerConfigEntity().IsEnabled() {
+        return agentConfigErrors
     }
-    errors = append(errors, v.getWatchersErrors(agentConfigEntity.GetWatcherEntities())...)
-    errors = append(errors, v.getCommandsErrors(agentConfigEntity.GetScheduledCommandEntities())...)
-    if !isDockerEnabled {
-        return errors
-    }
-    return append(errors, v.getDockerErrors(agentConfigEntity.GetDockerConfigEntity())...)
+    return append(agentConfigErrors, v.getDockerErrors(agentConfigEntity.GetDockerConfigEntity())...)
 }
 
 // getDockerErrors solo con el bloque activo: apagado, sus valores no importan.
