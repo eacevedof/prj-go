@@ -182,7 +182,7 @@ func (s *ProcessIngestQueueService) getEventEntities(rawEvents []map[string]any,
     }
     eventEntities := make([]*eventsentities.EventEntity, 0, len(rawEvents))
     for _, rawEvent := range rawEvents {
-        s.loadMonitorThresholds(rawEvent, monitorEntitiesByUuid)
+        s.applyMonitorThresholds(rawEvent, monitorEntitiesByUuid)
         if eventEntity := s.eventNormalizer.GetEventEntityOrNil(rawEvent, projectId, agentId, receivedAt); eventEntity != nil {
             eventEntities = append(eventEntities, eventEntity)
         }
@@ -211,9 +211,9 @@ func (s *ProcessIngestQueueService) getMonitorEntitiesByUuid(rawEvents []map[str
     return monitorEntitiesByUuid, nil
 }
 
-// loadMonitorThresholds los umbrales de un evento de monitor salen SIEMPRE de la tabla monitors (los del panel): lo
+// applyMonitorThresholds los umbrales de un evento de monitor salen SIEMPRE de la tabla monitors (los del panel): lo
 // que mande el agente en esas dos claves se descarta. Con ellos decide la gravedad EventSeverityResolver.
-func (s *ProcessIngestQueueService) loadMonitorThresholds(rawEvent map[string]any, monitorEntitiesByUuid map[string]*monitorsentities.MonitorEntity) {
+func (s *ProcessIngestQueueService) applyMonitorThresholds(rawEvent map[string]any, monitorEntitiesByUuid map[string]*monitorsentities.MonitorEntity) {
     attributes, hasAttributes := rawEvent[eventsenums.EventsKeyEnum.ATTRIBUTES].(map[string]any)
     if !hasAttributes {
         return

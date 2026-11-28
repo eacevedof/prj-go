@@ -53,9 +53,9 @@ func (t MonitorSaverTrait) FailIfWrongInput(monitorInput monitorinput.MonitorInp
     )
 }
 
-// GetAgentIdOrFail 0 si el monitor es de todos los agentes (agent_uuid vacio); *FieldsException (400) si el agente no
+// TryToGetAgentIdOrFail 0 si el monitor es de todos los agentes (agent_uuid vacio); *FieldsException (400) si el agente no
 // existe o es de otro proyecto.
-func (t MonitorSaverTrait) GetAgentIdOrFail(agentUuid string, projectId int) (int, error) {
+func (t MonitorSaverTrait) TryToGetAgentIdOrFail(agentUuid string, projectId int) (int, error) {
     if agentUuid == "" {
         return 0, nil
     }

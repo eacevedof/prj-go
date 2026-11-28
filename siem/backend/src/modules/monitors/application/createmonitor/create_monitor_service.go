@@ -47,7 +47,7 @@ func (s *CreateMonitorService) Invoke(createMonitorDto *CreateMonitorDto) (*Crea
     if err := s.FailIfWrongInput(createMonitorDto.MonitorInput, monitorType); err != nil {
         return nil, err
     }
-    agentId, err := s.GetAgentIdOrFail(createMonitorDto.GetAgentUuid(), projectEntity.GetId())
+    agentId, err := s.TryToGetAgentIdOrFail(createMonitorDto.GetAgentUuid(), projectEntity.GetId())
     if err != nil {
         return nil, err
     }

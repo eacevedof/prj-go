@@ -41,7 +41,7 @@ func (s *UpdateMonitorService) Invoke(updateMonitorDto *UpdateMonitorDto) (*Upda
     if err := s.FailIfWrongInput(updateMonitorDto.MonitorInput, monitorType); err != nil {
         return nil, err
     }
-    agentId, err := s.GetAgentIdOrFail(updateMonitorDto.GetAgentUuid(), monitorEntity.GetProjectId())
+    agentId, err := s.TryToGetAgentIdOrFail(updateMonitorDto.GetAgentUuid(), monitorEntity.GetProjectId())
     if err != nil {
         return nil, err
     }

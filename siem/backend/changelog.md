@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.56 — 2026-11-28
+
+refactor: nombres CQS de los metodos que pueden abortar o que aplican umbrales [id 6]
+
+loadProjectOrFail -> tryToLoadProject (GetProjectDetailService), GetAgentIdOrFail -> TryToGetAgentIdOrFail (MonitorSaverTrait y sus llamadas en create/update_monitor_service), loadMonitorThresholds -> applyMonitorThresholds (ProcessIngestQueueService).
+
 ## 0.20.55 — 2026-11-28
 
 fix: los mensajes de tipo de evento o de source no valido se sacan de los enums de valores [id 72]

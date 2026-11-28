@@ -55,7 +55,7 @@ func (s *GetProjectDetailService) Invoke(getProjectDetailDto *GetProjectDetailDt
     if err := s.failIfWrongInput(); err != nil {
         return nil, err
     }
-    if err := s.loadProjectOrFail(); err != nil {
+    if err := s.tryToLoadProject(); err != nil {
         return nil, err
     }
 
@@ -89,7 +89,7 @@ func (s *GetProjectDetailService) failIfWrongInput() error {
     return nil
 }
 
-func (s *GetProjectDetailService) loadProjectOrFail() error {
+func (s *GetProjectDetailService) tryToLoadProject() error {
     projectUuid := s.getProjectDetailDto.GetProjectUuid()
     projectEntity, err := s.projectsReaderSqliteRepository.GetProjectByProjectUuid(projectUuid)
     if err != nil {
