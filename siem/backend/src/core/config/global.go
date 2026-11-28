@@ -2,6 +2,7 @@ package config
 
 import (
     "bufio"
+    "errors"
     "fmt"
     "os"
     "path/filepath"
@@ -109,11 +110,11 @@ func failIfMissingRequiredEnvKeys(pathEnv string) error {
         return nil
     }
 
-    reason := "the .env file lacks them"
+    reason := enums.SharedMessageEnum.ENV_FILE_LACKS_REQUIRED_KEYS
     if _, err := os.Stat(pathEnv); err != nil {
-        reason = "missing file " + pathEnv + " (copy .env.example to .env)"
+        reason = Tr(enums.SharedMessageEnum.ENV_FILE_X_IS_MISSING, pathEnv)
     }
-    return fmt.Errorf("appboot_loadenv: required env keys not set (%s): %s", strings.Join(missingKeys, ", "), reason)
+    return errors.New(Tr(enums.SharedMessageEnum.REQUIRED_ENV_KEYS_X_NOT_SET_Y, strings.Join(missingKeys, ", "), reason))
 }
 
 // getMissingEnvKeys claves obligatorias ausentes o vacias.

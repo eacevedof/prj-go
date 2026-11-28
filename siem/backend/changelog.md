@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.42 — 2026-11-28
+
+refactor: mensajes de error de la carga del .env en SharedMessageEnum [id 10]
+
+core/config/global.go montaba el error de claves obligatorias con literales; ahora salen de SharedMessageEnum con {0}/{1} (mismo texto). Ficheros: global.go, shared_message_enum.go.
+
 ## 0.20.41 — 2026-11-28
 
 refactor: EnvironmentReaderRawRepository (shared) antes que los repos del modulo [id 8]

@@ -12,6 +12,9 @@ var SharedMessageEnum = struct {
     MISSING_ENV_SQLITE_PATH          string
     MAILER_FROM_AND_TO_REQUIRED      string
     MAILER_SENDMAIL_FAILED           string
+    REQUIRED_ENV_KEYS_X_NOT_SET_Y    string
+    ENV_FILE_LACKS_REQUIRED_KEYS     string
+    ENV_FILE_X_IS_MISSING            string
 }{
     AN_UNEXPECTED_ERROR_HAS_OCCURRED: "An unexpected error has occurred",
     FIELDS_VALIDATION_ERRORS:         "Fields validation errors",
@@ -22,4 +25,7 @@ var SharedMessageEnum = struct {
     MISSING_ENV_SQLITE_PATH:          "missing env APP_SQLITE_PATH",
     MAILER_FROM_AND_TO_REQUIRED:      "FuncMailer: email from and at least one email to are required",
     MAILER_SENDMAIL_FAILED:           "FuncMailer: mail() failed. %w %s",
+    REQUIRED_ENV_KEYS_X_NOT_SET_Y:    "appboot_loadenv: required env keys not set ({0}): {1}",
+    ENV_FILE_LACKS_REQUIRED_KEYS:     "the .env file lacks them",
+    ENV_FILE_X_IS_MISSING:            "missing file {0} (copy .env.example to .env)",
 }
