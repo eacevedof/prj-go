@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.25 — 2026-11-28
+
+refactor: metodos con argumento flag partidos por intencion en Events y Monitors [id 22]
+
+EventsQueryParser.getStateWithFilter(isExcluded) -> getStateWithIncludedFilter/getStateWithExcludedFilter; EventsView.renderLoading(isLoading) -> renderLoading/renderLoaded (+ SearchEventsController) y #getPagerLinkHtml(isEnabled) -> #getPagerLinkHtml/#getDisabledPagerLinkHtml; tech-debt 25 en MonitorsView: renderBusy(isBusy) -> renderBusy/renderIdle (+ CreateMonitorController, UpdateMonitorController).
+
 ## 0.20.24 — 2026-11-28
 
 refactor: numeros y cadenas magicos de Monitors, Cves y Events a enums y constantes de cabecera [id 20]

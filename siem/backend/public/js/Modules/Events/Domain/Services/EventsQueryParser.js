@@ -133,19 +133,35 @@ export class EventsQueryParser {
     }
 
     /**
-     * Incluye (o excluye) un valor. Si ya estaba en el lado contrario, cambia de lado. Vuelve a la primera pagina.
+     * Incluye un valor. Si estaba excluido, cambia de lado. Vuelve a la primera pagina.
      * @param {Object} state
      * @param {string} field
      * @param {string} value
-     * @param {boolean} isExcluded
      * @returns {Object} estado nuevo
      */
-    getStateWithFilter(state, field, value, isExcluded) {
+    getStateWithIncludedFilter(state, field, value) {
         const nextState = this.getStateWithoutFilter(state, field, value);
-        if (!EVENT_FILTER_FIELDS.includes(field) || String(value) === "") return nextState;
-        const side = isExcluded ? nextState.exclude : nextState.include;
-        side[field].push(String(value));
+        if (!this.#isFilterable(field, value)) return nextState;
+        nextState.include[field].push(String(value));
         return nextState;
+    }
+
+    /**
+     * Excluye un valor. Si estaba incluido, cambia de lado. Vuelve a la primera pagina.
+     * @param {Object} state
+     * @param {string} field
+     * @param {string} value
+     * @returns {Object} estado nuevo
+     */
+    getStateWithExcludedFilter(state, field, value) {
+        const nextState = this.getStateWithoutFilter(state, field, value);
+        if (!this.#isFilterable(field, value)) return nextState;
+        nextState.exclude[field].push(String(value));
+        return nextState;
+    }
+
+    #isFilterable(field, value) {
+        return EVENT_FILTER_FIELDS.includes(field) && String(value) !== "";
     }
 
     /**

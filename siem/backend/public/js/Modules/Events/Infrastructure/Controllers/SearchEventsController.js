@@ -79,7 +79,7 @@ export class SearchEventsController {
         const fromTo = this.#timeRangeResolver.getFromTo(state, new Date());
         this.#eventsView.renderState(state, fromTo);
         const queryHash = this.#eventsQueryParser.getHash(state);
-        if (queryHash !== this.#lastQueryHash) this.#eventsView.renderLoading(true);
+        if (queryHash !== this.#lastQueryHash) this.#eventsView.renderLoading();
         this.#lastQueryHash = queryHash;
 
         const eventsFiltersPrimitives = {
@@ -100,7 +100,7 @@ export class SearchEventsController {
         if (requestNumber !== this.#lastRequestNumber) return;
 
         if ([eventsResult, histogramResult, facetsResult].some((settledResult) => this.#isUnauthorized(settledResult))) {
-            this.#eventsView.renderLoading(false);
+            this.#eventsView.renderLoaded();
             this.#lastQueryHash = "";
             this.#dispatcher.dispatch(SessionEventEnum.SESSION_EXPIRED);
             return;

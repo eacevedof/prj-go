@@ -53,7 +53,7 @@ export class UpdateMonitorController {
      */
     async invoke(request) {
         const isFromTable = request.isFromTable === true;
-        if (!isFromTable) this.#monitorsView.renderBusy(true);
+        if (!isFromTable) this.#monitorsView.renderBusy();
         try {
             const updateMonitorResultDto = await UpdateMonitorService.getInstance().invoke(
                 UpdateMonitorDto.fromPrimitives({ ...request, dashboardToken: this.#sessionStorer.getDashboardToken() })
@@ -81,7 +81,7 @@ export class UpdateMonitorController {
             this.#monitorsView.renderFormErrors(errors);
         }
         finally {
-            if (!isFromTable) this.#monitorsView.renderBusy(false);
+            if (!isFromTable) this.#monitorsView.renderIdle();
         }
     }
 }

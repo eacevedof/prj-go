@@ -59,7 +59,7 @@ export class CreateMonitorController {
      * @param {Object} request los campos del formulario (ver CreateMonitorDto) + projectUuid
      */
     async invoke(request) {
-        this.#monitorsView.renderBusy(true);
+        this.#monitorsView.renderBusy();
         try {
             const createMonitorResultDto = await CreateMonitorService.getInstance().invoke(
                 CreateMonitorDto.fromPrimitives({ ...request, dashboardToken: this.#sessionStorer.getDashboardToken() })
@@ -90,7 +90,7 @@ export class CreateMonitorController {
             this.#monitorsView.renderFormErrors([MonitorsMessageEnum.UNEXPECTED_ERROR]);
         }
         finally {
-            this.#monitorsView.renderBusy(false);
+            this.#monitorsView.renderIdle();
         }
     }
 }

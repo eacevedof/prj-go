@@ -235,10 +235,18 @@ export class MonitorsView {
     }
 
     /**
-     * @param {boolean} isBusy
+     * Guardando: el boton de enviar se desactiva para no mandarlo dos veces.
      */
-    renderBusy(isBusy) {
-        this.#isBusy = isBusy;
+    renderBusy() {
+        this.#isBusy = true;
+        this.#renderSubmitState();
+    }
+
+    /**
+     * Ya respondio la API: el boton vuelve a depender solo del aviso de duplicado.
+     */
+    renderIdle() {
+        this.#isBusy = false;
         this.#renderSubmitState();
     }
 

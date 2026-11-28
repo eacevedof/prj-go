@@ -48,6 +48,9 @@ const DEFAULT_TABLE_COLUMNS = 6;
 const FIXED_TABLE_COLUMNS = 2;
 // contenedor de las casillas de un filtro multiple (dentro de su <details>)
 const CSS_MULTI_SELECT_OPTIONS = "multi-select-options";
+// rel de los enlaces del paginador
+const PAGER_REL_PREVIOUS = "prev";
+const PAGER_REL_NEXT = "next";
 
 /**
  * Visor de eventos tipo Discover: barra de texto, rango de tiempo (atajos o a medida), auto-refresco, pastillas de
@@ -201,7 +204,7 @@ export class EventsView {
         this.#expandedEventIds = new Set([...this.#expandedEventIds].filter((eventId) => eventIds.has(eventId)));
 
         this.renderErrors([]);
-        this.renderLoading(false);
+        this.renderLoaded();
         this.#renderTable();
         this.#renderPager();
         // pagina nueva pedida desde el paginador de abajo: se sube a su principio (el de arriba ya esta a la vista)
@@ -221,7 +224,7 @@ export class EventsView {
         this.#elements.pEventsErrors.classList.toggle(CSS_HIDDEN, errors.length === 0);
         if (errors.length) {
             this.#eventsPage = null;
-            this.renderLoading(false);
+            this.renderLoaded();
             this.#elements.divEventsTable.innerHTML = "";
             this.#renderPager();
         }
@@ -230,13 +233,23 @@ export class EventsView {
     /**
      * Velo de carga sobre el listado mientras llega otra pagina u otra consulta: la tabla vieja se queda atenuada debajo
      * (no salta la pagina) y el paginador dice "cargando…". El auto-refresco no lo usa: parpadearia cada pocos segundos.
-     * @param {boolean} isLoading
      */
-    renderLoading(isLoading) {
-        this.#elements.divEventsTable.classList.toggle(CSS_IS_LOADING, isLoading);
-        this.#elements.divEventsTable.setAttribute("aria-busy", String(isLoading));
-        [this.#elements.navEventsPagerTop, this.#elements.navEventsPagerBottom]
-            .forEach((navPager) => navPager.classList.toggle(CSS_IS_LOADING, isLoading));
+    renderLoading() {
+        this.#getLoadingElements().forEach((element) => element.classList.add(CSS_IS_LOADING));
+        this.#elements.divEventsTable.setAttribute("aria-busy", "true");
+    }
+
+    /**
+     * Quita el velo de carga: llego la respuesta (o un error).
+     */
+    renderLoaded() {
+        this.#getLoadingElements().forEach((element) => element.classList.remove(CSS_IS_LOADING));
+        this.#elements.divEventsTable.setAttribute("aria-busy", "false");
+    }
+
+    // los que llevan el velo de carga: el listado y los dos paginadores
+    #getLoadingElements() {
+        return [this.#elements.divEventsTable, this.#elements.navEventsPagerTop, this.#elements.navEventsPagerBottom];
     }
 
     /**
@@ -669,10 +682,14 @@ export class EventsView {
         const isExcluded = dataset.excluded === "1";
         switch (dataset.action) {
             case ACTION_FILTER:
-                this.#goToState(this.#eventsQueryParser.getStateWithFilter(this.#state, dataset.field, dataset.value, isExcluded));
+                this.#goToState(isExcluded
+                    ? this.#eventsQueryParser.getStateWithExcludedFilter(this.#state, dataset.field, dataset.value)
+                    : this.#eventsQueryParser.getStateWithIncludedFilter(this.#state, dataset.field, dataset.value));
                 return;
             case ACTION_PILL_INVERT:
-                this.#goToState(this.#eventsQueryParser.getStateWithFilter(this.#state, dataset.field, dataset.value, !isExcluded));
+                this.#goToState(isExcluded
+                    ? this.#eventsQueryParser.getStateWithIncludedFilter(this.#state, dataset.field, dataset.value)
+                    : this.#eventsQueryParser.getStateWithExcludedFilter(this.#state, dataset.field, dataset.value));
                 return;
             case ACTION_PILL_REMOVE:
                 this.#goToState(this.#eventsQueryParser.getStateWithoutFilter(this.#state, dataset.field, dataset.value));
@@ -761,8 +778,12 @@ export class EventsView {
      */
     #getPagerHtml(eventsPage) {
         const hasPrevious = eventsPage.page > EventsPaginationEnum.FIRST_PAGE;
-        const previousHtml = this.#getPagerLinkHtml(EventsTextEnum.PAGER_PREVIOUS, eventsPage.page - 1, hasPrevious, "prev");
-        const nextHtml = this.#getPagerLinkHtml(EventsTextEnum.PAGER_NEXT, eventsPage.page + 1, eventsPage.hasMore, "next");
+        const previousHtml = hasPrevious
+            ? this.#getPagerLinkHtml(EventsTextEnum.PAGER_PREVIOUS, eventsPage.page - 1, PAGER_REL_PREVIOUS)
+            : this.#getDisabledPagerLinkHtml(EventsTextEnum.PAGER_PREVIOUS);
+        const nextHtml = eventsPage.hasMore
+            ? this.#getPagerLinkHtml(EventsTextEnum.PAGER_NEXT, eventsPage.page + 1, PAGER_REL_NEXT)
+            : this.#getDisabledPagerLinkHtml(EventsTextEnum.PAGER_NEXT);
         const pageText = this.#textFormatter.getFormatted(EventsTextEnum.PAGER_PAGE, eventsPage.page);
         return `${previousHtml}
             <span class="pager-page muted">${this.#htmler.getEscaped(pageText)}</span>
@@ -773,15 +794,22 @@ export class EventsView {
     /**
      * @param {string} text
      * @param {number} page
-     * @param {boolean} isEnabled
-     * @param {string} rel prev | next
+     * @param {string} rel PAGER_REL_PREVIOUS | PAGER_REL_NEXT
      * @returns {string}
      */
-    #getPagerLinkHtml(text, page, isEnabled, rel) {
+    #getPagerLinkHtml(text, page, rel) {
         const h = this.#htmler;
-        if (!isEnabled) return `<span class="pager-link is-disabled" aria-disabled="true">${h.getEscaped(text)}</span>`;
         const hash = this.#eventsQueryParser.getHash(this.#eventsQueryParser.getStateWith(this.#state, { page }));
         return `<a class="pager-link" href="${h.getEscaped(hash)}" rel="${rel}">${h.getEscaped(text)}</a>`;
+    }
+
+    /**
+     * Sin pagina anterior o siguiente: el texto, sin enlace.
+     * @param {string} text
+     * @returns {string}
+     */
+    #getDisabledPagerLinkHtml(text) {
+        return `<span class="pager-link is-disabled" aria-disabled="true">${this.#htmler.getEscaped(text)}</span>`;
     }
 
     /**
