@@ -84,7 +84,7 @@ func (s *CreateAgentService) Invoke(createAgentDto *CreateAgentDto) (*CreateAgen
         return nil, err
     }
     return CreateAgentResultDtoFromPrimitives(map[string]any{
-        "agent":       entities.ToPrimitivesOrEmpty(agentEntity),
+        "agent":       agentEntity.ToPrimitivesOrEmpty(),
         "apiToken":    apiToken,
         "endpointUrl": s.environmentReaderRawRepository.GetIngestEndpointUrl(),
     }), nil

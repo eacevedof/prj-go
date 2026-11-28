@@ -65,7 +65,7 @@ func (s *CreateProjectService) Invoke(createProjectDto *CreateProjectDto) (*Crea
         return nil, err
     }
     return CreateProjectResultDtoFromPrimitives(map[string]any{
-        "project": entities.ToPrimitivesOrEmpty(projectEntity),
+        "project": projectEntity.ToPrimitivesOrEmpty(),
     }), nil
 }
 

@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.45 — 2026-11-28
+
+refactor: ToPrimitivesOrEmpty de proyecto y agente como metodo que acepta nil [id 19]
+
+Era una funcion de paquete con comportamiento; ahora metodo con receptor puntero (nil = vacio). Llamadas actualizadas en los servicios de projects y agents. Ficheros: project_entity.go, agent_entity.go y sus servicios.
+
 ## 0.20.44 — 2026-11-28
 
 refactor: errores que se ignoraban con _ se propagan [id 13]

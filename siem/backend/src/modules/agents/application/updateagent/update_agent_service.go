@@ -65,7 +65,7 @@ func (s *UpdateAgentService) Invoke(updateAgentDto *UpdateAgentDto) (*UpdateAgen
         return nil, err
     }
     return UpdateAgentResultDtoFromPrimitives(map[string]any{
-        "agent": entities.ToPrimitivesOrEmpty(agentEntity),
+        "agent": agentEntity.ToPrimitivesOrEmpty(),
     }), nil
 }
 

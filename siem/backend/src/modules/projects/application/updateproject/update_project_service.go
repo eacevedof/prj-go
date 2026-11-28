@@ -64,7 +64,7 @@ func (s *UpdateProjectService) Invoke(updateProjectDto *UpdateProjectDto) (*Upda
         return nil, err
     }
     return UpdateProjectResultDtoFromPrimitives(map[string]any{
-        "project": entities.ToPrimitivesOrEmpty(projectEntity),
+        "project": projectEntity.ToPrimitivesOrEmpty(),
     }), nil
 }
 

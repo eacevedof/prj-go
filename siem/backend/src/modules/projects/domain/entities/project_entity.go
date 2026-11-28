@@ -48,12 +48,12 @@ func (e *ProjectEntity) ToPrimitives() ProjectPrimitives {
     }
 }
 
-// ToPrimitivesOrEmpty una lectura que no encuentra nada da el proyecto vacio.
-func ToPrimitivesOrEmpty(projectEntity *ProjectEntity) ProjectPrimitives {
-    if projectEntity == nil {
+// ToPrimitivesOrEmpty una lectura que no encuentra nada (entidad nil) da el proyecto vacio.
+func (e *ProjectEntity) ToPrimitivesOrEmpty() ProjectPrimitives {
+    if e == nil {
         return ProjectPrimitives{}
     }
-    return projectEntity.ToPrimitives()
+    return e.ToPrimitives()
 }
 
 func (e *ProjectEntity) GetId() int {

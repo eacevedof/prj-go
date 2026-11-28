@@ -8,7 +8,6 @@ import (
     "siem-backend/src/modules/shared/infrastructure/repositories/configuration"
 
     "siem-backend/src/modules/agents/domain/enums"
-    "siem-backend/src/modules/agents/domain/entities"
     "siem-backend/src/modules/agents/infrastructure/repositories"
     "siem-backend/src/modules/agents/domain/exceptions"
 )
@@ -58,7 +57,7 @@ func (s *RenewAgentTokenService) Invoke(renewAgentTokenDto *RenewAgentTokenDto) 
         return nil, err
     }
     return RenewAgentTokenResultDtoFromPrimitives(map[string]any{
-        "agent":       entities.ToPrimitivesOrEmpty(renewedAgentEntity),
+        "agent":       renewedAgentEntity.ToPrimitivesOrEmpty(),
         "apiToken":    apiToken,
         "endpointUrl": s.environmentReaderRawRepository.GetIngestEndpointUrl(),
     }), nil

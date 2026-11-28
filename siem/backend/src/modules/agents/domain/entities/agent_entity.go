@@ -92,12 +92,12 @@ func (e *AgentEntity) ToPrimitives() AgentPrimitives {
     }
 }
 
-// ToPrimitivesOrEmpty una lectura que no encuentra nada da el agente vacio.
-func ToPrimitivesOrEmpty(agentEntity *AgentEntity) AgentPrimitives {
-    if agentEntity == nil {
+// ToPrimitivesOrEmpty una lectura que no encuentra nada (entidad nil) da el agente vacio.
+func (e *AgentEntity) ToPrimitivesOrEmpty() AgentPrimitives {
+    if e == nil {
         return AgentPrimitives{}
     }
-    return agentEntity.ToPrimitives()
+    return e.ToPrimitives()
 }
 
 func (e *AgentEntity) GetId() int {
