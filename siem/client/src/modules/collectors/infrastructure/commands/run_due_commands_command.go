@@ -3,9 +3,11 @@ package commands
 import (
     "errors"
 
-    agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
-    "siem-client/src/modules/collectors/application/runduecommands"
     sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
+
+    agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
+
+    "siem-client/src/modules/collectors/application/runduecommands"
 )
 
 // RunDueCommandsCommand ./console commands-run [--force=1]   lanza los comandos a los que les toca (con --force=1,

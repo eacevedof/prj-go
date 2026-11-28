@@ -3,9 +3,10 @@ package commands
 import (
     "errors"
 
+    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
+
     "siem-client/src/modules/agentconfig/application/syncremoteconfig"
     "siem-client/src/modules/agentconfig/domain/exceptions"
-    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
 )
 
 // SyncRemoteConfigCommand ./console config-sync   baja del backend los monitores de este agente (lo que se crea en el

@@ -3,9 +3,11 @@ package commands
 import (
     "errors"
 
-    agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
-    "siem-client/src/modules/collectors/application/collectfilelines"
     sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
+
+    agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
+
+    "siem-client/src/modules/collectors/application/collectfilelines"
 )
 
 // CollectFileLinesCommand ./console files-collect   una pasada por las carpetas vigiladas (lo que hace agent-run cada

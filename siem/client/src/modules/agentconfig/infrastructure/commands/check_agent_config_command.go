@@ -3,9 +3,10 @@ package commands
 import (
     "errors"
 
+    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
+
     "siem-client/src/modules/agentconfig/application/checkagentconfig"
     "siem-client/src/modules/agentconfig/domain/exceptions"
-    sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
 )
 
 // CheckAgentConfigCommand ./console config-check   valida siem-client.json + endpoint y token del .env.

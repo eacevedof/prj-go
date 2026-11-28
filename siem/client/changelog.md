@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.10 — 2026-11-28
+
+refactor: orden de imports y de campos en commands, repo de shell y SyncRemoteConfigService [ids 7, 8]
+
+Shared primero, luego agentconfig y el modulo propio; campos: componentes y repos shared antes que los del modulo. Sin cambios de comportamiento.
+
 ## 0.6.9 — 2026-11-28
 
 refactor: booleanos y CQS de los colores de consola; claves sin uso fuera de AgentConfigKeyEnum [ids 3, 6]

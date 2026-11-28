@@ -1,8 +1,9 @@
 package repositories
 
 import (
-    "siem-client/src/modules/collectors/domain/entities"
     "siem-client/src/modules/shared/infrastructure/components/shellrunner"
+
+    "siem-client/src/modules/collectors/domain/entities"
 )
 
 // CommandResultsReaderShellRepository el resultado de un comando programado: la fuente de datos es la shell.

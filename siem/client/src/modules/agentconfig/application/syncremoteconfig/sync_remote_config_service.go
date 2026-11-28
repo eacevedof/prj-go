@@ -22,19 +22,19 @@ import (
 // config guardada (el agente sigue vigilando lo mismo) y se devuelve el error para avisarlo.
 type SyncRemoteConfigService struct {
     environmentReaderRawRepository   *configuration.EnvironmentReaderRawRepository
-    remoteConfigReaderHttpRepository *repositories.RemoteConfigReaderHttpRepository
-    remoteConfigParser               *services.RemoteConfigParser
     stateReaderJsonRepository        *state.StateReaderJsonRepository
     stateWriterJsonRepository        *state.StateWriterJsonRepository
+    remoteConfigReaderHttpRepository *repositories.RemoteConfigReaderHttpRepository
+    remoteConfigParser               *services.RemoteConfigParser
 }
 
 func SyncRemoteConfigServiceGetInstance() *SyncRemoteConfigService {
     return &SyncRemoteConfigService{
         environmentReaderRawRepository:   configuration.GetInstance(),
-        remoteConfigReaderHttpRepository: repositories.RemoteConfigReaderHttpRepositoryGetInstance(),
-        remoteConfigParser:               services.RemoteConfigParserGetInstance(),
         stateReaderJsonRepository:        state.StateReaderJsonRepositoryGetInstance(),
         stateWriterJsonRepository:        state.StateWriterJsonRepositoryGetInstance(),
+        remoteConfigReaderHttpRepository: repositories.RemoteConfigReaderHttpRepositoryGetInstance(),
+        remoteConfigParser:               services.RemoteConfigParserGetInstance(),
     }
 }
 

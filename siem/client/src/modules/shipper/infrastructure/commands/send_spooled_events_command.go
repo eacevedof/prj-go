@@ -3,8 +3,10 @@ package commands
 import (
     "errors"
 
-    agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
     sharedcommands "siem-client/src/modules/shared/infrastructure/commands"
+
+    agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
+
     "siem-client/src/modules/shipper/application/sendspooledevents"
     "siem-client/src/modules/shipper/domain/exceptions"
 )
