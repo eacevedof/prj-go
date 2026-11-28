@@ -17,19 +17,19 @@ import (
 // CreateMonitorService alta de un recurso a vigilar en un proyecto (desde el panel). El agente lo recibe en su
 // siguiente GET /api/v1/agent-config.
 type CreateMonitorService struct {
-    traits.MonitorSaverTrait
-
     dateTimer                      *datetimer.DateTimer
     uuidGenerator                  *uuid.UuidGenerator
     projectsReaderSqliteRepository *projectsrepositories.ProjectsReaderSqliteRepository
+
+    traits.MonitorSaverTrait
 }
 
 func CreateMonitorServiceGetInstance() *CreateMonitorService {
     return &CreateMonitorService{
-        MonitorSaverTrait:              traits.NewMonitorSaverTrait(),
         dateTimer:                      datetimer.GetInstance(),
         uuidGenerator:                  uuid.GetInstance(),
         projectsReaderSqliteRepository: projectsrepositories.ProjectsReaderSqliteRepositoryGetInstance(),
+        MonitorSaverTrait:              traits.NewMonitorSaverTrait(),
     }
 }
 

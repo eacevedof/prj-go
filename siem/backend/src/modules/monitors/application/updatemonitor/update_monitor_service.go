@@ -15,15 +15,15 @@ import (
 // umbrales. Cambiar el nombre abre una fuente nueva en cada agente (source_name = monitor_name); los eventos antiguos
 // se quedan en la anterior.
 type UpdateMonitorService struct {
-    traits.MonitorSaverTrait
-
     dateTimer *datetimer.DateTimer
+
+    traits.MonitorSaverTrait
 }
 
 func UpdateMonitorServiceGetInstance() *UpdateMonitorService {
     return &UpdateMonitorService{
-        MonitorSaverTrait: traits.NewMonitorSaverTrait(),
         dateTimer:         datetimer.GetInstance(),
+        MonitorSaverTrait: traits.NewMonitorSaverTrait(),
     }
 }
 

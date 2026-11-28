@@ -27,8 +27,8 @@ type EnqueueIngestBatchService struct {
     traits.ErrorStackTrait
 
     dateTimer                         *datetimer.DateTimer
-    agentHostDataSanitizer            *agentsservices.AgentHostDataSanitizer
     agentsWriterSqliteRepository      *agentsrepositories.AgentsWriterSqliteRepository
+    agentHostDataSanitizer            *agentsservices.AgentHostDataSanitizer
     ingestQueueWriterSqliteRepository *repositories.IngestQueueWriterSqliteRepository
     ingestBatchValidator              *services.IngestBatchValidator
 
@@ -38,8 +38,8 @@ type EnqueueIngestBatchService struct {
 func EnqueueIngestBatchServiceGetInstance() *EnqueueIngestBatchService {
     return &EnqueueIngestBatchService{
         dateTimer:                         datetimer.GetInstance(),
-        agentHostDataSanitizer:            agentsservices.AgentHostDataSanitizerGetInstance(),
         agentsWriterSqliteRepository:      agentsrepositories.AgentsWriterSqliteRepositoryGetInstance(),
+        agentHostDataSanitizer:            agentsservices.AgentHostDataSanitizerGetInstance(),
         ingestQueueWriterSqliteRepository: repositories.IngestQueueWriterSqliteRepositoryGetInstance(),
         ingestBatchValidator:              services.IngestBatchValidatorGetInstance(),
     }

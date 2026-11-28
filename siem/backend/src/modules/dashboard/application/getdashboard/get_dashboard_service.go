@@ -30,8 +30,8 @@ type GetDashboardService struct {
     environmentReaderRawRepository  *configuration.EnvironmentReaderRawRepository
     projectsReaderSqliteRepository  *projectsrepositories.ProjectsReaderSqliteRepository
     agentsReaderSqliteRepository    *agentsrepositories.AgentsReaderSqliteRepository
-    dashboardReaderSqliteRepository *repositories.DashboardReaderSqliteRepository
     agentStatusResolver             *agentsservices.AgentStatusResolver
+    dashboardReaderSqliteRepository *repositories.DashboardReaderSqliteRepository
     projectHealthResolver           *services.ProjectHealthResolver
     eventsStatsCounter              *services.EventsStatsCounter
     agentSummaryBuilder             *services.AgentSummaryBuilder
@@ -46,8 +46,8 @@ func GetDashboardServiceGetInstance() *GetDashboardService {
         environmentReaderRawRepository:  configuration.GetInstance(),
         projectsReaderSqliteRepository:  projectsrepositories.ProjectsReaderSqliteRepositoryGetInstance(),
         agentsReaderSqliteRepository:    agentsrepositories.AgentsReaderSqliteRepositoryGetInstance(),
-        dashboardReaderSqliteRepository: repositories.DashboardReaderSqliteRepositoryGetInstance(),
         agentStatusResolver:             agentsservices.AgentStatusResolverGetInstance(),
+        dashboardReaderSqliteRepository: repositories.DashboardReaderSqliteRepositoryGetInstance(),
         projectHealthResolver:           services.ProjectHealthResolverGetInstance(),
         eventsStatsCounter:              services.EventsStatsCounterGetInstance(),
         agentSummaryBuilder:             services.AgentSummaryBuilderGetInstance(),

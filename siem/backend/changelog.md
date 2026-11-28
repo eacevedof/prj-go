@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.58 — 2026-11-28
+
+refactor: orden de campos de instancia (shared, luego modulos por dependencia; Repository antes que Service) [id 8]
+
+create/update_monitor_service (MonitorSaverTrait tras los compartidos), enqueue_ingest_batch_service (repo de agents antes que su servicio), get_dashboard_service (AgentStatusResolver junto a lo de agents). Constructores en el mismo orden.
+
 ## 0.20.57 — 2026-11-28
 
 refactor: orden de imports en monitors_with_states_builder y project_health_resolver_test [id 7]
