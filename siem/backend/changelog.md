@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.21 — 2026-11-28
+
+refactor: orden de imports de SearchEventsController [id 7]
+
+Dentro de la capa de aplicacion de Events, primero los Dto y luego los Service (ddd-clean-code §Import Order), en vez de parejas Dto/Service intercaladas.
+
 ## 0.20.20 — 2026-11-28
 
 refactor: literales que repetian una clave ya declarada pasan a su KeyEnum [id 9]

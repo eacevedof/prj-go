@@ -13,12 +13,12 @@ import { EventsRefreshEnum } from "/js/Modules/Events/Domain/Enums/EventsRefresh
 import { EventsQueryParser } from "/js/Modules/Events/Domain/Services/EventsQueryParser.js";
 import { TimeRangeResolver } from "/js/Modules/Events/Domain/Services/TimeRangeResolver.js";
 import { GetEventsFacetsDto } from "/js/Modules/Events/Application/GetEventsFacets/GetEventsFacetsDto.js";
-import { GetEventsFacetsService } from "/js/Modules/Events/Application/GetEventsFacets/GetEventsFacetsService.js";
 import { GetEventsFilterOptionsDto } from "/js/Modules/Events/Application/GetEventsFilterOptions/GetEventsFilterOptionsDto.js";
-import { GetEventsFilterOptionsService } from "/js/Modules/Events/Application/GetEventsFilterOptions/GetEventsFilterOptionsService.js";
 import { GetEventsHistogramDto } from "/js/Modules/Events/Application/GetEventsHistogram/GetEventsHistogramDto.js";
-import { GetEventsHistogramService } from "/js/Modules/Events/Application/GetEventsHistogram/GetEventsHistogramService.js";
 import { SearchEventsDto } from "/js/Modules/Events/Application/SearchEvents/SearchEventsDto.js";
+import { GetEventsFacetsService } from "/js/Modules/Events/Application/GetEventsFacets/GetEventsFacetsService.js";
+import { GetEventsFilterOptionsService } from "/js/Modules/Events/Application/GetEventsFilterOptions/GetEventsFilterOptionsService.js";
+import { GetEventsHistogramService } from "/js/Modules/Events/Application/GetEventsHistogram/GetEventsHistogramService.js";
 import { SearchEventsService } from "/js/Modules/Events/Application/SearchEvents/SearchEventsService.js";
 import { EventsView } from "/js/Modules/Events/Infrastructure/Views/EventsView.js";
 import { EventsException } from "/js/Modules/Events/Domain/Exceptions/EventsException.js";
