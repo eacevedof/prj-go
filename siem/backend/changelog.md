@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.52 — 2026-11-28
+
+fix: el lote de la cola falla y se reintenta si no se pueden leer los monitores [id 56]
+
+ProcessIngestQueueService.getMonitorEntitiesByUuid se tragaba el error de GetMonitorsByProjectId y el lote entraba sin umbrales (gravedades equivocadas). Ahora el error sube hasta moveBatchToEventsOrMarkAsFailed: el lote cuenta como fallido y sigue pending para la siguiente pasada. Fichero: ingest/application/processingestqueue/process_ingest_queue_service.go.
+
 ## 0.20.51 — 2026-11-28
 
 refactor: literales de mailer, devops, downloads y agents a enums [id 20]

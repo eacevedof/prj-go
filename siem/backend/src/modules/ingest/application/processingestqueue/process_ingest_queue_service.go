@@ -135,11 +135,14 @@ func (s *ProcessIngestQueueService) moveBatchToEvents(pendingBatch map[string]an
         return errors.New(enums.IngestMessageEnum.BATCH_PAYLOAD_IS_NOT_A_JSON_LIST)
     }
 
-    eventEntities := s.getEventEntities(rawEvents, pendingBatch)
+    eventEntities, err := s.getEventEntities(rawEvents, pendingBatch)
+    if err != nil {
+        return err
+    }
     skippedEvents := len(rawEvents) - len(eventEntities)
 
     isBatchClaimed := false
-    err := s.ingestQueueWriterSqliteRepository.RunInSharedTransaction(
+    err = s.ingestQueueWriterSqliteRepository.RunInSharedTransaction(
         func() error {
             claimedBatches, err := s.ingestQueueWriterSqliteRepository.UpdatePendingBatchAsDoneById(
                 sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.ID), s.dateTimer.GetNowDtIntoTargetTz(),
@@ -168,12 +171,15 @@ func (s *ProcessIngestQueueService) moveBatchToEvents(pendingBatch map[string]an
     return nil
 }
 
-func (s *ProcessIngestQueueService) getEventEntities(rawEvents []map[string]any, pendingBatch map[string]any) []*eventsentities.EventEntity {
+func (s *ProcessIngestQueueService) getEventEntities(rawEvents []map[string]any, pendingBatch map[string]any) ([]*eventsentities.EventEntity, error) {
     projectId := sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.PROJECT_ID)
     agentId := sharedservices.GetInt(pendingBatch, enums.IngestKeyEnum.AGENT_ID)
     receivedAt := sharedservices.GetTrimmedString(pendingBatch, enums.IngestKeyEnum.RECEIVED_AT)
 
-    monitorEntitiesByUuid := s.getMonitorEntitiesByUuid(rawEvents, projectId)
+    monitorEntitiesByUuid, err := s.getMonitorEntitiesByUuid(rawEvents, projectId)
+    if err != nil {
+        return nil, err
+    }
     eventEntities := make([]*eventsentities.EventEntity, 0, len(rawEvents))
     for _, rawEvent := range rawEvents {
         s.loadMonitorThresholds(rawEvent, monitorEntitiesByUuid)
@@ -181,27 +187,28 @@ func (s *ProcessIngestQueueService) getEventEntities(rawEvents []map[string]any,
             eventEntities = append(eventEntities, eventEntity)
         }
     }
-    return eventEntities
+    return eventEntities, nil
 }
 
 // getMonitorEntitiesByUuid los monitores del proyecto, solo si el lote trae algun evento de monitor (la mayoria de los
-// lotes de logs no: se ahorran la consulta). Si la consulta falla, el lote entra igual, sin umbrales.
-func (s *ProcessIngestQueueService) getMonitorEntitiesByUuid(rawEvents []map[string]any, projectId int) map[string]*monitorsentities.MonitorEntity {
+// lotes de logs no: se ahorran la consulta). Si la consulta falla, falla el lote y se reintenta: entrar sin umbrales
+// daria gravedades equivocadas.
+func (s *ProcessIngestQueueService) getMonitorEntitiesByUuid(rawEvents []map[string]any, projectId int) (map[string]*monitorsentities.MonitorEntity, error) {
     monitorEntitiesByUuid := map[string]*monitorsentities.MonitorEntity{}
     hasMonitorEvents := slices.ContainsFunc(rawEvents, func(rawEvent map[string]any) bool {
         return s.getMonitorUuid(rawEvent) != ""
     })
     if !hasMonitorEvents {
-        return monitorEntitiesByUuid
+        return monitorEntitiesByUuid, nil
     }
     monitorEntities, err := s.monitorsReaderSqliteRepository.GetMonitorsByProjectId(projectId)
     if err != nil {
-        return monitorEntitiesByUuid
+        return nil, err
     }
     for _, monitorEntity := range monitorEntities {
         monitorEntitiesByUuid[monitorEntity.GetMonitorUuid()] = monitorEntity
     }
-    return monitorEntitiesByUuid
+    return monitorEntitiesByUuid, nil
 }
 
 // loadMonitorThresholds los umbrales de un evento de monitor salen SIEMPRE de la tabla monitors (los del panel): lo
