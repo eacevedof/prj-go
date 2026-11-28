@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.26 — 2026-11-28
+
+refactor: alta y cambio de monitor comparten AbstractMonitorFieldsDto y MonitorPayloadResolver [id 23]
+
+#getMonitor/#getApiMonitor, duplicados en CreateMonitorService y UpdateMonitorService, pasan al servicio de dominio MonitorPayloadResolver; UpdateMonitorDto ya no hereda de CreateMonitorDto: los dos extienden AbstractMonitorFieldsDto (campos del formulario, getWrittenMonitor como EventsFiltersDto.getFilters) y cada uno anade su uuid.
+
 ## 0.20.25 — 2026-11-28
 
 refactor: metodos con argumento flag partidos por intencion en Events y Monitors [id 22]

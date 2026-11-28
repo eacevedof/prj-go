@@ -1,10 +1,10 @@
-import { CreateMonitorDto } from "/js/Modules/Monitors/Application/CreateMonitor/CreateMonitorDto.js";
+import { AbstractMonitorFieldsDto } from "/js/Modules/Monitors/Application/AbstractMonitorFieldsDto.js";
 
 /**
- * Entrada del caso de uso: los mismos campos que el alta (la API pide el monitor entero en el PUT) mas el uuid del
- * monitor que se cambia. El tipo no cambia.
+ * Entrada del caso de uso: los mismos campos que el alta (AbstractMonitorFieldsDto: la API pide el monitor entero en
+ * el PUT) mas el uuid del monitor que se cambia. El tipo no cambia.
  */
-export class UpdateMonitorDto extends CreateMonitorDto {
+export class UpdateMonitorDto extends AbstractMonitorFieldsDto {
 
     #monitorUuid;
 
