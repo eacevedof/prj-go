@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.38 — 2026-11-28
+
+refactor: CollectFileLines guarda en el spool con EventsSpoolerTrait y docker usa CollectorsLimitEnum.MESSAGE_MAX_LENGTH [id 23]
+
+El bucle de lotes de CollectFileLinesService era el mismo que el de EventsSpoolerTrait. El tope de 8000 caracteres del mensaje estaba repetido en DockerLimitEnum.
+
 ## 0.6.37 — 2026-11-28
 
 refactor: el hostname para no leer el log del propio contenedor llega en CollectContainerLogsDto [id 28]

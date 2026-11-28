@@ -6,8 +6,6 @@ import (
 
     sharedenums "siem-client/src/modules/shared/domain/enums"
     sharedservices "siem-client/src/modules/shared/domain/services"
-    "siem-client/src/modules/shared/infrastructure/components/uuid"
-    "siem-client/src/modules/shared/infrastructure/repositories/spool"
     "siem-client/src/modules/shared/infrastructure/repositories/state"
 
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
@@ -16,6 +14,7 @@ import (
     "siem-client/src/modules/collectors/domain/enums"
     "siem-client/src/modules/collectors/domain/services"
     "siem-client/src/modules/collectors/infrastructure/repositories"
+    "siem-client/src/modules/collectors/infrastructure/traits"
 )
 
 // CollectFileLinesService una pasada por las carpetas vigiladas: las lineas nuevas de cada fichero pasan al spool
@@ -24,15 +23,13 @@ import (
 // backend ya las tiene: duplicado) pero nunca se pierden.
 type CollectFileLinesService struct {
     agentconfigtraits.AgentConfigLoaderTrait
+    traits.EventsSpoolerTrait
 
-    uuidGenerator                    *uuid.UuidGenerator
     stateReaderJsonRepository        *state.StateReaderJsonRepository
     stateWriterJsonRepository        *state.StateWriterJsonRepository
-    spoolWriterDiskRepository        *spool.SpoolWriterDiskRepository
     watchedFilesReaderDiskRepository *repositories.WatchedFilesReaderDiskRepository
     logLinesReaderDiskRepository     *repositories.LogLinesReaderDiskRepository
     collectedEventBuilder            *services.CollectedEventBuilder
-    eventsBatcher                    *services.EventsBatcher
 
     collectFileLinesDto *CollectFileLinesDto
     offsetsByFilePath   map[string]int64
@@ -47,14 +44,12 @@ type CollectFileLinesService struct {
 func CollectFileLinesServiceGetInstance() *CollectFileLinesService {
     return &CollectFileLinesService{
         AgentConfigLoaderTrait:           agentconfigtraits.NewAgentConfigLoaderTrait(),
-        uuidGenerator:                    uuid.GetInstance(),
+        EventsSpoolerTrait:               traits.NewEventsSpoolerTrait(),
         stateReaderJsonRepository:        state.StateReaderJsonRepositoryGetInstance(),
         stateWriterJsonRepository:        state.StateWriterJsonRepositoryGetInstance(),
-        spoolWriterDiskRepository:        spool.SpoolWriterDiskRepositoryGetInstance(),
         watchedFilesReaderDiskRepository: repositories.WatchedFilesReaderDiskRepositoryGetInstance(),
         logLinesReaderDiskRepository:     repositories.LogLinesReaderDiskRepositoryGetInstance(),
         collectedEventBuilder:            services.CollectedEventBuilderGetInstance(),
-        eventsBatcher:                    services.EventsBatcherGetInstance(),
     }
 }
 
@@ -78,12 +73,9 @@ func (s *CollectFileLinesService) Invoke(collectFileLinesDto *CollectFileLinesDt
         }
     }
 
-    spooledBatches := 0
-    for _, batchEvents := range s.eventsBatcher.GetBatches(s.events, agentConfigEntity.GetMaxEventsPerBatch()) {
-        if err := s.spoolWriterDiskRepository.SaveSpoolBatch(s.GetSpoolPath(), s.uuidGenerator.GetUniqueIdWithPrefix(sharedenums.SpoolEnum.BATCH_ID_PREFIX), batchEvents); err != nil {
-            return nil, err
-        }
-        spooledBatches++
+    spooledBatches, err := s.SaveEventsInSpool(s.GetSpoolPath(), s.events, agentConfigEntity.GetMaxEventsPerBatch())
+    if err != nil {
+        return nil, err
     }
     if err := s.saveState(); err != nil {
         return nil, err

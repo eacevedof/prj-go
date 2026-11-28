@@ -221,8 +221,8 @@ func (b *DockerEventBuilder) getOr(value string, fallback string) string {
 
 func (b *DockerEventBuilder) getTruncated(text string) string {
     runes := []rune(text)
-    if len(runes) <= enums.DockerLimitEnum.MESSAGE_MAX_LENGTH {
+    if len(runes) <= collectorsenums.CollectorsLimitEnum.MESSAGE_MAX_LENGTH {
         return text
     }
-    return string(runes[:enums.DockerLimitEnum.MESSAGE_MAX_LENGTH])
+    return string(runes[:collectorsenums.CollectorsLimitEnum.MESSAGE_MAX_LENGTH])
 }

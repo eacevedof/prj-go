@@ -246,13 +246,11 @@ var DockerApiQueryEnum = struct {
 }
 
 // DockerLimitEnum topes y factores del modulo.
-//   - MESSAGE_MAX_LENGTH: el backend guarda hasta 8000 caracteres por mensaje.
 //   - MAX_DAEMON_EVENTS_PER_ROUND: una rafaga (docker compose down de 50 contenedores) no debe generar un lote gigante.
 //   - SHORT_ID_LENGTH: el id corto de un contenedor, como docker ps (y el hostname dentro de un contenedor).
 //   - EVENTS_SCANNER_*: buffer de lectura de GET /events (inicial y maximo por linea).
 //   - UNKNOWN_CPU_PERCENT: sin muestra anterior no se sabe el % de cpu.
 var DockerLimitEnum = struct {
-    MESSAGE_MAX_LENGTH            int
     MAX_DAEMON_EVENTS_PER_ROUND   int
     SHORT_ID_LENGTH               int
     EVENTS_SCANNER_INITIAL_BYTES  int
@@ -263,7 +261,6 @@ var DockerLimitEnum = struct {
     DEFAULT_ONLINE_CPUS           float64
     BYTES_PER_KIBIBYTE            float64
 }{
-    MESSAGE_MAX_LENGTH:            8000,
     MAX_DAEMON_EVENTS_PER_ROUND:   1000,
     SHORT_ID_LENGTH:               12,
     EVENTS_SCANNER_INITIAL_BYTES:  64 * 1024,
