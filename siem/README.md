@@ -182,5 +182,5 @@ un contenedor miden el contenedor / la VM de Docker, no el host: para un servido
 
 ## 3 - versiones
 
-Cada parte tiene su `APP_VERSION` (en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`)
+Cada parte tiene su `appVersion` (en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`)
 y su `changelog.md`. Subirla en cada cambio, también en los fixes.
