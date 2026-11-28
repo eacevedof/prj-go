@@ -2,6 +2,7 @@ package main
 
 import (
     "bytes"
+    "fmt"
     "html"
     "io/fs"
     "net/http"
@@ -18,8 +19,14 @@ import (
 )
 
 const (
+    rootUrlPath  = "/"
     indexUrlPath = "/index.html"
     jsFolder     = "js"
+    jsExtension  = ".js"
+    cssExtension = ".css"
+    // las precargas de modulos van justo antes del cierre del head
+    headClosingTag        = "</head>"
+    modulePreloadLinkHtml = `    <link rel="modulepreload" href="%s">` + "\n"
     // cada cuanto se vuelve a montar la portada con la lista de modulos (un cambio en public/js se ve en segundos)
     indexHtmlTtl = 15 * time.Second
     // cada cuanto se comprueba (un stat) si un .js o .css servido desde memoria ha cambiado en disco
@@ -51,7 +58,7 @@ func (s *PublicFilesServer) ServeHTTP(responseWriter http.ResponseWriter, reques
 
     urlPath := request.URL.Path
     // la portada es el front: public/index.html
-    if urlPath == "/" {
+    if urlPath == rootUrlPath {
         urlPath = indexUrlPath
     }
     pathFile := s.getPathPublicFile(urlPath)
@@ -63,7 +70,7 @@ func (s *PublicFilesServer) ServeHTTP(responseWriter http.ResponseWriter, reques
     // el front son ~130 modulos sin build ni hash en el nombre: sin esto el navegador decide por su cuenta cuanto
     // los da por buenos y, tras actualizar, mezcla modulos nuevos con viejos. no-cache = guardalos, pero pregunta
     // siempre si han cambiado (304 si no): nunca se sirve una version antigua.
-    responseWriter.Header().Set(enums.HttpEnum.HEADER_CACHE_CONTROL, "no-cache")
+    responseWriter.Header().Set(enums.HttpEnum.HEADER_CACHE_CONTROL, enums.HttpEnum.CACHE_CONTROL_NO_CACHE)
     if urlPath == indexUrlPath {
         if indexHtml := s.getIndexHtmlWithModulePreloads(pathFile); indexHtml != nil {
             responseWriter.Header().Set(enums.HttpEnum.HEADER_CONTENT_TYPE, enums.HttpEnum.CONTENT_TYPE_HTML)
@@ -91,7 +98,7 @@ type frontFile struct {
 // ha cambiado (un stat) y solo entonces se relee: un cambio en public/ se ve en segundos, sin reiniciar. nil para lo
 // que no se cachea (los binarios de downloads/, imagenes...) o si la lectura falla: lo sirve http.ServeFile.
 func (s *PublicFilesServer) getCachedFrontFile(urlPath string, pathFile string) *frontFile {
-    if !strings.HasSuffix(urlPath, ".js") && !strings.HasSuffix(urlPath, ".css") {
+    if !strings.HasSuffix(urlPath, jsExtension) && !strings.HasSuffix(urlPath, cssExtension) {
         return nil
     }
     s.frontFilesMutex.Lock()
@@ -144,9 +151,9 @@ func (s *PublicFilesServer) getIndexHtmlWithModulePreloads(pathIndexFile string)
     }
     modulePreloads := strings.Builder{}
     for _, moduleUrlPath := range moduleUrlPaths {
-        modulePreloads.WriteString(`    <link rel="modulepreload" href="` + html.EscapeString(moduleUrlPath) + `">` + "\n")
+        modulePreloads.WriteString(fmt.Sprintf(modulePreloadLinkHtml, html.EscapeString(moduleUrlPath)))
     }
-    indexHtml := strings.Replace(string(rawIndexHtml), "</head>", modulePreloads.String()+"</head>", 1)
+    indexHtml := strings.Replace(string(rawIndexHtml), headClosingTag, modulePreloads.String()+headClosingTag, 1)
 
     s.indexHtml = []byte(indexHtml)
     s.indexHtmlBuiltAt = time.Now()
@@ -162,14 +169,14 @@ func (s *PublicFilesServer) getModuleUrlPaths() ([]string, error) {
         if err != nil {
             return err
         }
-        if dirEntry.IsDir() || !strings.HasSuffix(dirEntry.Name(), ".js") {
+        if dirEntry.IsDir() || !strings.HasSuffix(dirEntry.Name(), jsExtension) {
             return nil
         }
         relativePath, err := filepath.Rel(boot.BootPathsEnum.PATH_PUBLIC, pathFile)
         if err != nil {
             return err
         }
-        moduleUrlPaths = append(moduleUrlPaths, "/"+filepath.ToSlash(relativePath))
+        moduleUrlPaths = append(moduleUrlPaths, rootUrlPath+filepath.ToSlash(relativePath))
         return nil
     })
     if err != nil {
@@ -181,7 +188,7 @@ func (s *PublicFilesServer) getModuleUrlPaths() ([]string, error) {
 
 // getPathPublicFile la ruta del fichero dentro de public/, o "" si no existe o no es un fichero.
 func (s *PublicFilesServer) getPathPublicFile(urlPath string) string {
-    relativePath := filepath.FromSlash(filepath.Clean("/" + urlPath))
+    relativePath := filepath.FromSlash(filepath.Clean(rootUrlPath + urlPath))
     pathFile := filepath.Join(boot.BootPathsEnum.PATH_PUBLIC, relativePath)
     if !strings.HasPrefix(pathFile, boot.BootPathsEnum.PATH_PUBLIC+string(filepath.Separator)) {
         return ""

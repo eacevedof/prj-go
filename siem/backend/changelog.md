@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.49 — 2026-11-28
+
+refactor: literales de cmd/ a constantes y enums [id 20]
+
+IndexMain: cabeceras de seguridad en HttpEnum, tipos de log en el nuevo LogEnum y titulos/claves del log en constantes del fichero (CORS sin tocar: bloqueado 75). main.go: flag, direccion y timeout. PublicFilesServer: no-cache en HttpEnum, extensiones, cierre del head y enlace de precarga. ConsoleMain: alias por defecto, nombre y titulos del log. Probado: portada con precargas y cabeceras.
+
 ## 0.20.48 — 2026-11-28
 
 refactor: Logger, FuncMailer y HttpRequester sin dependencias de otro codigo de la app [id 24]

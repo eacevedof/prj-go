@@ -17,8 +17,15 @@ import (
     cvesworkers "siem-backend/src/modules/cves/infrastructure/workers"
 )
 
+const (
+    listenAddressFlag    = "addr"
+    defaultListenAddress = ":8080"
+    // tiempo maximo para recibir las cabeceras de una peticion (evita conexiones lentas que retienen el servidor)
+    readHeaderTimeout = 10 * time.Second
+)
+
 func main() {
-    listenAddress := flag.String("addr", ":8080", "direccion de escucha")
+    listenAddress := flag.String(listenAddressFlag, defaultListenAddress, "direccion de escucha")
     flag.Parse()
 
     if err := config.AppbootLoadenv(); err != nil {
@@ -37,7 +44,7 @@ func main() {
     server := &http.Server{
         Addr:              *listenAddress,
         Handler:           PublicFilesServerGetInstance(IndexMainGetInstance(routes.GetRoutes())),
-        ReadHeaderTimeout: 10 * time.Second,
+        ReadHeaderTimeout: readHeaderTimeout,
     }
     log.Printf("siem-backend api listening on %s (queue worker enabled: %t, cve worker enabled: %t)", *listenAddress, processIngestQueueWorker.IsEnabled(), checkCvesWorker.IsEnabled())
     log.Fatal(server.ListenAndServe())

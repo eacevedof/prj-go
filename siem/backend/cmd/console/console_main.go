@@ -17,6 +17,15 @@ import (
     "siem-backend/src/modules/shared/infrastructure/commands"
 )
 
+const (
+    // sin alias se muestra la ayuda
+    defaultCommandAlias = "help"
+    // argv[0] cuando el sistema no lo da
+    defaultProgramName      = "console"
+    unexpectedErrorLogTitle = "console-exception"
+    traceLogKey             = "TRACE"
+)
+
 // ConsoleMain el console.php de task-php: ./console <alias> --clave=valor ... -> el command del alias.
 // Sin el modo --class=... de task-php (invocar cualquier clase por reflexion): alli nadie lo usa.
 type ConsoleMain struct {
@@ -54,7 +63,7 @@ func (m *ConsoleMain) invokeConsoleServiceWithArgs() error {
         alias = strings.TrimSpace(m.argv[1])
     }
     if alias == "" {
-        alias = "help"
+        alias = defaultCommandAlias
     }
 
     for _, commandConfig := range m.commandConfigs {
@@ -74,8 +83,8 @@ func (m *ConsoleMain) invokeConsoleServiceWithArgs() error {
 
 func (m *ConsoleMain) logUnexpectedError(err error) {
     errorUuid := uuid.GetInstance().GetUniqueIdWithPrefix("")
-    config.Lgerr(err.Error(), "console-exception "+errorUuid, "error")
-    config.Lgerr(string(debug.Stack()), "console-exception "+errorUuid+" TRACE", "error")
+    config.Lgerr(err.Error(), unexpectedErrorLogTitle+" "+errorUuid, enums.LogEnum.TYPE_ERROR)
+    config.Lgerr(string(debug.Stack()), unexpectedErrorLogTitle+" "+errorUuid+" "+traceLogKey, enums.LogEnum.TYPE_ERROR)
 }
 
 func (m *ConsoleMain) printDebugError(err error) {
@@ -89,7 +98,7 @@ func (m *ConsoleMain) printDebugError(err error) {
 // getArgvWithArgv0 os.Args con el alias en la posicion 1, como el $argv de PHP.
 func getArgvWithArgv0() []string {
     if len(os.Args) == 0 {
-        return []string{"console"}
+        return []string{defaultProgramName}
     }
     return os.Args
 }

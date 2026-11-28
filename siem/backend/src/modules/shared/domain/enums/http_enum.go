@@ -23,6 +23,10 @@ var HttpEnum = struct {
     HEADER_X_CONTENT_TYPE_OPTIONS       string
     HEADER_REFERRER_POLICY              string
 
+    CACHE_CONTROL_NO_CACHE          string
+    X_CONTENT_TYPE_OPTIONS_NOSNIFF  string
+    REFERRER_POLICY_NO_REFERRER     string
+
     CONTENT_TYPE_JSON                string
     CONTENT_TYPE_HTML                string
     CONTENT_TYPE_FORM_URLENCODED     string
@@ -63,6 +67,10 @@ var HttpEnum = struct {
     HEADER_ACCESS_CONTROL_ALLOW_HEADERS: "Access-Control-Allow-Headers",
     HEADER_X_CONTENT_TYPE_OPTIONS:       "X-Content-Type-Options",
     HEADER_REFERRER_POLICY:              "Referrer-Policy",
+
+    CACHE_CONTROL_NO_CACHE:         "no-cache",
+    X_CONTENT_TYPE_OPTIONS_NOSNIFF: "nosniff",
+    REFERRER_POLICY_NO_REFERRER:    "no-referrer",
 
     CONTENT_TYPE_JSON:                "application/json",
     CONTENT_TYPE_HTML:                "text/html; charset=utf-8",

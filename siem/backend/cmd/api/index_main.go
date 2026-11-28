@@ -18,7 +18,17 @@ import (
     "siem-backend/src/modules/shared/infrastructure/controllers"
 )
 
-const maxRequestBodyBytes = 8 << 20
+const (
+    maxRequestBodyBytes = 8 << 20
+
+    // titulos y claves de lo que IndexMain deja en el log de errores / debug
+    unexpectedErrorLogTitle = "index-exception"
+    debugErrorLogTitle      = "index-debug"
+    postLogKey              = "POST"
+    getLogKey               = "GET"
+    traceLogKey             = "TRACE"
+    exceptionLogKey         = "Exception"
+)
 
 // IndexMain front controller de la API (el public/index.php de task-php). Sin sesion ni vistas: solo JSON.
 type IndexMain struct {
@@ -99,8 +109,8 @@ func (m *IndexMain) getCorsHeaders(httpRequester *httprequester.HttpRequester) m
 
 func (m *IndexMain) getSecurityHeaders() map[string]string {
     return map[string]string{
-        enums.HttpEnum.HEADER_X_CONTENT_TYPE_OPTIONS: "nosniff",
-        enums.HttpEnum.HEADER_REFERRER_POLICY:        "no-referrer",
+        enums.HttpEnum.HEADER_X_CONTENT_TYPE_OPTIONS: enums.HttpEnum.X_CONTENT_TYPE_OPTIONS_NOSNIFF,
+        enums.HttpEnum.HEADER_REFERRER_POLICY:        enums.HttpEnum.REFERRER_POLICY_NO_REFERRER,
     }
 }
 
@@ -110,13 +120,13 @@ func (m *IndexMain) getUnexpectedErrorResponse(httpRequester *httprequester.Http
     errorUuid := uuid.GetInstance().GetUniqueIdWithPrefix("")
     sensitiveDataMasker := boot.SensitiveDataMaskerGetInstance()
     if post := httpRequester.GetPost(); len(post) > 0 {
-        config.Lgerr(sensitiveDataMasker.GetMaskedArray(post), "index-exception "+errorUuid+" POST", "error")
+        config.Lgerr(sensitiveDataMasker.GetMaskedArray(post), unexpectedErrorLogTitle+" "+errorUuid+" "+postLogKey, enums.LogEnum.TYPE_ERROR)
     }
     if get := httpRequester.GetGet(); len(get) > 0 {
-        config.Lgerr(sensitiveDataMasker.GetMaskedArray(get), "index-exception "+errorUuid+" GET", "error")
+        config.Lgerr(sensitiveDataMasker.GetMaskedArray(get), unexpectedErrorLogTitle+" "+errorUuid+" "+getLogKey, enums.LogEnum.TYPE_ERROR)
     }
-    config.Lgerr(err.Error(), "index-exception "+errorUuid, "error")
-    config.Lgerr(string(debug.Stack()), "index-exception "+errorUuid+" TRACE", "error")
+    config.Lgerr(err.Error(), unexpectedErrorLogTitle+" "+errorUuid, enums.LogEnum.TYPE_ERROR)
+    config.Lgerr(string(debug.Stack()), unexpectedErrorLogTitle+" "+errorUuid+" "+traceLogKey, enums.LogEnum.TYPE_ERROR)
 
     return m.getWithCommonHeaders(httpRequester, m.getErrorResponse(
         enums.ExceptionEnum.CODE_INTERNAL_SERVER_ERROR,
@@ -132,10 +142,10 @@ func (m *IndexMain) logDebugError(httpRequester *httprequester.HttpRequester, er
     }
 
     config.Lgerr(map[string]any{
-        "Exception": err.Error(),
-        "POST":      httpRequester.GetPost(),
-        "GET":       httpRequester.GetGet(),
-    }, "index-debug", "debug")
+        exceptionLogKey: err.Error(),
+        postLogKey:      httpRequester.GetPost(),
+        getLogKey:       httpRequester.GetGet(),
+    }, debugErrorLogTitle, enums.LogEnum.TYPE_DEBUG)
 }
 
 // getRequestBodyErrorResponse un body que pasa de maxRequestBodyBytes es un 413; uno que no se puede leer o no es un
