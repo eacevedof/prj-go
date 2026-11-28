@@ -1,7 +1,5 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
-
-const PATH_DASHBOARD = "/api/v1/dashboard";
-const PATH_PROJECTS = "/api/v1/projects";
 
 export class DashboardReaderHttpRepository {
 
@@ -23,7 +21,7 @@ export class DashboardReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getDashboard(dashboardToken) {
-        return this.#httpRequester.getResult(PATH_DASHBOARD, {}, dashboardToken);
+        return this.#httpRequester.getResult(ApiPathEnum.DASHBOARD, {}, dashboardToken);
     }
 
     /**
@@ -32,6 +30,6 @@ export class DashboardReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getProjectDetailByProjectUuid(projectUuid, dashboardToken) {
-        return this.#httpRequester.getResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}`, {}, dashboardToken);
+        return this.#httpRequester.getResult(`${ApiPathEnum.PROJECTS}/${encodeURIComponent(projectUuid)}`, {}, dashboardToken);
     }
 }

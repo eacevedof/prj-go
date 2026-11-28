@@ -1,9 +1,5 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
-
-const PATH_EVENTS = "/api/v1/events";
-const PATH_EVENTS_HISTOGRAM = "/api/v1/events/histogram";
-const PATH_EVENTS_FACETS = "/api/v1/events/facets";
-const PATH_EVENTS_FILTER_OPTIONS = "/api/v1/events/filter-options";
 
 /**
  * Lecturas de eventos. Las tres comparten los mismos filtros (claves de la API: from, to, search, campo=a,b,
@@ -30,7 +26,7 @@ export class EventsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getEventsPage(filters, dashboardToken) {
-        return this.#httpRequester.getResult(PATH_EVENTS, filters, dashboardToken);
+        return this.#httpRequester.getResult(ApiPathEnum.EVENTS, filters, dashboardToken);
     }
 
     /**
@@ -39,7 +35,7 @@ export class EventsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getEventsHistogram(filters, dashboardToken) {
-        return this.#httpRequester.getResult(PATH_EVENTS_HISTOGRAM, filters, dashboardToken);
+        return this.#httpRequester.getResult(ApiPathEnum.EVENTS_HISTOGRAM, filters, dashboardToken);
     }
 
     /**
@@ -48,7 +44,7 @@ export class EventsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getEventsFacets(filters, dashboardToken) {
-        return this.#httpRequester.getResult(PATH_EVENTS_FACETS, filters, dashboardToken);
+        return this.#httpRequester.getResult(ApiPathEnum.EVENTS_FACETS, filters, dashboardToken);
     }
 
     /**
@@ -56,6 +52,6 @@ export class EventsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getEventsFilterOptions(dashboardToken) {
-        return this.#httpRequester.getResult(PATH_EVENTS_FILTER_OPTIONS, {}, dashboardToken);
+        return this.#httpRequester.getResult(ApiPathEnum.EVENTS_FILTER_OPTIONS, {}, dashboardToken);
     }
 }

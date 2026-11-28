@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.31 — 2026-11-28
+
+refactor: rutas de la API de Monitors, Cves, Events y Dashboard desde Shared ApiPathEnum [id 23]
+
+Los repos HTTP de los cuatro modulos dejan sus constantes PATH_* y leen ApiPathEnum, como ya hacian Projects, Agents, Session y Downloads. El alta de monitor usa el mismo segmento monitors que el lector.
+
 ## 0.20.30 — 2026-11-28
 
 refactor: el arranque y el menu usan las vistas partidas de Monitors y Events [id 35]

@@ -1,7 +1,7 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
 
-const PATH_PROJECTS = "/api/v1/projects";
-const PATH_MONITORS = "/api/v1/monitors";
+const PATH_MONITORS_SEGMENT = "monitors";
 
 export class MonitorsWriterHttpRepository {
 
@@ -25,7 +25,7 @@ export class MonitorsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async createMonitorInProject(projectUuid, monitor, dashboardToken) {
-        return this.#httpRequester.postResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}/monitors`, monitor, dashboardToken);
+        return this.#httpRequester.postResult(`${ApiPathEnum.PROJECTS}/${encodeURIComponent(projectUuid)}/${PATH_MONITORS_SEGMENT}`, monitor, dashboardToken);
     }
 
     /**
@@ -35,7 +35,7 @@ export class MonitorsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async updateMonitorByMonitorUuid(monitorUuid, monitor, dashboardToken) {
-        return this.#httpRequester.putResult(`${PATH_MONITORS}/${encodeURIComponent(monitorUuid)}`, monitor, dashboardToken);
+        return this.#httpRequester.putResult(`${ApiPathEnum.MONITORS}/${encodeURIComponent(monitorUuid)}`, monitor, dashboardToken);
     }
 
     /**
@@ -44,6 +44,6 @@ export class MonitorsWriterHttpRepository {
      * @param {string} dashboardToken
      */
     async deleteMonitorByMonitorUuid(monitorUuid, dashboardToken) {
-        return this.#httpRequester.deleteResult(`${PATH_MONITORS}/${encodeURIComponent(monitorUuid)}`, dashboardToken);
+        return this.#httpRequester.deleteResult(`${ApiPathEnum.MONITORS}/${encodeURIComponent(monitorUuid)}`, dashboardToken);
     }
 }

@@ -1,7 +1,6 @@
+import { ApiPathEnum } from "/js/Modules/Shared/Domain/Enums/ApiPathEnum.js";
 import { HttpRequester } from "/js/Modules/Shared/Infrastructure/Components/HttpRequester.js";
 
-const PATH_PROJECTS = "/api/v1/projects";
-const PATH_MONITORS = "/api/v1/monitors";
 const PATH_MONITORS_SEGMENT = "monitors";
 
 export class MonitorsReaderHttpRepository {
@@ -25,7 +24,7 @@ export class MonitorsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getMonitorsByProjectUuid(projectUuid, dashboardToken) {
-        return this.#httpRequester.getResult(`${PATH_PROJECTS}/${encodeURIComponent(projectUuid)}/${PATH_MONITORS_SEGMENT}`, {}, dashboardToken);
+        return this.#httpRequester.getResult(`${ApiPathEnum.PROJECTS}/${encodeURIComponent(projectUuid)}/${PATH_MONITORS_SEGMENT}`, {}, dashboardToken);
     }
 
     /**
@@ -33,6 +32,6 @@ export class MonitorsReaderHttpRepository {
      * @param {string} dashboardToken
      */
     async getAllMonitors(dashboardToken) {
-        return this.#httpRequester.getResult(PATH_MONITORS, {}, dashboardToken);
+        return this.#httpRequester.getResult(ApiPathEnum.MONITORS, {}, dashboardToken);
     }
 }
