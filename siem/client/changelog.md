@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.30 — 2026-11-28
+
+refactor: canHaveNewLines en CollectContainerLogsService [ids 6, 7]
+
+mayHaveNewLines devuelve un booleano: prefijo can. De paso el orden de imports del fichero (agentconfig en su grupo, Enum antes que Entity).
+
 ## 0.6.29 — 2026-11-28
 
 refactor: orden de imports y de campos de instancia en hostmetrics y docker [ids 7, 8]

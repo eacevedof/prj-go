@@ -6,8 +6,9 @@ import (
     "time"
 
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
-    "siem-client/src/modules/docker/domain/entities"
+
     "siem-client/src/modules/docker/domain/enums"
+    "siem-client/src/modules/docker/domain/entities"
     "siem-client/src/modules/docker/domain/services"
     "siem-client/src/modules/docker/infrastructure/repositories"
     "siem-client/src/modules/docker/infrastructure/traits"
@@ -81,7 +82,7 @@ func (s *CollectContainerLogsService) Invoke(collectContainerLogsDto *CollectCon
             continue
         }
         nextLastTsById[containerEntity.GetId()] = lastTs.Format(time.RFC3339Nano)
-        if hasCursor && !s.mayHaveNewLines(containerEntity, lastTs) {
+        if hasCursor && !s.canHaveNewLines(containerEntity, lastTs) {
             continue
         }
 
@@ -136,8 +137,8 @@ func (s *CollectContainerLogsService) getContainerLogEvents(socketPath string, c
     return events, newestTs, nil
 }
 
-// mayHaveNewLines en marcha, siempre; parado, solo si se paro despues del cursor.
-func (s *CollectContainerLogsService) mayHaveNewLines(containerEntity *entities.ContainerEntity, lastTs time.Time) bool {
+// canHaveNewLines en marcha, siempre; parado, solo si se paro despues del cursor.
+func (s *CollectContainerLogsService) canHaveNewLines(containerEntity *entities.ContainerEntity, lastTs time.Time) bool {
     if containerEntity.IsRunning() {
         return true
     }
