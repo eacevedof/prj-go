@@ -8,7 +8,7 @@ import { GetProjectOptionsService } from "/js/Modules/Projects/Application/GetPr
 
 import { AgentFormView } from "/js/Modules/Agents/Infrastructure/Views/AgentFormView.js";
 
-import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+import { MonitorFormDialogView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorFormDialogView.js";
 
 import { DashboardEventEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardEventEnum.js";
 import { DashboardKeyEnum } from "/js/Modules/Dashboard/Domain/Enums/DashboardKeyEnum.js";
@@ -30,14 +30,14 @@ export class LoadMenuController {
     #sessionStorer;
     #subscriber;
     #agentFormView;
-    #monitorsView;
+    #monitorFormDialogView;
     #menuView;
 
     constructor() {
         this.#sessionStorer = SessionStorer.getInstance();
         this.#subscriber = Subscriber.getInstance();
         this.#agentFormView = AgentFormView.getInstance();
-        this.#monitorsView = MonitorsView.getInstance();
+        this.#monitorFormDialogView = MonitorFormDialogView.getInstance();
         this.#menuView = MenuView.getInstance();
     }
 
@@ -74,7 +74,7 @@ export class LoadMenuController {
         ).getProjectOptions();
         this.#menuView.renderProjects(projectOptions, this.#getStoredCurrentProjectUuid());
         this.#agentFormView.renderProjects(projectOptions);
-        this.#monitorsView.renderProjects(projectOptions);
+        this.#monitorFormDialogView.renderProjects(projectOptions);
         this.#menuView.renderVersion(String(server[DashboardKeyEnum.APP_VERSION] ?? ""), String(server[DashboardKeyEnum.APP_ENV] ?? ""));
         this.#storeCurrentProjectUuid(this.#menuView.getCurrentProjectUuid());
     }

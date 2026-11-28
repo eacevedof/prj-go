@@ -43,8 +43,9 @@ import { FilterMonitorsController } from "/js/Modules/Monitors/Infrastructure/Co
 import { ListAllMonitorsController } from "/js/Modules/Monitors/Infrastructure/Controllers/ListAllMonitorsController.js";
 import { ListMonitorsController } from "/js/Modules/Monitors/Infrastructure/Controllers/ListMonitorsController.js";
 import { UpdateMonitorController } from "/js/Modules/Monitors/Infrastructure/Controllers/UpdateMonitorController.js";
+import { MonitorFormDialogView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorFormDialogView.js";
 import { MonitorsListView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsListView.js";
-import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+import { MonitorsTableView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsTableView.js";
 
 import { FilterCvesController } from "/js/Modules/Cves/Infrastructure/Controllers/FilterCvesController.js";
 import { GetCveController } from "/js/Modules/Cves/Infrastructure/Controllers/GetCveController.js";
@@ -53,7 +54,10 @@ import { CveDetailView } from "/js/Modules/Cves/Infrastructure/Views/CveDetailVi
 import { CvesView } from "/js/Modules/Cves/Infrastructure/Views/CvesView.js";
 
 import { SearchEventsController } from "/js/Modules/Events/Infrastructure/Controllers/SearchEventsController.js";
-import { EventsView } from "/js/Modules/Events/Infrastructure/Views/EventsView.js";
+import { EventsFacetsView } from "/js/Modules/Events/Infrastructure/Views/EventsFacetsView.js";
+import { EventsFiltersView } from "/js/Modules/Events/Infrastructure/Views/EventsFiltersView.js";
+import { EventsHistogramView } from "/js/Modules/Events/Infrastructure/Views/EventsHistogramView.js";
+import { EventsTableView } from "/js/Modules/Events/Infrastructure/Views/EventsTableView.js";
 
 import { GetDashboardController } from "/js/Modules/Dashboard/Infrastructure/Controllers/GetDashboardController.js";
 import { GetProjectDetailController } from "/js/Modules/Dashboard/Infrastructure/Controllers/GetProjectDetailController.js";
@@ -84,8 +88,8 @@ const start = async function () {
     document.getElementById("p-app-loading")?.classList.add(CSS_HIDDEN);
     [
         NavigationView, LayoutView, CopyView, HelpTipView, AuthView, SessionView, MenuView,
-        DashboardView, ProjectDetailView, ProjectsTableView, ProjectFormView, ProjectDeleteDialogView, ProjectDeletedView, AgentsTableView, AgentsListView, AgentFormView, MonitorsView, MonitorsListView, CvesView, CveDetailView,
-        EventsView, DownloadsView,
+        DashboardView, ProjectDetailView, ProjectsTableView, ProjectFormView, ProjectDeleteDialogView, ProjectDeletedView, AgentsTableView, AgentsListView, AgentFormView, MonitorsTableView, MonitorFormDialogView, MonitorsListView, CvesView, CveDetailView,
+        EventsFiltersView, EventsHistogramView, EventsFacetsView, EventsTableView, DownloadsView,
     ].forEach((view) => view.getInstance().init());
     [
         LoadLayoutPreferencesController, SaveLayoutPreferencesController, RefreshScreenController, RunMenuActionController,

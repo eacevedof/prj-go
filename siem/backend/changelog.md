@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.30 — 2026-11-28
+
+refactor: el arranque y el menu usan las vistas partidas de Monitors y Events [id 35]
+
+main.js arranca MonitorsTableView, MonitorFormDialogView y las cuatro vistas de Events; LoadMenuController y RunMenuActionController hablan con MonitorFormDialogView. Se borran las fachadas MonitorsView y EventsView.
+
 ## 0.20.29 — 2026-11-28
 
 refactor: EventsView se parte en EventsFiltersView, EventsHistogramView, EventsFacetsView y EventsTableView [id 35]

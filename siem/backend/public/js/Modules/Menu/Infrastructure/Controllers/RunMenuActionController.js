@@ -8,7 +8,7 @@ import { ProjectsTableView } from "/js/Modules/Projects/Infrastructure/Views/Pro
 
 import { AgentFormView } from "/js/Modules/Agents/Infrastructure/Views/AgentFormView.js";
 
-import { MonitorsView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorsView.js";
+import { MonitorFormDialogView } from "/js/Modules/Monitors/Infrastructure/Views/MonitorFormDialogView.js";
 
 import { MenuActionEnum } from "/js/Modules/Menu/Domain/Enums/MenuActionEnum.js";
 import { MenuEventEnum } from "/js/Modules/Menu/Domain/Enums/MenuEventEnum.js";
@@ -37,7 +37,7 @@ export class RunMenuActionController {
     #projectFormView;
     #projectsTableView;
     #agentFormView;
-    #monitorsView;
+    #monitorFormDialogView;
     // {menuAction, screen} apuntada al pedir la pantalla; null = nada pendiente
     #pendingAction = null;
 
@@ -47,7 +47,7 @@ export class RunMenuActionController {
         this.#projectFormView = ProjectFormView.getInstance();
         this.#projectsTableView = ProjectsTableView.getInstance();
         this.#agentFormView = AgentFormView.getInstance();
-        this.#monitorsView = MonitorsView.getInstance();
+        this.#monitorFormDialogView = MonitorFormDialogView.getInstance();
     }
 
     /**
@@ -108,10 +108,10 @@ export class RunMenuActionController {
                 return;
             case MenuActionEnum.CREATE_MONITOR:
                 if (screen === ScreenEnum.PROJECT_DETAIL) {
-                    this.#monitorsView.openCreateDialogForAllAgents();
+                    this.#monitorFormDialogView.openCreateDialogForAllAgents();
                     return;
                 }
-                this.#monitorsView.openCreateDialogForAnyProject(projectUuid);
+                this.#monitorFormDialogView.openCreateDialogForAnyProject(projectUuid);
         }
     }
 }
