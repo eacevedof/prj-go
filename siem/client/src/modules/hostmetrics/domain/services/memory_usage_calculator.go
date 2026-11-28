@@ -4,6 +4,10 @@ import (
     "errors"
     "strconv"
     "strings"
+
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
+    "siem-client/src/modules/hostmetrics/domain/enums"
 )
 
 const bytesPerKibibyte = 1024
@@ -32,7 +36,7 @@ func (c *MemoryUsageCalculator) GetMemoryBytes(procMeminfoContent string) (float
 
     total, hasTotal := kibibytesByKey["MemTotal"]
     if !hasTotal || total <= 0 {
-        return 0, 0, errors.New("MemTotal not found")
+        return 0, 0, errors.New(sharedservices.Tr(enums.HostMetricsMessageEnum.MEM_TOTAL_NOT_FOUND))
     }
     available, hasAvailable := kibibytesByKey["MemAvailable"]
     if !hasAvailable {

@@ -5,6 +5,7 @@ import (
     "time"
 
     sharedenums "siem-client/src/modules/shared/domain/enums"
+    sharedservices "siem-client/src/modules/shared/domain/services"
 
     agentconfigentities "siem-client/src/modules/agentconfig/domain/entities"
 
@@ -36,7 +37,7 @@ func (b *HostMetricEventBuilder) GetMetricEvent(remoteMonitorEntity *agentconfig
 func (b *HostMetricEventBuilder) GetUnavailableEvent(remoteMonitorEntity *agentconfigentities.RemoteMonitorEntity, reason string, occurredAt time.Time) map[string]any {
     attributes := b.getBaseAttributes(remoteMonitorEntity)
     attributes[enums.HostMetricAttributeEnum.IS_UNAVAILABLE] = true
-    return b.getEvent(remoteMonitorEntity, remoteMonitorEntity.GetMonitorType()+" not available: "+reason, attributes, occurredAt)
+    return b.getEvent(remoteMonitorEntity, sharedservices.Tr(enums.HostMetricsMessageEnum.X_NOT_AVAILABLE_X, remoteMonitorEntity.GetMonitorType(), reason), attributes, occurredAt)
 }
 
 func (b *HostMetricEventBuilder) getBaseAttributes(remoteMonitorEntity *agentconfigentities.RemoteMonitorEntity) map[string]any {

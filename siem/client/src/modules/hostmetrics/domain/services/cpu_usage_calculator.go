@@ -5,6 +5,10 @@ import (
     "math"
     "strconv"
     "strings"
+
+    sharedservices "siem-client/src/modules/shared/domain/services"
+
+    "siem-client/src/modules/hostmetrics/domain/enums"
 )
 
 // CpuUsageCalculator % de cpu del host a partir de /proc/stat. La linea "cpu" lleva jiffies acumulados desde el
@@ -31,7 +35,7 @@ func (c *CpuUsageCalculator) GetCpuTimes(procStatContent string) (float64, float
             }
             jiffies, err := strconv.ParseFloat(field, 64)
             if err != nil {
-                return 0, 0, errors.New("cpu line is not numeric")
+                return 0, 0, errors.New(sharedservices.Tr(enums.HostMetricsMessageEnum.CPU_LINE_IS_NOT_NUMERIC))
             }
             total += jiffies
             // 3 = idle, 4 = iowait
@@ -41,7 +45,7 @@ func (c *CpuUsageCalculator) GetCpuTimes(procStatContent string) (float64, float
         }
         return total, idle, nil
     }
-    return 0, 0, errors.New("cpu line not found")
+    return 0, 0, errors.New(sharedservices.Tr(enums.HostMetricsMessageEnum.CPU_LINE_NOT_FOUND))
 }
 
 // GetUsagePercent entre dos muestras; -1 si no se puede calcular (sin muestra anterior, o contadores que retroceden:

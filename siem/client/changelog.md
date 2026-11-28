@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.25 — 2026-11-28
+
+refactor: mensajes de error de hostmetrics en HostMetricsMessageEnum [id 10]
+
+Los errores literales de CpuUsageCalculator, MemoryUsageCalculator, disk_usage_statfs_other y GpuStatsReaderShellRepository, y el "not available" de HostMetricEventBuilder, pasan a HostMetricsMessageEnum con sharedservices.Tr (X_NOT_AVAILABLE_X como en connections e infraversions).
+
 ## 0.6.24 — 2026-11-28
 
 refactor: la clave attributes de los eventos de Docker sale de CollectorsKeyEnum [id 9]

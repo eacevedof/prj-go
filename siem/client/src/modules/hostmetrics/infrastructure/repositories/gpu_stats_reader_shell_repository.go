@@ -2,10 +2,12 @@ package repositories
 
 import (
     "errors"
-    "strconv"
     "strings"
 
+    sharedservices "siem-client/src/modules/shared/domain/services"
     "siem-client/src/modules/shared/infrastructure/components/shellrunner"
+
+    "siem-client/src/modules/hostmetrics/domain/enums"
 )
 
 const (
@@ -32,7 +34,7 @@ func (r *GpuStatsReaderShellRepository) GetNvidiaSmiOutput() (string, error) {
         return "", err
     }
     if shellRunResult.IsTimedOut {
-        return "", errors.New("timeout")
+        return "", errors.New(sharedservices.Tr(enums.HostMetricsMessageEnum.TIMEOUT))
     }
     if shellRunResult.ExitCode != 0 {
         firstLine, _, _ := strings.Cut(strings.TrimSpace(shellRunResult.Output), "\n")
@@ -40,7 +42,7 @@ func (r *GpuStatsReaderShellRepository) GetNvidiaSmiOutput() (string, error) {
             firstLine = firstLine[:nvidiaSmiErrorMaxCharacters]
         }
         if firstLine == "" {
-            firstLine = "exit code " + strconv.Itoa(shellRunResult.ExitCode)
+            firstLine = sharedservices.Tr(enums.HostMetricsMessageEnum.EXIT_CODE_X, shellRunResult.ExitCode)
         }
         return "", errors.New(strings.TrimSpace(firstLine))
     }

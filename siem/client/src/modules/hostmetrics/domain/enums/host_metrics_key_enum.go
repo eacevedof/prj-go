@@ -92,19 +92,31 @@ var HostMetricsStateEnum = struct {
     NET_AT_MS:      "net_at_ms",
 }
 
-// HostMetricsMessageEnum motivos por los que una metrica no esta disponible (van en el mensaje del evento).
+// HostMetricsMessageEnum motivos por los que una metrica no esta disponible (van en el mensaje del evento) y los
+// errores de los calculadores y repositorios que los explican. {0}... los rellena sharedservices.Tr.
 var HostMetricsMessageEnum = struct {
-    OS_X_IS_NOT_SUPPORTED     string
-    CANNOT_READ_X             string
+    // {0} tipo de monitor · {1} motivo
+    X_NOT_AVAILABLE_X          string
+    OS_X_IS_NOT_SUPPORTED      string
+    CANNOT_READ_X              string
     X_HAS_AN_UNEXPECTED_FORMAT string
-    PATH_X_NOT_AVAILABLE_X    string
-    INTERFACE_X_NOT_FOUND     string
+    PATH_X_NOT_AVAILABLE_X     string
+    INTERFACE_X_NOT_FOUND      string
     NVIDIA_SMI_NOT_AVAILABLE_X string
     // detalle de PATH_X_NOT_AVAILABLE_X, INTERFACE_X_NOT_FOUND y NVIDIA_SMI_NOT_AVAILABLE_X
     EMPTY_FILESYSTEM string
     ANY_INTERFACE    string
     NO_GPU_IN_OUTPUT string
+    // errores de lectura (CpuUsageCalculator, MemoryUsageCalculator, DiskUsageReaderSyscallRepository,
+    // GpuStatsReaderShellRepository)
+    CPU_LINE_IS_NOT_NUMERIC       string
+    CPU_LINE_NOT_FOUND            string
+    MEM_TOTAL_NOT_FOUND           string
+    DISK_USAGE_NOT_SUPPORTED_ON_X string
+    TIMEOUT                       string
+    EXIT_CODE_X                   string
 }{
+    X_NOT_AVAILABLE_X:          "{0} not available: {1}",
     OS_X_IS_NOT_SUPPORTED:      "host metrics are not supported on {0} (linux only)",
     CANNOT_READ_X:              "cannot read {0}",
     X_HAS_AN_UNEXPECTED_FORMAT: "{0} has an unexpected format",
@@ -114,4 +126,11 @@ var HostMetricsMessageEnum = struct {
     EMPTY_FILESYSTEM:           "empty filesystem",
     ANY_INTERFACE:              "(any)",
     NO_GPU_IN_OUTPUT:           "no gpu in its output",
+
+    CPU_LINE_IS_NOT_NUMERIC:       "cpu line is not numeric",
+    CPU_LINE_NOT_FOUND:            "cpu line not found",
+    MEM_TOTAL_NOT_FOUND:           "MemTotal not found",
+    DISK_USAGE_NOT_SUPPORTED_ON_X: "disk usage is not supported on {0}",
+    TIMEOUT:                       "timeout",
+    EXIT_CODE_X:                   "exit code {0}",
 }
