@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.24 — 2026-11-28
+
+refactor: la clave attributes de los eventos de Docker sale de CollectorsKeyEnum [id 9]
+
+docker_event_builder.go repetia "attributes" en una constante propia (ATTRIBUTES_KEY): ahora usa CollectorsKeyEnum.ATTRIBUTES, como el resto de colectores.
+
 ## 0.6.23 — 2026-11-28
 
 refactor: DockerLogStreamParser.isMultiplexed privado [id 4]

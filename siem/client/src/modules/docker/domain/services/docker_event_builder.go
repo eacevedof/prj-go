@@ -17,7 +17,6 @@ import (
 const (
     // el backend guarda hasta 8000 caracteres por mensaje
     MESSAGE_MAX_LENGTH = 8000
-    ATTRIBUTES_KEY     = "attributes"
     // eventos del daemon que no son de un contenedor (imagenes, redes, volumenes, el propio daemon)
     DAEMON_SOURCE_NAME = "docker-daemon"
 )
@@ -59,7 +58,7 @@ func (b *DockerEventBuilder) GetContainerStateEvent(containerChangeEntity *entit
         collectorsenums.CollectorsKeyEnum.MESSAGE:     b.getContainerStateMessage(containerChangeEntity),
         collectorsenums.CollectorsKeyEnum.EXIT_CODE:   exitCode,
         collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
-        ATTRIBUTES_KEY: attributes,
+        collectorsenums.CollectorsKeyEnum.ATTRIBUTES:  attributes,
     }
 }
 
@@ -127,7 +126,7 @@ func (b *DockerEventBuilder) GetContainerStatsEvent(containerEntity *entities.Co
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: containerEntity.GetName(),
         collectorsenums.CollectorsKeyEnum.MESSAGE:     message,
         collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
-        ATTRIBUTES_KEY: attributes,
+        collectorsenums.CollectorsKeyEnum.ATTRIBUTES:  attributes,
     }
 }
 
@@ -190,7 +189,7 @@ func (b *DockerEventBuilder) GetDaemonEvent(rawDaemonEvent map[string]any) map[s
         collectorsenums.CollectorsKeyEnum.MESSAGE:     b.getTruncated(message),
         collectorsenums.CollectorsKeyEnum.EXIT_CODE:   exitCode,
         collectorsenums.CollectorsKeyEnum.OCCURRED_AT: occurredAt.UTC().Format(sharedenums.DateTimeFormatEnum.EVENT_DATE_TIME),
-        ATTRIBUTES_KEY: attributes,
+        collectorsenums.CollectorsKeyEnum.ATTRIBUTES:  attributes,
     }
 }
 
