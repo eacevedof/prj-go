@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.55 — 2026-11-28
+
+fix: los mensajes de tipo de evento o de source no valido se sacan de los enums de valores [id 72]
+
+EventsMessageEnum lleva {0} y EventsSearchValidator lo rellena con EventSeverityEnum/EventTypeEnum/SourceTypeEnum.VALUES: faltaban net_connection, infra_component, network e inventory y no se volveran a quedar atras. Ficheros: events/domain/enums/events_message_enum.go, events/domain/services/events_search_validator.go; test en events_filter_and_histogram_test.go.
+
 ## 0.20.54 — 2026-11-28
 
 fix: la pasada de CVE no vuelve a preguntar a endoflife.date por un slug que ya ha fallado [id 65]

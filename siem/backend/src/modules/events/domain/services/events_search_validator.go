@@ -2,6 +2,7 @@ package services
 
 import (
     "slices"
+    "strings"
     "time"
     "unicode/utf8"
 
@@ -36,7 +37,7 @@ func (v *EventsSearchValidator) GetFilterErrors(eventsFilterEntity *entities.Eve
     } {
         values := append(slices.Clone(eventsFilterEntity.GetIncludedValues(closedField.field)), eventsFilterEntity.GetExcludedValues(closedField.field)...)
         if slices.ContainsFunc(values, func(value string) bool { return !slices.Contains(closedField.allowedValues, value) }) {
-            errors = append(errors, closedField.message)
+            errors = append(errors, config.Tr(closedField.message, strings.Join(closedField.allowedValues, enums.EventsMessageEnum.VALUES_SEPARATOR)))
         }
     }
     for _, field := range enums.EventsFilterFieldEnum.VALUES {

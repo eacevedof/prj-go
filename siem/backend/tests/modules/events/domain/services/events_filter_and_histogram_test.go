@@ -44,6 +44,8 @@ func TestFilterErrors(t *testing.T) {
     for _, expectedError := range []string{
         "severity: must be one of", "event_type: must be one of", "source_type: must be one of",
         "to: must be a UTC date time", "search: max length is 200",
+        // los valores validos salen del enum: los tipos nuevos no se quedan fuera del mensaje
+        "net_connection, infra_component", "metric, network, inventory",
     } {
         tests.AssertStringContainsString(t, expectedError, errors)
     }
