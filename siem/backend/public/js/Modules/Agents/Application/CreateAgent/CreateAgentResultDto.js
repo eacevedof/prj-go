@@ -12,10 +12,10 @@ export class CreateAgentResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#agentUuid = String(primitives.agentUuid ?? "");
-        this.#agentName = String(primitives.agentName ?? "");
-        this.#apiToken = String(primitives.apiToken ?? "");
-        this.#endpointUrl = String(primitives.endpointUrl ?? "");
+        this.#agentUuid = String(primitives.agentUuid ?? "").trim();
+        this.#agentName = String(primitives.agentName ?? "").trim();
+        this.#apiToken = String(primitives.apiToken ?? "").trim();
+        this.#endpointUrl = String(primitives.endpointUrl ?? "").trim();
     }
 
     /**

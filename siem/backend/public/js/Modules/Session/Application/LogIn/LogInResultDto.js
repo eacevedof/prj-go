@@ -9,7 +9,7 @@ export class LogInResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#dashboardToken = String(primitives.dashboardToken ?? "");
+        this.#dashboardToken = String(primitives.dashboardToken ?? "").trim();
     }
 
     /**

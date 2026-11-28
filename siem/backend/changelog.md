@@ -3,6 +3,14 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.8 — 2026-11-28
+
+refactor: result DTO con trim y solo camelCase [ids 12, 18]
+
+1. Los result DTO de Session, Projects, Agents y Downloads recortan sus textos al construirse. DeleteProjectService
+2. mapea los agentes de la API con ProjectsKeyEnum (como GetProjectInstalledClientsService) y DeleteProjectResultDto
+3. solo lee camelCase.
+
 ## 0.20.7 — 2026-11-28
 
 refactor: nombres semanticos en DownloadsView [id 11]

@@ -43,7 +43,17 @@ export class DeleteProjectService {
         return DeleteProjectResultDto.fromPrimitives({
             projectUuid: deletedProject[ProjectsKeyEnum.PROJECT_UUID] ?? deleteProjectDto.getProjectUuid(),
             projectName: deletedProject[ProjectsKeyEnum.PROJECT_NAME] ?? "",
-            agents: deletedProject[ProjectsKeyEnum.AGENTS] ?? [],
+            agents: (deletedProject[ProjectsKeyEnum.AGENTS] ?? []).map((agent) => this.#getDeletedAgent(agent)),
         });
+    }
+
+    #getDeletedAgent(agent) {
+        return {
+            agentName: agent[ProjectsKeyEnum.AGENT_NAME],
+            hostName: agent[ProjectsKeyEnum.HOST_NAME],
+            hostOs: agent[ProjectsKeyEnum.HOST_OS],
+            hostIp: agent[ProjectsKeyEnum.HOST_IP],
+            clientPath: agent[ProjectsKeyEnum.CLIENT_PATH],
+        };
     }
 }

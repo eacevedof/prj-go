@@ -10,8 +10,8 @@ export class UpdateAgentResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#agentUuid = String(primitives.agentUuid ?? "");
-        this.#agentName = String(primitives.agentName ?? "");
+        this.#agentUuid = String(primitives.agentUuid ?? "").trim();
+        this.#agentName = String(primitives.agentName ?? "").trim();
     }
 
     /**

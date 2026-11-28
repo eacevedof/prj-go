@@ -9,7 +9,7 @@ export class DeleteAgentResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#agentUuid = String(primitives.agentUuid ?? "");
+        this.#agentUuid = String(primitives.agentUuid ?? "").trim();
     }
 
     /**

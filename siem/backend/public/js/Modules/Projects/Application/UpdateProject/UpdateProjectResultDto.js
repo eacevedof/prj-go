@@ -10,8 +10,8 @@ export class UpdateProjectResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#projectUuid = String(primitives.projectUuid ?? "");
-        this.#projectName = String(primitives.projectName ?? "");
+        this.#projectUuid = String(primitives.projectUuid ?? "").trim();
+        this.#projectName = String(primitives.projectName ?? "").trim();
     }
 
     /**

@@ -12,7 +12,7 @@ export class GetDownloadsResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#endpointUrl = String(primitives.endpointUrl ?? "");
+        this.#endpointUrl = String(primitives.endpointUrl ?? "").trim();
         this.#downloads = Array.isArray(primitives.downloads) ? primitives.downloads : [];
         this.#installers = Array.isArray(primitives.installers) ? primitives.installers : [];
     }

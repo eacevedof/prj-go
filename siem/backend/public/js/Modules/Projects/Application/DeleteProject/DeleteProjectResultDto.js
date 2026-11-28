@@ -12,14 +12,14 @@ export class DeleteProjectResultDto {
      * @param {Object} primitives
      */
     constructor(primitives) {
-        this.#projectUuid = String(primitives.projectUuid ?? "");
-        this.#projectName = String(primitives.projectName ?? "");
+        this.#projectUuid = String(primitives.projectUuid ?? "").trim();
+        this.#projectName = String(primitives.projectName ?? "").trim();
         this.#agents = (Array.isArray(primitives.agents) ? primitives.agents : []).map((agent) => Object.freeze({
-            agentName: String(agent.agent_name ?? ""),
-            hostName: String(agent.host_name ?? ""),
-            hostOs: String(agent.host_os ?? ""),
-            hostIp: String(agent.host_ip ?? ""),
-            clientPath: String(agent.client_path ?? ""),
+            agentName: String(agent.agentName ?? "").trim(),
+            hostName: String(agent.hostName ?? "").trim(),
+            hostOs: String(agent.hostOs ?? "").trim(),
+            hostIp: String(agent.hostIp ?? "").trim(),
+            clientPath: String(agent.clientPath ?? "").trim(),
         }));
     }
 
