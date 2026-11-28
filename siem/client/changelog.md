@@ -4,6 +4,16 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.3 — 2026-11-28
+
+Menos CPU en Docker: el `inspect` de cada contenedor se cachea mientras corre `agent-run`.
+
+1. Antes, cada pasada (cada `collect_interval_seconds`) pedía la lista y el `inspect` de **todos** los contenedores dos
+   veces (estados y logs; tres con el inventario): con 17 contenedores, 34 JSON grandes que decodificar cada 3 s.
+2. Ahora la lista se pide igual, pero el `inspect` solo se repite si cambia `State` o `Status` del resumen (arranque,
+   parada, reinicio, health) o han pasado 60 s (`inspectMaxAge`). Un inspect que falla no se cachea.
+3. Medido (mismo agente aislado, 17 contenedores, pasada cada 3 s, 30 s): sin caché 8,5 % de un núcleo, con caché 2,0 %.
+
 ## 0.6.2 — 2026-11-27
 
 Segundo repaso `/c-ddd` de la rama: seguridad, pasadas best-effort y DDD.

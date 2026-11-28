@@ -14,8 +14,8 @@ import (
 // Version del cliente: la muestran `version` y `help`, viaja al backend en cada envio (agent.client_version) y da
 // nombre a los binarios de make dist. Al subirla, anotar el cambio en changelog.md.
 const (
-    appVersion       = "0.6.2"
-    appVersionUpdate = "2026-11-27"
+    appVersion       = "0.6.3"
+    appVersionUpdate = "2026-11-28"
 )
 
 // EnvironmentReaderRawRepository fuente UNICA de lectura de entorno: un getter semantico por cada clave del .env

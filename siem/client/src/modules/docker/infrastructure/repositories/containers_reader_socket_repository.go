@@ -9,6 +9,7 @@ import (
     "os"
     "strconv"
     "strings"
+    "sync"
     "time"
 
     sharedservices "siem-client/src/modules/shared/domain/services"
@@ -21,6 +22,25 @@ import (
 // ContainersReaderSocketRepository contenedores, sus recursos, sus logs y la version del motor, de la API de Docker
 // por el socket (solo GET). Lo usan los colectores de Docker y el inventario de versiones (infraversions).
 type ContainersReaderSocketRepository struct{}
+
+// inspectMaxAge un inspect cacheado se pide de nuevo como tarde a este tiempo, aunque su resumen no haya cambiado
+const inspectMaxAge = 60 * time.Second
+
+// cachedInspect el inspect de un contenedor y la firma de su resumen de la lista (State + Status) cuando se pidio
+type cachedInspect struct {
+    summarySignature string
+    inspectedAt      time.Time
+    inspect          map[string]any
+}
+
+// inspectCache por socket y contenedor: la lista (barata) se pide en cada pasada, pero el inspect (un JSON grande que
+// decodificar) solo cuando cambia State o Status del resumen, que ya reflejan arranques, paradas, reinicios y health
+// ("Up 2 hours (healthy)"), o pasa inspectMaxAge. Asi estados, logs e inventario no repiten 2-3 inspects por
+// contenedor cada pocos segundos. Vive mientras el proceso (agent-run); los contenedores que ya no salen se olvidan.
+var (
+    inspectCacheMutex sync.Mutex
+    inspectCache      = map[string]cachedInspect{}
+)
 
 func ContainersReaderSocketRepositoryGetInstance() *ContainersReaderSocketRepository {
     return &ContainersReaderSocketRepository{}
@@ -125,8 +145,10 @@ func (r *ContainersReaderSocketRepository) getContainerInspects(socketPath strin
 
     inspects := make([]map[string]any, 0, len(containerSummaries))
     skippedContainerSummaries := []map[string]any{}
+    now := time.Now()
+    r.forgetExpiredInspects(now)
     for _, containerSummary := range containerSummaries {
-        inspect, err := r.getContainerInspect(dockerSocketClient, r.getSummaryContainerId(containerSummary))
+        inspect, err := r.getCachedContainerInspect(dockerSocketClient, socketPath, containerSummary, now)
         if err != nil {
             skippedContainerSummaries = append(skippedContainerSummaries, containerSummary)
             continue
@@ -134,6 +156,42 @@ func (r *ContainersReaderSocketRepository) getContainerInspects(socketPath strin
         inspects = append(inspects, inspect)
     }
     return inspects, skippedContainerSummaries, nil
+}
+
+// getCachedContainerInspect el inspect cacheado si el resumen (State + Status) no ha cambiado y no ha caducado; si no,
+// lo pide y lo cachea. Un inspect que falla no se cachea (y no tumba el que hubiera: se reintenta en la siguiente).
+func (r *ContainersReaderSocketRepository) getCachedContainerInspect(dockerSocketClient *dockersocket.DockerSocketClient, socketPath string, containerSummary map[string]any, now time.Time) (map[string]any, error) {
+    containerId := r.getSummaryContainerId(containerSummary)
+    cacheKey := socketPath + "|" + containerId
+    summarySignature := sharedservices.ToString(containerSummary[enums.DockerInspectKeyEnum.STATE]) + "|" +
+        sharedservices.ToString(containerSummary[enums.DockerInspectKeyEnum.STATUS])
+
+    inspectCacheMutex.Lock()
+    cached, isCached := inspectCache[cacheKey]
+    inspectCacheMutex.Unlock()
+    if isCached && cached.summarySignature == summarySignature && now.Sub(cached.inspectedAt) < inspectMaxAge {
+        return cached.inspect, nil
+    }
+
+    inspect, err := r.getContainerInspect(dockerSocketClient, containerId)
+    if err != nil {
+        return nil, err
+    }
+    inspectCacheMutex.Lock()
+    inspectCache[cacheKey] = cachedInspect{summarySignature: summarySignature, inspectedAt: now, inspect: inspect}
+    inspectCacheMutex.Unlock()
+    return inspect, nil
+}
+
+// forgetExpiredInspects fuera los caducados: asi no crece con contenedores que ya no existen (se pedirian igual).
+func (r *ContainersReaderSocketRepository) forgetExpiredInspects(now time.Time) {
+    inspectCacheMutex.Lock()
+    defer inspectCacheMutex.Unlock()
+    for cacheKey, cached := range inspectCache {
+        if now.Sub(cached.inspectedAt) >= inspectMaxAge {
+            delete(inspectCache, cacheKey)
+        }
+    }
 }
 
 func (r *ContainersReaderSocketRepository) getContainerInspect(dockerSocketClient *dockersocket.DockerSocketClient, containerId string) (map[string]any, error) {
