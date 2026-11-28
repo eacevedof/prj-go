@@ -3,12 +3,8 @@ package services
 import (
     "strconv"
     "strings"
-)
 
-const (
-    loopbackInterface = "lo"
-    bitsPerByte       = 8
-    bitsPerMegabit    = 1_000_000
+    "siem-client/src/modules/hostmetrics/domain/enums"
 )
 
 // NetworkRateCalculator trafico de red del host a partir de /proc/net/dev. Cada linea ("eth0: rx_bytes rx_packets ...
@@ -28,21 +24,20 @@ func (c *NetworkRateCalculator) GetInterfaceBytes(procNetDevContent string, inte
     rxBytes, txBytes := 0.0, 0.0
     isFound := false
     for _, line := range strings.Split(procNetDevContent, "\n") {
-        name, counters, hasColon := strings.Cut(line, ":")
+        name, counters, hasColon := strings.Cut(line, enums.ProcNetDevEnum.NAME_SEPARATOR)
         name = strings.TrimSpace(name)
         fields := strings.Fields(counters)
-        // 16 contadores: 0 = rx_bytes, 8 = tx_bytes. Las dos lineas de cabecera no tienen ":" + numeros.
-        if !hasColon || len(fields) < 9 {
+        if !hasColon || len(fields) < enums.ProcNetDevEnum.MIN_FIELDS {
             continue
         }
-        if interfaceName == "" && name == loopbackInterface {
+        if interfaceName == "" && name == enums.ProcNetDevEnum.LOOPBACK_INTERFACE {
             continue
         }
         if interfaceName != "" && name != interfaceName {
             continue
         }
-        lineRxBytes, rxErr := strconv.ParseFloat(fields[0], 64)
-        lineTxBytes, txErr := strconv.ParseFloat(fields[8], 64)
+        lineRxBytes, rxErr := strconv.ParseFloat(fields[enums.ProcNetDevEnum.RX_BYTES_INDEX], 64)
+        lineTxBytes, txErr := strconv.ParseFloat(fields[enums.ProcNetDevEnum.TX_BYTES_INDEX], 64)
         if rxErr != nil || txErr != nil {
             continue
         }
@@ -57,7 +52,7 @@ func (c *NetworkRateCalculator) GetInterfaceBytes(procNetDevContent string, inte
 // intervalo, o contador que retrocede: reinicio del host o de la interfaz).
 func (c *NetworkRateCalculator) GetMbitPerSecond(previousBytes float64, bytes float64, elapsedMs float64) float64 {
     if elapsedMs <= 0 || bytes < previousBytes {
-        return -1
+        return enums.HostMetricLimitEnum.NOT_AVAILABLE
     }
-    return c.metricValueRounder.GetRounded((bytes - previousBytes) * bitsPerByte / bitsPerMegabit / (elapsedMs / 1000))
+    return c.metricValueRounder.GetRounded((bytes - previousBytes) * enums.HostMetricLimitEnum.BITS_PER_BYTE / enums.HostMetricLimitEnum.BITS_PER_MEGABIT / (elapsedMs / enums.HostMetricLimitEnum.MS_PER_SECOND))
 }

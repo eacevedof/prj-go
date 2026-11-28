@@ -5,13 +5,6 @@ import (
     "runtime"
 )
 
-const (
-    PROC_STAT    = "/proc/stat"
-    PROC_MEMINFO = "/proc/meminfo"
-    PROC_NET_DEV = "/proc/net/dev"
-    PROC_LOADAVG = "/proc/loadavg"
-)
-
 // ProcFilesReaderDiskRepository los contadores del kernel de Linux en /proc (cpu, memoria, red, carga). Dentro de un
 // contenedor /proc/stat y /proc/meminfo son los del host (en Docker Desktop, los de su maquina virtual).
 type ProcFilesReaderDiskRepository struct{}

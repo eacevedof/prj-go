@@ -118,14 +118,19 @@ func (r *ContainersReaderSocketRepository) GetContainerRawStats(socketPath strin
 // mucho las ultimas maxLines. since cero = desde el principio. Con marcas de tiempo (sirven de cursor).
 func (r *ContainersReaderSocketRepository) GetContainerLogsBody(socketPath string, containerId string, since time.Time, maxLines int) ([]byte, error) {
     query := url.Values{}
-    query.Set("stdout", "1")
-    query.Set("stderr", "1")
-    query.Set("timestamps", "1")
-    query.Set("tail", strconv.Itoa(maxLines))
+    query.Set(enums.DockerApiQueryEnum.STDOUT, enums.DockerApiQueryEnum.IS_ENABLED)
+    query.Set(enums.DockerApiQueryEnum.STDERR, enums.DockerApiQueryEnum.IS_ENABLED)
+    query.Set(enums.DockerApiQueryEnum.TIMESTAMPS, enums.DockerApiQueryEnum.IS_ENABLED)
+    query.Set(enums.DockerApiQueryEnum.TAIL, strconv.Itoa(maxLines))
     if !since.IsZero() {
-        query.Set("since", fmt.Sprintf("%d.%09d", since.Unix(), since.Nanosecond()))
+        query.Set(enums.DockerApiQueryEnum.SINCE, r.getUnixWithNanos(since))
     }
     return dockersocket.GetInstance(socketPath).GetBody(r.getContainerPath(containerId, enums.DockerApiPathEnum.LOGS_SUFFIX) + query.Encode())
+}
+
+// getUnixWithNanos "1794768571.042000000": el formato de since que acepta Docker.
+func (r *ContainersReaderSocketRepository) getUnixWithNanos(moment time.Time) string {
+    return fmt.Sprintf(enums.DockerApiQueryEnum.UNIX_WITH_NANOS, moment.Unix(), moment.Nanosecond())
 }
 
 // getContainerInspects la lista de listPath y el inspect de cada contenedor que sigue ahi. Un inspect que falla (el

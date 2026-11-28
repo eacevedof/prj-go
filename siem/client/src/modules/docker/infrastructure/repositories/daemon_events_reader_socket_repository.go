@@ -9,6 +9,8 @@ import (
     "time"
 
     "siem-client/src/modules/shared/infrastructure/components/dockersocket"
+
+    "siem-client/src/modules/docker/domain/enums"
 )
 
 // DaemonEventsReaderSocketRepository eventos del daemon (GET /events). Con until, Docker devuelve los eventos del
@@ -25,16 +27,16 @@ func DaemonEventsReaderSocketRepositoryGetInstance() *DaemonEventsReaderSocketRe
 // eventos que vienen detras.
 func (r *DaemonEventsReaderSocketRepository) GetRawDaemonEvents(socketPath string, since time.Time, until time.Time) ([]map[string]any, error) {
     query := url.Values{}
-    query.Set("since", r.getUnixWithNanos(since))
-    query.Set("until", r.getUnixWithNanos(until))
-    body, err := dockersocket.GetInstance(socketPath).GetBody("/events?" + query.Encode())
+    query.Set(enums.DockerApiQueryEnum.SINCE, r.getUnixWithNanos(since))
+    query.Set(enums.DockerApiQueryEnum.UNTIL, r.getUnixWithNanos(until))
+    body, err := dockersocket.GetInstance(socketPath).GetBody(enums.DockerApiPathEnum.EVENTS + query.Encode())
     if err != nil {
         return nil, err
     }
 
     rawDaemonEvents := []map[string]any{}
     scanner := bufio.NewScanner(bytes.NewReader(body))
-    scanner.Buffer(make([]byte, 64*1024), 1<<20)
+    scanner.Buffer(make([]byte, enums.DockerLimitEnum.EVENTS_SCANNER_INITIAL_BYTES), enums.DockerLimitEnum.EVENTS_SCANNER_MAX_LINE_BYTES)
     for scanner.Scan() {
         rawDaemonEvent := map[string]any{}
         if json.Unmarshal(scanner.Bytes(), &rawDaemonEvent) == nil {
@@ -49,5 +51,5 @@ func (r *DaemonEventsReaderSocketRepository) GetRawDaemonEvents(socketPath strin
 
 // getUnixWithNanos "1794768571.042000000": el formato de since/until que acepta Docker.
 func (r *DaemonEventsReaderSocketRepository) getUnixWithNanos(moment time.Time) string {
-    return fmt.Sprintf("%d.%09d", moment.Unix(), moment.Nanosecond())
+    return fmt.Sprintf(enums.DockerApiQueryEnum.UNIX_WITH_NANOS, moment.Unix(), moment.Nanosecond())
 }

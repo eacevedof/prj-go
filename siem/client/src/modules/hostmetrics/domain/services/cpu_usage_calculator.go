@@ -26,12 +26,12 @@ func CpuUsageCalculatorGetInstance() *CpuUsageCalculator {
 func (c *CpuUsageCalculator) GetCpuTimes(procStatContent string) (float64, float64, error) {
     for _, line := range strings.Split(procStatContent, "\n") {
         fields := strings.Fields(line)
-        if len(fields) < 5 || fields[0] != "cpu" {
+        if len(fields) < enums.ProcStatEnum.MIN_FIELDS || fields[0] != enums.ProcStatEnum.CPU_LINE_NAME {
             continue
         }
         total, idle := 0.0, 0.0
         for index, field := range fields[1:] {
-            if index >= 8 {
+            if index >= enums.ProcStatEnum.JIFFIES_FIELDS {
                 break
             }
             jiffies, err := strconv.ParseFloat(field, 64)
@@ -39,8 +39,7 @@ func (c *CpuUsageCalculator) GetCpuTimes(procStatContent string) (float64, float
                 return 0, 0, errors.New(sharedservices.Tr(enums.HostMetricsMessageEnum.CPU_LINE_IS_NOT_NUMERIC))
             }
             total += jiffies
-            // 3 = idle, 4 = iowait
-            if index == 3 || index == 4 {
+            if index == enums.ProcStatEnum.IDLE_INDEX || index == enums.ProcStatEnum.IOWAIT_INDEX {
                 idle += jiffies
             }
         }
@@ -55,9 +54,9 @@ func (c *CpuUsageCalculator) GetUsagePercent(previousTotal float64, previousIdle
     totalDelta := total - previousTotal
     idleDelta := idle - previousIdle
     if previousTotal <= 0 || totalDelta <= 0 || idleDelta < 0 || idleDelta > totalDelta {
-        return -1
+        return enums.HostMetricLimitEnum.NOT_AVAILABLE
     }
-    return c.metricValueRounder.GetRounded((totalDelta - idleDelta) / totalDelta * 100)
+    return c.metricValueRounder.GetRounded((totalDelta - idleDelta) / totalDelta * enums.HostMetricLimitEnum.PERCENT)
 }
 
 // GetLoadAverages 1, 5 y 15 minutos de /proc/loadavg ("0.52 0.40 0.31 1/234 5678"); false si no tiene ese formato.

@@ -3,6 +3,7 @@ package services
 import (
     "math"
 
+    "siem-client/src/modules/docker/domain/enums"
     "siem-client/src/modules/docker/domain/entities"
 )
 
@@ -17,30 +18,30 @@ func ContainerStatsCalculatorGetInstance() *ContainerStatsCalculator {
 
 // GetContainerStatsEntity previousCpuTotal y previousSystemTotal a 0 = no hay muestra anterior (cpu desconocida).
 func (c *ContainerStatsCalculator) GetContainerStatsEntity(rawStats map[string]any, previousCpuTotal float64, previousSystemTotal float64) *entities.ContainerStatsEntity {
-    cpuStats := c.getMap(rawStats, "cpu_stats")
-    cpuTotal := c.getNumber(c.getMap(cpuStats, "cpu_usage"), "total_usage")
-    systemTotal := c.getNumber(cpuStats, "system_cpu_usage")
+    cpuStats := c.getMap(rawStats, enums.DockerStatsKeyEnum.CPU_STATS)
+    cpuTotal := c.getNumber(c.getMap(cpuStats, enums.DockerStatsKeyEnum.CPU_USAGE), enums.DockerStatsKeyEnum.TOTAL_USAGE)
+    systemTotal := c.getNumber(cpuStats, enums.DockerStatsKeyEnum.SYSTEM_CPU_USAGE)
 
-    cpuPercent := -1.0
+    cpuPercent := enums.DockerLimitEnum.UNKNOWN_CPU_PERCENT
     cpuDelta := cpuTotal - previousCpuTotal
     systemDelta := systemTotal - previousSystemTotal
     if previousSystemTotal > 0 && systemDelta > 0 && cpuDelta >= 0 {
-        cpuPercent = c.getRounded(cpuDelta / systemDelta * c.getOnlineCpus(cpuStats) * 100)
+        cpuPercent = c.getRounded(cpuDelta / systemDelta * c.getOnlineCpus(cpuStats) * enums.DockerLimitEnum.PERCENT)
     }
 
-    memoryStats := c.getMap(rawStats, "memory_stats")
+    memoryStats := c.getMap(rawStats, enums.DockerStatsKeyEnum.MEMORY_STATS)
     memoryUsageBytes := c.getMemoryUsageBytes(memoryStats)
-    memoryLimitBytes := c.getNumber(memoryStats, "limit")
+    memoryLimitBytes := c.getNumber(memoryStats, enums.DockerStatsKeyEnum.LIMIT)
     memoryPercent := 0.0
     if memoryLimitBytes > 0 {
-        memoryPercent = c.getRounded(memoryUsageBytes / memoryLimitBytes * 100)
+        memoryPercent = c.getRounded(memoryUsageBytes / memoryLimitBytes * enums.DockerLimitEnum.PERCENT)
     }
 
     netRxBytes, netTxBytes := 0.0, 0.0
-    for _, rawNetwork := range c.getMap(rawStats, "networks") {
+    for _, rawNetwork := range c.getMap(rawStats, enums.DockerStatsKeyEnum.NETWORKS) {
         network, _ := rawNetwork.(map[string]any)
-        netRxBytes += c.getNumber(network, "rx_bytes")
-        netTxBytes += c.getNumber(network, "tx_bytes")
+        netRxBytes += c.getNumber(network, enums.DockerStatsKeyEnum.RX_BYTES)
+        netTxBytes += c.getNumber(network, enums.DockerStatsKeyEnum.TX_BYTES)
     }
 
     return entities.ContainerStatsEntityFromPrimitives(map[string]float64{
@@ -57,23 +58,23 @@ func (c *ContainerStatsCalculator) GetContainerStatsEntity(rawStats map[string]a
 
 // getOnlineCpus online_cpus; en daemons antiguos, el numero de cpus de percpu_usage; si no, 1.
 func (c *ContainerStatsCalculator) getOnlineCpus(cpuStats map[string]any) float64 {
-    if onlineCpus := c.getNumber(cpuStats, "online_cpus"); onlineCpus > 0 {
+    if onlineCpus := c.getNumber(cpuStats, enums.DockerStatsKeyEnum.ONLINE_CPUS); onlineCpus > 0 {
         return onlineCpus
     }
-    if perCpuUsage, isList := c.getMap(cpuStats, "cpu_usage")["percpu_usage"].([]any); isList && len(perCpuUsage) > 0 {
+    if perCpuUsage, isList := c.getMap(cpuStats, enums.DockerStatsKeyEnum.CPU_USAGE)[enums.DockerStatsKeyEnum.PERCPU_USAGE].([]any); isList && len(perCpuUsage) > 0 {
         return float64(len(perCpuUsage))
     }
-    return 1
+    return enums.DockerLimitEnum.DEFAULT_ONLINE_CPUS
 }
 
 // getMemoryUsageBytes como docker stats: el uso menos la cache de ficheros inactiva (cgroup v2: inactive_file;
 // v1: total_inactive_file), que el kernel libera si hace falta.
 func (c *ContainerStatsCalculator) getMemoryUsageBytes(memoryStats map[string]any) float64 {
-    usage := c.getNumber(memoryStats, "usage")
-    detailedStats := c.getMap(memoryStats, "stats")
-    inactiveFile := c.getNumber(detailedStats, "inactive_file")
+    usage := c.getNumber(memoryStats, enums.DockerStatsKeyEnum.USAGE)
+    detailedStats := c.getMap(memoryStats, enums.DockerStatsKeyEnum.STATS)
+    inactiveFile := c.getNumber(detailedStats, enums.DockerStatsKeyEnum.INACTIVE_FILE)
     if inactiveFile == 0 {
-        inactiveFile = c.getNumber(detailedStats, "total_inactive_file")
+        inactiveFile = c.getNumber(detailedStats, enums.DockerStatsKeyEnum.TOTAL_INACTIVE_FILE)
     }
     if inactiveFile > 0 && inactiveFile < usage {
         return usage - inactiveFile
@@ -93,5 +94,5 @@ func (c *ContainerStatsCalculator) getNumber(primitives map[string]any, key stri
 
 // getRounded 2 decimales: suficiente para un %, y el JSON no arrastra 15 decimales.
 func (c *ContainerStatsCalculator) getRounded(value float64) float64 {
-    return math.Round(value*100) / 100
+    return math.Round(value*enums.DockerLimitEnum.ROUNDING_FACTOR) / enums.DockerLimitEnum.ROUNDING_FACTOR
 }

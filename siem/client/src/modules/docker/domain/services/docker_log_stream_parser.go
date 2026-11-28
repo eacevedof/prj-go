@@ -6,15 +6,8 @@ import (
     "strings"
     "time"
 
+    "siem-client/src/modules/docker/domain/enums"
     "siem-client/src/modules/docker/domain/entities"
-)
-
-const (
-    STREAM_STDOUT     = "stdout"
-    STREAM_STDERR     = "stderr"
-    frameHeaderLength = 8
-    // en la cabecera de cada trama: 1 = stdout, 2 = stderr
-    frameStreamStderr = 2
 )
 
 // DockerLogStreamParser lee la respuesta de GET /containers/{id}/logs?timestamps=1. Un contenedor sin TTY la manda
@@ -29,26 +22,26 @@ func DockerLogStreamParserGetInstance() *DockerLogStreamParser {
 
 func (p *DockerLogStreamParser) GetContainerLogLineEntities(body []byte, isTty bool) []*entities.ContainerLogLineEntity {
     if isTty || !p.isMultiplexed(body) {
-        return p.getLineEntities(STREAM_STDOUT, string(body))
+        return p.getLineEntities(enums.DockerLogStreamEnum.STDOUT, string(body))
     }
 
     // las tramas de un mismo stream se juntan antes de partir en lineas: una linea larga puede venir en varias tramas
-    textByStream := map[string]*strings.Builder{STREAM_STDOUT: {}, STREAM_STDERR: {}}
+    textByStream := map[string]*strings.Builder{enums.DockerLogStreamEnum.STDOUT: {}, enums.DockerLogStreamEnum.STDERR: {}}
     streamsInOrder := []string{}
-    for len(body) >= frameHeaderLength {
-        frameLength := int(binary.BigEndian.Uint32(body[4:frameHeaderLength]))
-        if frameHeaderLength+frameLength > len(body) {
-            frameLength = len(body) - frameHeaderLength
+    for len(body) >= enums.DockerLogStreamEnum.FRAME_HEADER_LENGTH {
+        frameLength := int(binary.BigEndian.Uint32(body[enums.DockerLogStreamEnum.FRAME_SIZE_OFFSET:enums.DockerLogStreamEnum.FRAME_HEADER_LENGTH]))
+        if enums.DockerLogStreamEnum.FRAME_HEADER_LENGTH+frameLength > len(body) {
+            frameLength = len(body) - enums.DockerLogStreamEnum.FRAME_HEADER_LENGTH
         }
-        stream := STREAM_STDOUT
-        if body[0] == frameStreamStderr {
-            stream = STREAM_STDERR
+        stream := enums.DockerLogStreamEnum.STDOUT
+        if body[0] == enums.DockerLogStreamEnum.FRAME_STDERR {
+            stream = enums.DockerLogStreamEnum.STDERR
         }
         if textByStream[stream].Len() == 0 {
             streamsInOrder = append(streamsInOrder, stream)
         }
-        textByStream[stream].Write(body[frameHeaderLength : frameHeaderLength+frameLength])
-        body = body[frameHeaderLength+frameLength:]
+        textByStream[stream].Write(body[enums.DockerLogStreamEnum.FRAME_HEADER_LENGTH : enums.DockerLogStreamEnum.FRAME_HEADER_LENGTH+frameLength])
+        body = body[enums.DockerLogStreamEnum.FRAME_HEADER_LENGTH+frameLength:]
     }
 
     lineEntities := []*entities.ContainerLogLineEntity{}
@@ -63,7 +56,8 @@ func (p *DockerLogStreamParser) GetContainerLogLineEntities(body []byte, isTty b
 func (p *DockerLogStreamParser) getLineEntities(stream string, text string) []*entities.ContainerLogLineEntity {
     lineEntities := []*entities.ContainerLogLineEntity{}
     var lastOccurredAt time.Time
-    for _, rawLine := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
+    lineBreak := enums.DockerLogStreamEnum.LINE_BREAK
+    for _, rawLine := range strings.Split(strings.ReplaceAll(text, enums.DockerLogStreamEnum.WINDOWS_LINE_BREAK, lineBreak), lineBreak) {
         occurredAt, lineText := p.getTimestampAndText(rawLine)
         if occurredAt.IsZero() {
             occurredAt = lastOccurredAt
@@ -72,13 +66,13 @@ func (p *DockerLogStreamParser) getLineEntities(stream string, text string) []*e
         if strings.TrimSpace(lineText) == "" || occurredAt.IsZero() {
             continue
         }
-        lineEntities = append(lineEntities, entities.ContainerLogLineEntityFromPrimitives(stream, occurredAt, strings.TrimRight(lineText, " \t")))
+        lineEntities = append(lineEntities, entities.ContainerLogLineEntityFromPrimitives(stream, occurredAt, strings.TrimRight(lineText, enums.DockerLogStreamEnum.TRAILING_BLANKS)))
     }
     return lineEntities
 }
 
 func (p *DockerLogStreamParser) getTimestampAndText(rawLine string) (time.Time, string) {
-    timestamp, lineText, hasSpace := strings.Cut(rawLine, " ")
+    timestamp, lineText, hasSpace := strings.Cut(rawLine, enums.DockerLogStreamEnum.TIMESTAMP_SEPARATOR)
     if !hasSpace {
         timestamp, lineText = rawLine, ""
     }
@@ -101,5 +95,5 @@ func (p *DockerLogStreamParser) sortByOccurredAt(lineEntities []*entities.Contai
 // isMultiplexed true si el cuerpo empieza por una cabecera de trama (primer byte 1 o 2 y tres ceros): un cuerpo vacio
 // o de texto se lee tal cual aunque el contenedor diga que no tiene TTY.
 func (p *DockerLogStreamParser) isMultiplexed(body []byte) bool {
-    return len(body) >= frameHeaderLength && (body[0] == 1 || body[0] == frameStreamStderr) && bytes.Equal(body[1:4], []byte{0, 0, 0})
+    return len(body) >= enums.DockerLogStreamEnum.FRAME_HEADER_LENGTH && (body[0] == enums.DockerLogStreamEnum.FRAME_STDOUT || body[0] == enums.DockerLogStreamEnum.FRAME_STDERR) && bytes.Equal(body[1:enums.DockerLogStreamEnum.FRAME_SIZE_OFFSET], []byte{0, 0, 0})
 }

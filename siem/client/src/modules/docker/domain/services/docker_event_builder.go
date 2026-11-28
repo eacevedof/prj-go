@@ -14,13 +14,6 @@ import (
     "siem-client/src/modules/docker/domain/entities"
 )
 
-const (
-    // el backend guarda hasta 8000 caracteres por mensaje
-    MESSAGE_MAX_LENGTH = 8000
-    // eventos del daemon que no son de un contenedor (imagenes, redes, volumenes, el propio daemon)
-    DAEMON_SOURCE_NAME = "docker-daemon"
-)
-
 // DockerEventBuilder monta los eventos de Docker con el contrato del backend: un mensaje legible para la tabla de
 // eventos y los attributes con los datos sueltos. La gravedad no se manda: la decide el backend con los attributes.
 // source_name = nombre del contenedor (cada contenedor es su propia fuente).
@@ -66,31 +59,31 @@ func (b *DockerEventBuilder) getContainerStateMessage(containerChangeEntity *ent
     containerEntity := containerChangeEntity.GetContainerEntity()
     name := containerEntity.GetName()
     currentState := b.getStateLabel(containerEntity)
-    image := " · image " + containerEntity.GetImage()
+    image := enums.DockerFormatEnum.IMAGE_SUFFIX + containerEntity.GetImage()
 
     switch containerChangeEntity.GetChangeKind() {
     case enums.ContainerChangeKindEnum.STATUS_CHANGED:
-        return fmt.Sprintf("%s: %s -> %s%s", name, containerChangeEntity.GetPreviousStatus(), currentState, image)
+        return fmt.Sprintf(enums.DockerFormatEnum.STATUS_CHANGED, name, containerChangeEntity.GetPreviousStatus(), currentState, image)
     case enums.ContainerChangeKindEnum.RESTARTED:
-        return fmt.Sprintf("%s: restarted (restart count %d), now %s%s", name, containerEntity.GetRestartCount(), currentState, image)
+        return fmt.Sprintf(enums.DockerFormatEnum.RESTARTED, name, containerEntity.GetRestartCount(), currentState, image)
     case enums.ContainerChangeKindEnum.HEALTH_CHANGED:
-        return fmt.Sprintf("%s: health %s -> %s%s", name, b.getOrNone(containerChangeEntity.GetPreviousHealth()), b.getOrNone(containerEntity.GetHealth()), image)
+        return fmt.Sprintf(enums.DockerFormatEnum.HEALTH_CHANGED, name, b.getOrNone(containerChangeEntity.GetPreviousHealth()), b.getOrNone(containerEntity.GetHealth()), image)
     case enums.ContainerChangeKindEnum.REMOVED:
-        return fmt.Sprintf("%s: removed (was %s)%s", name, containerChangeEntity.GetPreviousStatus(), image)
+        return fmt.Sprintf(enums.DockerFormatEnum.REMOVED, name, containerChangeEntity.GetPreviousStatus(), image)
     case enums.ContainerChangeKindEnum.APPEARED:
-        return fmt.Sprintf("%s: new container, %s%s", name, currentState, image)
+        return fmt.Sprintf(enums.DockerFormatEnum.APPEARED, name, currentState, image)
     }
-    return fmt.Sprintf("%s: %s%s", name, currentState, image)
+    return fmt.Sprintf(enums.DockerFormatEnum.CURRENT_STATE, name, currentState, image)
 }
 
 // getStateLabel "exited (exit 137, OOM killed)", "running (unhealthy)".
 func (b *DockerEventBuilder) getStateLabel(containerEntity *entities.ContainerEntity) string {
     stateDetails := []string{}
     if containerEntity.IsExited() {
-        stateDetails = append(stateDetails, fmt.Sprintf("exit %d", containerEntity.GetExitCode()))
+        stateDetails = append(stateDetails, fmt.Sprintf(enums.DockerFormatEnum.EXIT_CODE, containerEntity.GetExitCode()))
     }
     if containerEntity.IsOomKilled() {
-        stateDetails = append(stateDetails, "OOM killed")
+        stateDetails = append(stateDetails, enums.DockerFormatEnum.OOM_KILLED)
     }
     if containerEntity.GetHealth() != "" {
         stateDetails = append(stateDetails, containerEntity.GetHealth())
@@ -98,7 +91,7 @@ func (b *DockerEventBuilder) getStateLabel(containerEntity *entities.ContainerEn
     if len(stateDetails) == 0 {
         return containerEntity.GetStatus()
     }
-    return containerEntity.GetStatus() + " (" + strings.Join(stateDetails, ", ") + ")"
+    return fmt.Sprintf(enums.DockerFormatEnum.STATE_WITH_DETAILS, containerEntity.GetStatus(), strings.Join(stateDetails, enums.DockerFormatEnum.DETAILS_SEPARATOR))
 }
 
 // GetContainerStatsEvent "cpu 12.3% · mem 256.0 MiB / 7.7 GiB (3.3%) · net rx 1.2 MiB tx 300.0 KiB".
@@ -111,12 +104,12 @@ func (b *DockerEventBuilder) GetContainerStatsEvent(containerEntity *entities.Co
         enums.DockerAttributeEnum.NET_RX_BYTES:       containerStatsEntity.GetNetRxBytes(),
         enums.DockerAttributeEnum.NET_TX_BYTES:       containerStatsEntity.GetNetTxBytes(),
     }
-    cpuLabel := "cpu n/a"
+    cpuLabel := enums.DockerFormatEnum.CPU_NOT_AVAILABLE
     if containerStatsEntity.HasCpuPercent() {
         attributes[enums.DockerAttributeEnum.CPU_PERCENT] = containerStatsEntity.GetCpuPercent()
-        cpuLabel = fmt.Sprintf("cpu %.1f%%", containerStatsEntity.GetCpuPercent())
+        cpuLabel = fmt.Sprintf(enums.DockerFormatEnum.CPU_PERCENT, containerStatsEntity.GetCpuPercent())
     }
-    message := fmt.Sprintf("%s · mem %s / %s (%.1f%%) · net rx %s tx %s", cpuLabel,
+    message := fmt.Sprintf(enums.DockerFormatEnum.STATS, cpuLabel,
         b.getBytesLabel(containerStatsEntity.GetMemoryUsageBytes()), b.getBytesLabel(containerStatsEntity.GetMemoryLimitBytes()),
         containerStatsEntity.GetMemoryPercent(),
         b.getBytesLabel(containerStatsEntity.GetNetRxBytes()), b.getBytesLabel(containerStatsEntity.GetNetTxBytes()))
@@ -143,16 +136,16 @@ func (b *DockerEventBuilder) GetContainerLogEvent(containerEntity *entities.Cont
 
 // GetDaemonEvent un evento de GET /events tal cual: "container die cont-web (exitCode=137) · image nginx".
 func (b *DockerEventBuilder) GetDaemonEvent(rawDaemonEvent map[string]any) map[string]any {
-    eventType := sharedservices.GetTrimmedString(rawDaemonEvent, "Type")
-    action := sharedservices.GetTrimmedString(rawDaemonEvent, "Action")
-    actor, _ := rawDaemonEvent["Actor"].(map[string]any)
-    actorAttributes, _ := actor["Attributes"].(map[string]any)
-    actorId := sharedservices.GetTrimmedString(actor, "ID")
-    name := sharedservices.GetTrimmedString(actorAttributes, "name")
-    image := sharedservices.GetTrimmedString(actorAttributes, "image")
+    eventType := sharedservices.GetTrimmedString(rawDaemonEvent, enums.DockerDaemonEventKeyEnum.TYPE)
+    action := sharedservices.GetTrimmedString(rawDaemonEvent, enums.DockerDaemonEventKeyEnum.ACTION)
+    actor, _ := rawDaemonEvent[enums.DockerDaemonEventKeyEnum.ACTOR].(map[string]any)
+    actorAttributes, _ := actor[enums.DockerDaemonEventKeyEnum.ATTRIBUTES].(map[string]any)
+    actorId := sharedservices.GetTrimmedString(actor, enums.DockerDaemonEventKeyEnum.ID)
+    name := sharedservices.GetTrimmedString(actorAttributes, enums.DockerDaemonEventKeyEnum.NAME)
+    image := sharedservices.GetTrimmedString(actorAttributes, enums.DockerDaemonEventKeyEnum.IMAGE)
 
-    sourceName := DAEMON_SOURCE_NAME
-    if eventType == "container" && name != "" {
+    sourceName := enums.DockerDaemonEventEnum.DAEMON_SOURCE_NAME
+    if eventType == enums.DockerDaemonEventEnum.CONTAINER_TYPE && name != "" {
         sourceName = name
     }
     attributes := map[string]any{
@@ -164,25 +157,25 @@ func (b *DockerEventBuilder) GetDaemonEvent(rawDaemonEvent map[string]any) map[s
     }
     messageDetails := []string{}
     exitCode := 0
-    if rawExitCode := sharedservices.GetTrimmedString(actorAttributes, "exitCode"); rawExitCode != "" {
+    if rawExitCode := sharedservices.GetTrimmedString(actorAttributes, enums.DockerDaemonEventKeyEnum.EXIT_CODE); rawExitCode != "" {
         exitCode = sharedservices.ToInt(rawExitCode)
         attributes[enums.DockerAttributeEnum.EXIT_CODE] = exitCode
-        messageDetails = append(messageDetails, "exitCode="+rawExitCode)
+        messageDetails = append(messageDetails, enums.DockerFormatEnum.DAEMON_EXIT_CODE+rawExitCode)
     }
-    if signal := sharedservices.GetTrimmedString(actorAttributes, "signal"); signal != "" {
+    if signal := sharedservices.GetTrimmedString(actorAttributes, enums.DockerDaemonEventKeyEnum.SIGNAL); signal != "" {
         attributes[enums.DockerAttributeEnum.SIGNAL] = signal
-        messageDetails = append(messageDetails, "signal="+signal)
+        messageDetails = append(messageDetails, enums.DockerFormatEnum.DAEMON_SIGNAL+signal)
     }
 
-    message := strings.TrimSpace(fmt.Sprintf("%s %s %s", eventType, action, b.getOr(name, b.getShortId(actorId))))
+    message := strings.TrimSpace(fmt.Sprintf(enums.DockerFormatEnum.DAEMON_EVENT, eventType, action, b.getOr(name, b.getShortId(actorId))))
     if len(messageDetails) > 0 {
-        message += " (" + strings.Join(messageDetails, ", ") + ")"
+        message += fmt.Sprintf(enums.DockerFormatEnum.DAEMON_DETAILS, strings.Join(messageDetails, enums.DockerFormatEnum.DETAILS_SEPARATOR))
     }
     if image != "" {
-        message += " · image " + image
+        message += enums.DockerFormatEnum.IMAGE_SUFFIX + image
     }
 
-    occurredAt := time.Unix(int64(sharedservices.ToInt(rawDaemonEvent["time"])), 0)
+    occurredAt := time.Unix(int64(sharedservices.ToInt(rawDaemonEvent[enums.DockerDaemonEventKeyEnum.TIME])), 0)
     return map[string]any{
         collectorsenums.CollectorsKeyEnum.EVENT_TYPE:  enums.DockerEventTypeEnum.DOCKER_EVENT,
         collectorsenums.CollectorsKeyEnum.SOURCE_NAME: sourceName,
@@ -195,28 +188,28 @@ func (b *DockerEventBuilder) GetDaemonEvent(rawDaemonEvent map[string]any) map[s
 
 // getBytesLabel en binario, como docker stats: 1.5 KiB, 256.0 MiB, 7.7 GiB.
 func (b *DockerEventBuilder) getBytesLabel(bytes int64) string {
-    units := []string{"B", "KiB", "MiB", "GiB", "TiB"}
+    units := enums.DockerFormatEnum.BYTE_UNITS
     value := float64(bytes)
     unitIndex := 0
-    for value >= 1024 && unitIndex < len(units)-1 {
-        value /= 1024
+    for value >= enums.DockerLimitEnum.BYTES_PER_KIBIBYTE && unitIndex < len(units)-1 {
+        value /= enums.DockerLimitEnum.BYTES_PER_KIBIBYTE
         unitIndex++
     }
     if unitIndex == 0 {
-        return fmt.Sprintf("%d B", bytes)
+        return fmt.Sprintf(enums.DockerFormatEnum.BYTES, bytes)
     }
-    return fmt.Sprintf("%.1f %s", value, units[unitIndex])
+    return fmt.Sprintf(enums.DockerFormatEnum.BYTES_WITH_UNIT, value, units[unitIndex])
 }
 
 func (b *DockerEventBuilder) getShortId(id string) string {
-    if len(id) <= entities.SHORT_ID_LENGTH {
+    if len(id) <= enums.DockerLimitEnum.SHORT_ID_LENGTH {
         return id
     }
-    return id[:entities.SHORT_ID_LENGTH]
+    return id[:enums.DockerLimitEnum.SHORT_ID_LENGTH]
 }
 
 func (b *DockerEventBuilder) getOrNone(value string) string {
-    return b.getOr(value, "none")
+    return b.getOr(value, enums.DockerFormatEnum.NONE)
 }
 
 func (b *DockerEventBuilder) getOr(value string, fallback string) string {
@@ -228,8 +221,8 @@ func (b *DockerEventBuilder) getOr(value string, fallback string) string {
 
 func (b *DockerEventBuilder) getTruncated(text string) string {
     runes := []rune(text)
-    if len(runes) <= MESSAGE_MAX_LENGTH {
+    if len(runes) <= enums.DockerLimitEnum.MESSAGE_MAX_LENGTH {
         return text
     }
-    return string(runes[:MESSAGE_MAX_LENGTH])
+    return string(runes[:enums.DockerLimitEnum.MESSAGE_MAX_LENGTH])
 }

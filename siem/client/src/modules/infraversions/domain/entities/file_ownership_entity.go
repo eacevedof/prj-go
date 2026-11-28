@@ -16,13 +16,14 @@ type FileOwnershipEntity struct {
     isDir         bool
 }
 
-// FileOwnershipEntityFromPrimitives claves de FileOwnershipKeyEnum. Un owner_uid que falta no es root: -1.
+// FileOwnershipEntityFromPrimitives claves de FileOwnershipKeyEnum. Un owner_uid que falta no es root:
+// TrustedExecutableEnum.UNKNOWN_UID.
 func FileOwnershipEntityFromPrimitives(primitives map[string]any) *FileOwnershipEntity {
     isRegularFile, _ := primitives[enums.FileOwnershipKeyEnum.IS_REGULAR_FILE].(bool)
     isDir, _ := primitives[enums.FileOwnershipKeyEnum.IS_DIR].(bool)
     return &FileOwnershipEntity{
         path:          sharedservices.GetTrimmedString(primitives, enums.FileOwnershipKeyEnum.PATH),
-        ownerUid:      sharedservices.GetIntOrDefault(primitives, enums.FileOwnershipKeyEnum.OWNER_UID, -1),
+        ownerUid:      sharedservices.GetIntOrDefault(primitives, enums.FileOwnershipKeyEnum.OWNER_UID, enums.TrustedExecutableEnum.UNKNOWN_UID),
         permissions:   sharedservices.GetInt(primitives, enums.FileOwnershipKeyEnum.PERMISSIONS),
         isRegularFile: isRegularFile,
         isDir:         isDir,

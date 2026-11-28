@@ -3,6 +3,8 @@ package services
 import (
     "strconv"
     "strings"
+
+    "siem-client/src/modules/hostmetrics/domain/enums"
 )
 
 // GpuStat una GPU de la salida de nvidia-smi. Un dato que la tarjeta no da ("[N/A]") queda en -1 (MemoryPercent
@@ -32,23 +34,23 @@ func GpuStatsParserGetInstance() *GpuStatsParser {
 func (p *GpuStatsParser) GetGpuStats(nvidiaSmiOutput string) []GpuStat {
     gpuStats := []GpuStat{}
     for _, line := range strings.Split(nvidiaSmiOutput, "\n") {
-        fields := strings.Split(line, ",")
-        if len(fields) < 5 {
+        fields := strings.Split(line, enums.NvidiaSmiEnum.FIELD_SEPARATOR)
+        if len(fields) < enums.NvidiaSmiEnum.FIELDS {
             continue
         }
-        utilizationPercent := p.getNumberOrMinusOne(fields[1])
+        utilizationPercent := p.getNumberOrMinusOne(fields[enums.NvidiaSmiEnum.UTILIZATION_INDEX])
         if utilizationPercent < 0 {
             continue
         }
-        memoryUsedMib := p.getNumberOrMinusOne(fields[2])
-        memoryTotalMib := p.getNumberOrMinusOne(fields[3])
+        memoryUsedMib := p.getNumberOrMinusOne(fields[enums.NvidiaSmiEnum.MEMORY_USED_INDEX])
+        memoryTotalMib := p.getNumberOrMinusOne(fields[enums.NvidiaSmiEnum.MEMORY_TOTAL_INDEX])
         gpuStats = append(gpuStats, GpuStat{
-            Name:               strings.TrimSpace(fields[0]),
+            Name:               strings.TrimSpace(fields[enums.NvidiaSmiEnum.NAME_INDEX]),
             UtilizationPercent: utilizationPercent,
             MemoryUsedMib:      memoryUsedMib,
             MemoryTotalMib:     memoryTotalMib,
             MemoryPercent:      p.getMemoryPercent(memoryUsedMib, memoryTotalMib),
-            TemperatureCelsius: p.getNumberOrMinusOne(fields[4]),
+            TemperatureCelsius: p.getNumberOrMinusOne(fields[enums.NvidiaSmiEnum.TEMPERATURE_INDEX]),
         })
     }
     return gpuStats
@@ -71,15 +73,15 @@ func (p *GpuStatsParser) GetBusiestGpuStat(gpuStats []GpuStat) (GpuStat, bool) {
 // getMemoryPercent -1 si la tarjeta no informa de su memoria.
 func (p *GpuStatsParser) getMemoryPercent(memoryUsedMib float64, memoryTotalMib float64) float64 {
     if memoryUsedMib < 0 || memoryTotalMib <= 0 {
-        return -1
+        return enums.HostMetricLimitEnum.NOT_AVAILABLE
     }
-    return p.metricValueRounder.GetRounded(memoryUsedMib / memoryTotalMib * 100)
+    return p.metricValueRounder.GetRounded(memoryUsedMib / memoryTotalMib * enums.HostMetricLimitEnum.PERCENT)
 }
 
 func (p *GpuStatsParser) getNumberOrMinusOne(field string) float64 {
     number, err := strconv.ParseFloat(strings.TrimSpace(field), 64)
     if err != nil || number < 0 {
-        return -1
+        return enums.HostMetricLimitEnum.NOT_AVAILABLE
     }
     return number
 }

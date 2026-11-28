@@ -21,8 +21,6 @@ import (
     "siem-client/src/modules/hostmetrics/infrastructure/repositories"
 )
 
-const DEFAULT_DISK_PATH = "/"
-
 // CollectHostMetricsService una pasada por los monitores de metricas del host (cpu, memory, disk, gpu, network) que
 // bajan del panel del backend: a los que les toca (interval_seconds) se les toma la muestra y pasa al spool como
 // host_metric. Por monitor se guarda en state/host-metrics.json cuando se muestreo, los contadores de la muestra
@@ -162,13 +160,13 @@ func (s *CollectHostMetricsService) getSample(remoteMonitorEntity *agentconfigen
 }
 
 func (s *CollectHostMetricsService) getCpuSample(monitorState map[string]any) (*entities.HostMetricSampleEntity, map[string]any, string) {
-    procStatContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(repositories.PROC_STAT)
+    procStatContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(enums.HostMetricsPathEnum.PROC_STAT)
     if err != nil {
-        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.CANNOT_READ_X, repositories.PROC_STAT)
+        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.CANNOT_READ_X, enums.HostMetricsPathEnum.PROC_STAT)
     }
     total, idle, err := s.cpuUsageCalculator.GetCpuTimes(procStatContent)
     if err != nil {
-        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.X_HAS_AN_UNEXPECTED_FORMAT, repositories.PROC_STAT)
+        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.X_HAS_AN_UNEXPECTED_FORMAT, enums.HostMetricsPathEnum.PROC_STAT)
     }
     nextMonitorState := map[string]any{
         enums.HostMetricsStateEnum.CPU_TOTAL: total,
@@ -182,20 +180,20 @@ func (s *CollectHostMetricsService) getCpuSample(monitorState map[string]any) (*
         return entities.HostMetricSampleEntityWithoutValue(), nextMonitorState, ""
     }
     loadAverages, hasLoadAverages := [3]float64{}, false
-    if procLoadavgContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(repositories.PROC_LOADAVG); err == nil {
+    if procLoadavgContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(enums.HostMetricsPathEnum.PROC_LOADAVG); err == nil {
         loadAverages, hasLoadAverages = s.cpuUsageCalculator.GetLoadAverages(procLoadavgContent)
     }
     return s.hostMetricSampleBuilder.GetCpuSample(usagePercent, loadAverages, hasLoadAverages), nextMonitorState, ""
 }
 
 func (s *CollectHostMetricsService) getMemorySample() (*entities.HostMetricSampleEntity, map[string]any, string) {
-    procMeminfoContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(repositories.PROC_MEMINFO)
+    procMeminfoContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(enums.HostMetricsPathEnum.PROC_MEMINFO)
     if err != nil {
-        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.CANNOT_READ_X, repositories.PROC_MEMINFO)
+        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.CANNOT_READ_X, enums.HostMetricsPathEnum.PROC_MEMINFO)
     }
     totalBytes, usedBytes, err := s.memoryUsageCalculator.GetMemoryBytes(procMeminfoContent)
     if err != nil {
-        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.X_HAS_AN_UNEXPECTED_FORMAT, repositories.PROC_MEMINFO)
+        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.X_HAS_AN_UNEXPECTED_FORMAT, enums.HostMetricsPathEnum.PROC_MEMINFO)
     }
     usedPercent := s.memoryUsageCalculator.GetUsedPercent(totalBytes, usedBytes)
     return s.hostMetricSampleBuilder.GetMemorySample(usedPercent, usedBytes, totalBytes), map[string]any{}, ""
@@ -205,7 +203,7 @@ func (s *CollectHostMetricsService) getMemorySample() (*entities.HostMetricSampl
 func (s *CollectHostMetricsService) getDiskSample(remoteMonitorEntity *agentconfigentities.RemoteMonitorEntity) (*entities.HostMetricSampleEntity, map[string]any, string) {
     path := remoteMonitorEntity.GetConfigString(agentconfigenums.RemoteConfigKeyEnum.PATH)
     if path == "" {
-        path = DEFAULT_DISK_PATH
+        path = enums.HostMetricsPathEnum.DEFAULT_DISK_PATH
     }
     totalBytes, usedBytes, availableBytes, err := s.diskUsageReaderSyscallRepository.GetDiskUsageBytes(path)
     if err != nil {
@@ -219,9 +217,9 @@ func (s *CollectHostMetricsService) getDiskSample(remoteMonitorEntity *agentconf
 }
 
 func (s *CollectHostMetricsService) getNetworkSample(remoteMonitorEntity *agentconfigentities.RemoteMonitorEntity, monitorState map[string]any, now time.Time) (*entities.HostMetricSampleEntity, map[string]any, string) {
-    procNetDevContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(repositories.PROC_NET_DEV)
+    procNetDevContent, err := s.procFilesReaderDiskRepository.GetProcFileContent(enums.HostMetricsPathEnum.PROC_NET_DEV)
     if err != nil {
-        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.CANNOT_READ_X, repositories.PROC_NET_DEV)
+        return nil, map[string]any{}, sharedservices.Tr(enums.HostMetricsMessageEnum.CANNOT_READ_X, enums.HostMetricsPathEnum.PROC_NET_DEV)
     }
     interfaceName := remoteMonitorEntity.GetConfigString(agentconfigenums.RemoteConfigKeyEnum.INTERFACE)
     rxBytes, txBytes, isFound := s.networkRateCalculator.GetInterfaceBytes(procNetDevContent, interfaceName)

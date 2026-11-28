@@ -145,6 +145,7 @@ var DockerApiPathEnum = struct {
     STATS_SUFFIX       string
     LOGS_SUFFIX        string
     VERSION            string
+    EVENTS             string
 }{
     RUNNING_CONTAINERS: "/containers/json",
     ALL_CONTAINERS:     "/containers/json?all=1",
@@ -153,6 +154,7 @@ var DockerApiPathEnum = struct {
     STATS_SUFFIX:       "/stats?stream=false&one-shot=true",
     LOGS_SUFFIX:        "/logs?",
     VERSION:            "/version",
+    EVENTS:             "/events?",
 }
 
 // DockerInspectKeyEnum claves del JSON de la API de Docker: el resumen de GET /containers/json, el inspect de
@@ -210,3 +212,232 @@ var DockerInspectKeyEnum = struct {
 
 // INSPECT_NAME_PREFIX el Name del inspect llega con una barra delante ("/cont-nginx").
 const INSPECT_NAME_PREFIX = "/"
+
+// DockerApiQueryEnum parametros de la query de logs y eventos de la API de Docker. since y until van como
+// UNIX_WITH_NANOS ("1794768571.042000000"): con segundos enteros, un evento en la fraccion entre dos ventanas no
+// entraba en ninguna.
+var DockerApiQueryEnum = struct {
+    SINCE           string
+    UNTIL           string
+    STDOUT          string
+    STDERR          string
+    TIMESTAMPS      string
+    TAIL            string
+    IS_ENABLED      string
+    UNIX_WITH_NANOS string
+}{
+    SINCE:           "since",
+    UNTIL:           "until",
+    STDOUT:          "stdout",
+    STDERR:          "stderr",
+    TIMESTAMPS:      "timestamps",
+    TAIL:            "tail",
+    IS_ENABLED:      "1",
+    UNIX_WITH_NANOS: "%d.%09d",
+}
+
+// DockerLimitEnum topes y factores del modulo.
+//   - MESSAGE_MAX_LENGTH: el backend guarda hasta 8000 caracteres por mensaje.
+//   - MAX_DAEMON_EVENTS_PER_ROUND: una rafaga (docker compose down de 50 contenedores) no debe generar un lote gigante.
+//   - SHORT_ID_LENGTH: el id corto de un contenedor, como docker ps (y el hostname dentro de un contenedor).
+//   - EVENTS_SCANNER_*: buffer de lectura de GET /events (inicial y maximo por linea).
+//   - UNKNOWN_CPU_PERCENT: sin muestra anterior no se sabe el % de cpu.
+var DockerLimitEnum = struct {
+    MESSAGE_MAX_LENGTH            int
+    MAX_DAEMON_EVENTS_PER_ROUND   int
+    SHORT_ID_LENGTH               int
+    EVENTS_SCANNER_INITIAL_BYTES  int
+    EVENTS_SCANNER_MAX_LINE_BYTES int
+    PERCENT                       float64
+    ROUNDING_FACTOR               float64
+    UNKNOWN_CPU_PERCENT           float64
+    DEFAULT_ONLINE_CPUS           float64
+    BYTES_PER_KIBIBYTE            float64
+}{
+    MESSAGE_MAX_LENGTH:            8000,
+    MAX_DAEMON_EVENTS_PER_ROUND:   1000,
+    SHORT_ID_LENGTH:               12,
+    EVENTS_SCANNER_INITIAL_BYTES:  64 * 1024,
+    EVENTS_SCANNER_MAX_LINE_BYTES: 1 << 20,
+    PERCENT:                       100,
+    ROUNDING_FACTOR:               100,
+    UNKNOWN_CPU_PERCENT:           -1,
+    DEFAULT_ONLINE_CPUS:           1,
+    BYTES_PER_KIBIBYTE:            1024,
+}
+
+// DockerDaemonEventKeyEnum claves de un evento de GET /events.
+var DockerDaemonEventKeyEnum = struct {
+    TYPE       string
+    ACTION     string
+    ACTOR      string
+    ATTRIBUTES string
+    ID         string
+    NAME       string
+    IMAGE      string
+    EXIT_CODE  string
+    SIGNAL     string
+    TIME       string
+}{
+    TYPE:       "Type",
+    ACTION:     "Action",
+    ACTOR:      "Actor",
+    ATTRIBUTES: "Attributes",
+    ID:         "ID",
+    NAME:       "name",
+    IMAGE:      "image",
+    EXIT_CODE:  "exitCode",
+    SIGNAL:     "signal",
+    TIME:       "time",
+}
+
+// DockerDaemonEventEnum valores de los eventos del daemon.
+//   - IGNORED_ACTION_PREFIX: un healthcheck o un docker exec generan exec_create / exec_start / exec_die en cada
+//     ejecucion: ruido.
+//   - CONTAINER_TYPE: el Type de los eventos de un contenedor (su source_name es el contenedor).
+//   - DAEMON_SOURCE_NAME: source_name de los que no son de un contenedor (imagenes, redes, volumenes, el daemon).
+var DockerDaemonEventEnum = struct {
+    IGNORED_ACTION_PREFIX string
+    CONTAINER_TYPE        string
+    DAEMON_SOURCE_NAME    string
+}{
+    IGNORED_ACTION_PREFIX: "exec_",
+    CONTAINER_TYPE:        "container",
+    DAEMON_SOURCE_NAME:    "docker-daemon",
+}
+
+// DockerStatsKeyEnum claves de GET /containers/{id}/stats?stream=false&one-shot=true.
+var DockerStatsKeyEnum = struct {
+    CPU_STATS           string
+    CPU_USAGE           string
+    TOTAL_USAGE         string
+    PERCPU_USAGE        string
+    SYSTEM_CPU_USAGE    string
+    ONLINE_CPUS         string
+    MEMORY_STATS        string
+    USAGE               string
+    LIMIT               string
+    STATS               string
+    INACTIVE_FILE       string
+    TOTAL_INACTIVE_FILE string
+    NETWORKS            string
+    RX_BYTES            string
+    TX_BYTES            string
+}{
+    CPU_STATS:           "cpu_stats",
+    CPU_USAGE:           "cpu_usage",
+    TOTAL_USAGE:         "total_usage",
+    PERCPU_USAGE:        "percpu_usage",
+    SYSTEM_CPU_USAGE:    "system_cpu_usage",
+    ONLINE_CPUS:         "online_cpus",
+    MEMORY_STATS:        "memory_stats",
+    USAGE:               "usage",
+    LIMIT:               "limit",
+    STATS:               "stats",
+    INACTIVE_FILE:       "inactive_file",
+    TOTAL_INACTIVE_FILE: "total_inactive_file",
+    NETWORKS:            "networks",
+    RX_BYTES:            "rx_bytes",
+    TX_BYTES:            "tx_bytes",
+}
+
+// DockerLogStreamEnum la respuesta de GET /containers/{id}/logs?timestamps=1. Sin TTY va multiplexada en tramas:
+// cabecera de 8 bytes [stream, 0, 0, 0, tamano uint32 big-endian] + datos (stream 1 = stdout, 2 = stderr). Cada linea
+// empieza por la marca de tiempo RFC3339Nano y TIMESTAMP_SEPARATOR.
+var DockerLogStreamEnum = struct {
+    STDOUT              string
+    STDERR              string
+    FRAME_HEADER_LENGTH int
+    FRAME_SIZE_OFFSET   int
+    FRAME_STDOUT        byte
+    FRAME_STDERR        byte
+    TIMESTAMP_SEPARATOR string
+    WINDOWS_LINE_BREAK  string
+    LINE_BREAK          string
+    TRAILING_BLANKS     string
+}{
+    STDOUT:              "stdout",
+    STDERR:              "stderr",
+    FRAME_HEADER_LENGTH: 8,
+    FRAME_SIZE_OFFSET:   4,
+    FRAME_STDOUT:        1,
+    FRAME_STDERR:        2,
+    TIMESTAMP_SEPARATOR: " ",
+    WINDOWS_LINE_BREAK:  "\r\n",
+    LINE_BREAK:          "\n",
+    TRAILING_BLANKS:     " \t",
+}
+
+// DockerFormatEnum los mensajes legibles de los eventos de Docker (fmt):
+//
+//   cont-web: running -> exited (exit 137, OOM killed) · image nginx
+//   cpu 12.3% · mem 256.0 MiB / 7.7 GiB (3.3%) · net rx 1.2 MiB tx 300.0 KiB
+//   container die cont-web (exitCode=137) · image nginx
+var DockerFormatEnum = struct {
+    STATUS_CHANGED     string
+    RESTARTED          string
+    HEALTH_CHANGED     string
+    REMOVED            string
+    APPEARED           string
+    CURRENT_STATE      string
+    IMAGE_SUFFIX       string
+    STATE_WITH_DETAILS string
+    EXIT_CODE          string
+    OOM_KILLED         string
+    DETAILS_SEPARATOR  string
+    NONE               string
+    CPU_NOT_AVAILABLE  string
+    CPU_PERCENT        string
+    STATS              string
+    DAEMON_EVENT       string
+    DAEMON_DETAILS     string
+    DAEMON_EXIT_CODE   string
+    DAEMON_SIGNAL      string
+    BYTES              string
+    BYTES_WITH_UNIT    string
+    BYTE_UNITS         []string
+}{
+    STATUS_CHANGED:     "%s: %s -> %s%s",
+    RESTARTED:          "%s: restarted (restart count %d), now %s%s",
+    HEALTH_CHANGED:     "%s: health %s -> %s%s",
+    REMOVED:            "%s: removed (was %s)%s",
+    APPEARED:           "%s: new container, %s%s",
+    CURRENT_STATE:      "%s: %s%s",
+    IMAGE_SUFFIX:       " · image ",
+    STATE_WITH_DETAILS: "%s (%s)",
+    EXIT_CODE:          "exit %d",
+    OOM_KILLED:         "OOM killed",
+    DETAILS_SEPARATOR:  ", ",
+    NONE:               "none",
+    CPU_NOT_AVAILABLE:  "cpu n/a",
+    CPU_PERCENT:        "cpu %.1f%%",
+    STATS:              "%s · mem %s / %s (%.1f%%) · net rx %s tx %s",
+    DAEMON_EVENT:       "%s %s %s",
+    DAEMON_DETAILS:     " (%s)",
+    DAEMON_EXIT_CODE:   "exitCode=",
+    DAEMON_SIGNAL:      "signal=",
+    BYTES:              "%d B",
+    BYTES_WITH_UNIT:    "%.1f %s",
+    BYTE_UNITS:         []string{"B", "KiB", "MiB", "GiB", "TiB"},
+}
+
+// DockerCommandOptionEnum opciones de ./console docker-collect.
+var DockerCommandOptionEnum = struct {
+    // --force_stats=1: toma la muestra de recursos ya, toque o no
+    FORCE_STATS string
+}{
+    FORCE_STATS: "force_stats",
+}
+
+// DockerCommandResultKeyEnum las partes de lo que imprime ./console docker-collect.
+var DockerCommandResultKeyEnum = struct {
+    STATES string
+    EVENTS string
+    STATS  string
+    LOGS   string
+}{
+    STATES: "states",
+    EVENTS: "events",
+    STATS:  "stats",
+    LOGS:   "logs",
+}

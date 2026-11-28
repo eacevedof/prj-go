@@ -7,6 +7,7 @@ import (
 
     agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
 
+    "siem-client/src/modules/docker/domain/enums"
     "siem-client/src/modules/docker/application/collectcontainerlogs"
     "siem-client/src/modules/docker/application/collectcontainerstates"
     "siem-client/src/modules/docker/application/collectcontainerstats"
@@ -38,7 +39,7 @@ func (c *CollectDockerCommand) Run() {
         c.exitWithError(err)
     }
     collectContainerStatsResultDto, err := collectcontainerstats.CollectContainerStatsServiceGetInstance().Invoke(
-        collectcontainerstats.CollectContainerStatsDtoFromPrimitives(map[string]any{"isForced": c.GetOptionValue("force_stats")}),
+        collectcontainerstats.CollectContainerStatsDtoFromPrimitives(map[string]any{"isForced": c.GetOptionValue(enums.DockerCommandOptionEnum.FORCE_STATS)}),
     )
     if err != nil {
         c.exitWithError(err)
@@ -51,10 +52,10 @@ func (c *CollectDockerCommand) Run() {
     }
 
     c.PrintResult(map[string]any{
-        "states": collectContainerStatesResultDto.ToArray(),
-        "events": collectDaemonEventsResultDto.ToArray(),
-        "stats":  collectContainerStatsResultDto.ToArray(),
-        "logs":   collectContainerLogsResultDto.ToArray(),
+        enums.DockerCommandResultKeyEnum.STATES: collectContainerStatesResultDto.ToArray(),
+        enums.DockerCommandResultKeyEnum.EVENTS: collectDaemonEventsResultDto.ToArray(),
+        enums.DockerCommandResultKeyEnum.STATS:  collectContainerStatsResultDto.ToArray(),
+        enums.DockerCommandResultKeyEnum.LOGS:   collectContainerLogsResultDto.ToArray(),
     })
 }
 

@@ -23,6 +23,14 @@ var DirectionEnum = struct {
     OUTBOUND: "outbound",
 }
 
+// DirectionSortOrderEnum orden de las conexiones por direccion (ConnectionEntitiesBuilder): escuchas, entrantes y
+// salientes.
+var DirectionSortOrderEnum = map[string]int{
+    DirectionEnum.LISTEN:   0,
+    DirectionEnum.INBOUND:  1,
+    DirectionEnum.OUTBOUND: 2,
+}
+
 // ConnectionKeyEnum claves de los primitivos de las entidades del modulo: los de una conexion (ConnectionEntity.
 // ToPrimitives: los attributes del net_connection y lo que se guarda por conexion en state/connections.json), los de
 // un socket y un proceso (SocketEntityFromPrimitives, ProcessEntityFromPrimitives) y los de un cambio.
@@ -176,4 +184,12 @@ var ConnectionsMessageEnum = struct {
 }{
     OS_X_IS_NOT_SUPPORTED: "OS {0} is not supported (only Linux: /proc/net)",
     CANNOT_READ_SOCKETS_X: "cannot read the sockets in /proc: {0}",
+}
+
+// ConnectionsCommandOptionEnum opciones de ./console connections-collect.
+var ConnectionsCommandOptionEnum = struct {
+    // --force=1: muestrea ya, toque o no
+    FORCE string
+}{
+    FORCE: "force",
 }

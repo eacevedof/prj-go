@@ -18,12 +18,12 @@ func HostMetricSampleBuilderGetInstance() *HostMetricSampleBuilder {
 // GetCpuSample "cpu 12.3% used (load 0.52 0.40 0.31)".
 func (b *HostMetricSampleBuilder) GetCpuSample(usagePercent float64, loadAverages [3]float64, hasLoadAverages bool) *entities.HostMetricSampleEntity {
     attributes := map[string]any{}
-    message := fmt.Sprintf("cpu %.1f%% used", usagePercent)
+    message := fmt.Sprintf(enums.HostMetricFormatEnum.CPU_SAMPLE, usagePercent)
     if hasLoadAverages {
         attributes[enums.HostMetricAttributeEnum.LOAD_1M] = loadAverages[0]
         attributes[enums.HostMetricAttributeEnum.LOAD_5M] = loadAverages[1]
         attributes[enums.HostMetricAttributeEnum.LOAD_15M] = loadAverages[2]
-        message += fmt.Sprintf(" (load %.2f %.2f %.2f)", loadAverages[0], loadAverages[1], loadAverages[2])
+        message += fmt.Sprintf(enums.HostMetricFormatEnum.LOAD_AVERAGES_SUFFIX, loadAverages[0], loadAverages[1], loadAverages[2])
     }
     return entities.HostMetricSampleEntityFromPrimitives(usagePercent, enums.MetricUnitEnum.PERCENT, message, attributes)
 }
@@ -32,7 +32,7 @@ func (b *HostMetricSampleBuilder) GetCpuSample(usagePercent float64, loadAverage
 func (b *HostMetricSampleBuilder) GetMemorySample(usedPercent float64, usedBytes float64, totalBytes float64) *entities.HostMetricSampleEntity {
     return entities.HostMetricSampleEntityFromPrimitives(
         usedPercent, enums.MetricUnitEnum.PERCENT,
-        fmt.Sprintf("memory %.1f%% used (%s of %s)", usedPercent, b.getBytesLabel(usedBytes), b.getBytesLabel(totalBytes)),
+        fmt.Sprintf(enums.HostMetricFormatEnum.MEMORY_SAMPLE, usedPercent, b.getBytesLabel(usedBytes), b.getBytesLabel(totalBytes)),
         map[string]any{
             enums.HostMetricAttributeEnum.USED_BYTES:  int64(usedBytes),
             enums.HostMetricAttributeEnum.TOTAL_BYTES: int64(totalBytes),
@@ -44,7 +44,7 @@ func (b *HostMetricSampleBuilder) GetMemorySample(usedPercent float64, usedBytes
 func (b *HostMetricSampleBuilder) GetDiskSample(path string, usedPercent float64, usedBytes float64, totalBytes float64) *entities.HostMetricSampleEntity {
     return entities.HostMetricSampleEntityFromPrimitives(
         usedPercent, enums.MetricUnitEnum.PERCENT,
-        fmt.Sprintf("disk %s %.1f%% used (%s of %s)", path, usedPercent, b.getBytesLabel(usedBytes), b.getBytesLabel(totalBytes)),
+        fmt.Sprintf(enums.HostMetricFormatEnum.DISK_SAMPLE, path, usedPercent, b.getBytesLabel(usedBytes), b.getBytesLabel(totalBytes)),
         map[string]any{
             enums.HostMetricAttributeEnum.PATH:        path,
             enums.HostMetricAttributeEnum.USED_BYTES:  int64(usedBytes),
@@ -57,11 +57,11 @@ func (b *HostMetricSampleBuilder) GetDiskSample(path string, usedPercent float64
 func (b *HostMetricSampleBuilder) GetNetworkSample(interfaceName string, rxMbit float64, txMbit float64) *entities.HostMetricSampleEntity {
     interfaceLabel := interfaceName
     if interfaceLabel == "" {
-        interfaceLabel = "all"
+        interfaceLabel = enums.HostMetricFormatEnum.ALL_INTERFACES
     }
     return entities.HostMetricSampleEntityFromPrimitives(
         max(rxMbit, txMbit), enums.MetricUnitEnum.MBIT_PER_SECOND,
-        fmt.Sprintf("network %s rx %.2f Mbit/s tx %.2f Mbit/s", interfaceLabel, rxMbit, txMbit),
+        fmt.Sprintf(enums.HostMetricFormatEnum.NETWORK_SAMPLE, interfaceLabel, rxMbit, txMbit),
         map[string]any{
             enums.HostMetricAttributeEnum.INTERFACE: interfaceName,
             enums.HostMetricAttributeEnum.RX_MBIT:   rxMbit,
@@ -76,28 +76,28 @@ func (b *HostMetricSampleBuilder) GetGpuSample(busiestGpuStat GpuStat, gpuCount 
         enums.HostMetricAttributeEnum.GPU_NAME:  busiestGpuStat.Name,
         enums.HostMetricAttributeEnum.GPU_COUNT: gpuCount,
     }
-    message := fmt.Sprintf("gpu %s %.1f%% used", busiestGpuStat.Name, busiestGpuStat.UtilizationPercent)
+    message := fmt.Sprintf(enums.HostMetricFormatEnum.GPU_SAMPLE, busiestGpuStat.Name, busiestGpuStat.UtilizationPercent)
     if memoryPercent := busiestGpuStat.MemoryPercent; memoryPercent >= 0 {
         attributes[enums.HostMetricAttributeEnum.GPU_MEMORY_PERCENT] = memoryPercent
-        message += fmt.Sprintf(" · memory %.1f%%", memoryPercent)
+        message += fmt.Sprintf(enums.HostMetricFormatEnum.GPU_MEMORY_SUFFIX, memoryPercent)
     }
     if busiestGpuStat.TemperatureCelsius >= 0 {
         attributes[enums.HostMetricAttributeEnum.GPU_TEMPERATURE] = busiestGpuStat.TemperatureCelsius
-        message += fmt.Sprintf(" · %.0f °C", busiestGpuStat.TemperatureCelsius)
+        message += fmt.Sprintf(enums.HostMetricFormatEnum.GPU_TEMPERATURE_SUFFIX, busiestGpuStat.TemperatureCelsius)
     }
     return entities.HostMetricSampleEntityFromPrimitives(busiestGpuStat.UtilizationPercent, enums.MetricUnitEnum.PERCENT, message, attributes)
 }
 
 // getBytesLabel en binario: 512 B, 1.5 KiB, 256.0 MiB, 7.7 GiB.
 func (b *HostMetricSampleBuilder) getBytesLabel(bytes float64) string {
-    units := []string{"B", "KiB", "MiB", "GiB", "TiB"}
+    units := enums.HostMetricFormatEnum.BYTE_UNITS
     unitIndex := 0
-    for bytes >= 1024 && unitIndex < len(units)-1 {
-        bytes /= 1024
+    for bytes >= enums.HostMetricLimitEnum.BYTES_PER_KIBIBYTE && unitIndex < len(units)-1 {
+        bytes /= enums.HostMetricLimitEnum.BYTES_PER_KIBIBYTE
         unitIndex++
     }
     if unitIndex == 0 {
-        return fmt.Sprintf("%.0f B", bytes)
+        return fmt.Sprintf(enums.HostMetricFormatEnum.BYTES, bytes)
     }
-    return fmt.Sprintf("%.1f %s", bytes, units[unitIndex])
+    return fmt.Sprintf(enums.HostMetricFormatEnum.BYTES_WITH_UNIT, bytes, units[unitIndex])
 }

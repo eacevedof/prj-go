@@ -7,6 +7,7 @@ import (
 
     agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
 
+    "siem-client/src/modules/connections/domain/enums"
     "siem-client/src/modules/connections/application/collectconnectionchanges"
 )
 
@@ -23,7 +24,7 @@ func CollectConnectionChangesCommandGetInstance(input []string) *CollectConnecti
 
 func (c *CollectConnectionChangesCommand) Run() {
     collectConnectionChangesResultDto, err := collectconnectionchanges.CollectConnectionChangesServiceGetInstance().Invoke(
-        collectconnectionchanges.CollectConnectionChangesDtoFromPrimitives(map[string]any{"isForced": c.GetOptionValue("force")}),
+        collectconnectionchanges.CollectConnectionChangesDtoFromPrimitives(map[string]any{"isForced": c.GetOptionValue(enums.ConnectionsCommandOptionEnum.FORCE)}),
     )
     if err == nil {
         c.PrintResult(collectConnectionChangesResultDto.ToArray())

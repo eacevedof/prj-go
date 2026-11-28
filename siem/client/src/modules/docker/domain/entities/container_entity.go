@@ -8,8 +8,6 @@ import (
     "siem-client/src/modules/docker/domain/enums"
 )
 
-const SHORT_ID_LENGTH = 12
-
 // ContainerEntity un contenedor tal como lo ve el agente en una pasada (de GET /containers/{id}/json). Lo que se
 // guarda entre pasadas para detectar cambios es ToStatePrimitives.
 type ContainerEntity struct {
@@ -78,10 +76,10 @@ func (e *ContainerEntity) GetId() string {
 }
 
 func (e *ContainerEntity) GetShortId() string {
-    if len(e.id) <= SHORT_ID_LENGTH {
+    if len(e.id) <= enums.DockerLimitEnum.SHORT_ID_LENGTH {
         return e.id
     }
-    return e.id[:SHORT_ID_LENGTH]
+    return e.id[:enums.DockerLimitEnum.SHORT_ID_LENGTH]
 }
 
 func (e *ContainerEntity) GetName() string {

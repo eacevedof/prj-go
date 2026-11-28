@@ -139,3 +139,155 @@ var HostMetricsMessageEnum = struct {
     TIMEOUT:                       "timeout",
     EXIT_CODE_X:                   "exit code {0}",
 }
+
+// HostMetricsCommandOptionEnum opciones de ./console metrics-collect.
+var HostMetricsCommandOptionEnum = struct {
+    // --force=1: muestrea todos los monitores ya, toque o no
+    FORCE string
+}{
+    FORCE: "force",
+}
+
+// HostMetricsPathEnum los ficheros de /proc que se leen y el path del monitor de disco si no dice otro.
+var HostMetricsPathEnum = struct {
+    PROC_STAT         string
+    PROC_MEMINFO      string
+    PROC_NET_DEV      string
+    PROC_LOADAVG      string
+    DEFAULT_DISK_PATH string
+}{
+    PROC_STAT:         "/proc/stat",
+    PROC_MEMINFO:      "/proc/meminfo",
+    PROC_NET_DEV:      "/proc/net/dev",
+    PROC_LOADAVG:      "/proc/loadavg",
+    DEFAULT_DISK_PATH: "/",
+}
+
+// ProcStatEnum la linea agregada "cpu" de /proc/stat: nombre + jiffies (user nice system idle iowait irq softirq
+// steal guest guest_nice). guest y guest_nice ya van dentro de user y nice: solo se suman los 8 primeros.
+var ProcStatEnum = struct {
+    CPU_LINE_NAME  string
+    MIN_FIELDS     int
+    JIFFIES_FIELDS int
+    IDLE_INDEX     int
+    IOWAIT_INDEX   int
+}{
+    CPU_LINE_NAME:  "cpu",
+    MIN_FIELDS:     5,
+    JIFFIES_FIELDS: 8,
+    IDLE_INDEX:     3,
+    IOWAIT_INDEX:   4,
+}
+
+// ProcMeminfoEnum claves de /proc/meminfo ("MemTotal:  16314424 kB"), en KiB.
+var ProcMeminfoEnum = struct {
+    KEY_SEPARATOR string
+    MEM_TOTAL     string
+    MEM_AVAILABLE string
+    MEM_FREE      string
+    BUFFERS       string
+    CACHED        string
+}{
+    KEY_SEPARATOR: ":",
+    MEM_TOTAL:     "MemTotal",
+    MEM_AVAILABLE: "MemAvailable",
+    MEM_FREE:      "MemFree",
+    BUFFERS:       "Buffers",
+    CACHED:        "Cached",
+}
+
+// ProcNetDevEnum cada linea de /proc/net/dev: "eth0:" + 16 contadores (0 = rx_bytes, 8 = tx_bytes). Las dos lineas de
+// cabecera no tienen ":" + numeros.
+var ProcNetDevEnum = struct {
+    NAME_SEPARATOR     string
+    LOOPBACK_INTERFACE string
+    MIN_FIELDS         int
+    RX_BYTES_INDEX     int
+    TX_BYTES_INDEX     int
+}{
+    NAME_SEPARATOR:     ":",
+    LOOPBACK_INTERFACE: "lo",
+    MIN_FIELDS:         9,
+    RX_BYTES_INDEX:     0,
+    TX_BYTES_INDEX:     8,
+}
+
+// NvidiaSmiEnum la consulta a nvidia-smi y su salida: una linea csv por GPU con los 5 campos de la consulta, en orden.
+var NvidiaSmiEnum = struct {
+    COMMAND              string
+    TIMEOUT_SECONDS      int
+    ERROR_MAX_CHARACTERS int
+    FIELD_SEPARATOR      string
+    FIELDS               int
+    NAME_INDEX           int
+    UTILIZATION_INDEX    int
+    MEMORY_USED_INDEX    int
+    MEMORY_TOTAL_INDEX   int
+    TEMPERATURE_INDEX    int
+}{
+    COMMAND:              "nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits",
+    TIMEOUT_SECONDS:      10,
+    ERROR_MAX_CHARACTERS: 200,
+    FIELD_SEPARATOR:      ",",
+    FIELDS:               5,
+    NAME_INDEX:           0,
+    UTILIZATION_INDEX:    1,
+    MEMORY_USED_INDEX:    2,
+    MEMORY_TOTAL_INDEX:   3,
+    TEMPERATURE_INDEX:    4,
+}
+
+// HostMetricLimitEnum factores de conversion y redondeo de las medidas.
+//   - NOT_AVAILABLE: valor que no se puede calcular (sin muestra anterior, contador que retrocede, dato "[N/A]").
+var HostMetricLimitEnum = struct {
+    PERCENT            float64
+    ROUNDING_FACTOR    float64
+    BYTES_PER_KIBIBYTE float64
+    BITS_PER_BYTE      float64
+    BITS_PER_MEGABIT   float64
+    MS_PER_SECOND      float64
+    NOT_AVAILABLE      float64
+}{
+    PERCENT:            100,
+    ROUNDING_FACTOR:    100,
+    BYTES_PER_KIBIBYTE: 1024,
+    BITS_PER_BYTE:      8,
+    BITS_PER_MEGABIT:   1_000_000,
+    MS_PER_SECOND:      1000,
+    NOT_AVAILABLE:      -1,
+}
+
+// HostMetricFormatEnum los mensajes legibles de cada muestra (fmt):
+//
+//   cpu 12.3% used (load 0.52 0.40 0.31)
+//   memory 63.1% used (4.8 GiB of 7.7 GiB)
+//   disk / 81.2% used (162.4 GiB of 200.0 GiB)
+//   network eth0 rx 1.20 Mbit/s tx 0.30 Mbit/s      ("all" = todas las interfaces menos lo)
+//   gpu NVIDIA RTX 4090 45.0% used · memory 12.3% · 61 °C
+var HostMetricFormatEnum = struct {
+    CPU_SAMPLE             string
+    LOAD_AVERAGES_SUFFIX   string
+    MEMORY_SAMPLE          string
+    DISK_SAMPLE            string
+    NETWORK_SAMPLE         string
+    ALL_INTERFACES         string
+    GPU_SAMPLE             string
+    GPU_MEMORY_SUFFIX      string
+    GPU_TEMPERATURE_SUFFIX string
+    BYTES                  string
+    BYTES_WITH_UNIT        string
+    BYTE_UNITS             []string
+}{
+    CPU_SAMPLE:             "cpu %.1f%% used",
+    LOAD_AVERAGES_SUFFIX:   " (load %.2f %.2f %.2f)",
+    MEMORY_SAMPLE:          "memory %.1f%% used (%s of %s)",
+    DISK_SAMPLE:            "disk %s %.1f%% used (%s of %s)",
+    NETWORK_SAMPLE:         "network %s rx %.2f Mbit/s tx %.2f Mbit/s",
+    ALL_INTERFACES:         "all",
+    GPU_SAMPLE:             "gpu %s %.1f%% used",
+    GPU_MEMORY_SUFFIX:      " · memory %.1f%%",
+    GPU_TEMPERATURE_SUFFIX: " · %.0f °C",
+    BYTES:                  "%.0f B",
+    BYTES_WITH_UNIT:        "%.1f %s",
+    BYTE_UNITS:             []string{"B", "KiB", "MiB", "GiB", "TiB"},
+}

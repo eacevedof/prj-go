@@ -163,7 +163,7 @@ func (s *CollectContainerLogsService) getCursor(lastTsById map[string]any, conta
 // un host normal no casara con ningun id.
 func (s *CollectContainerLogsService) getSelfContainerIdPrefix() string {
     hostname, err := os.Hostname()
-    if err != nil || len(hostname) < entities.SHORT_ID_LENGTH {
+    if err != nil || len(hostname) < enums.DockerLimitEnum.SHORT_ID_LENGTH {
         return ""
     }
     return hostname

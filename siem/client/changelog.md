@@ -4,6 +4,12 @@ La versión es `appVersion` en `src/modules/shared/infrastructure/repositories/c
 (la muestran `version` y `help`, viaja al backend en cada envío y da nombre a los binarios de `make dist`). Lo más nuevo
 arriba.
 
+## 0.6.32 — 2026-11-28
+
+refactor: numeros y cadenas magicos de docker, hostmetrics y connections a enums [id 20]
+
+docker: DockerLimitEnum, DockerApiQueryEnum (+ DockerApiPathEnum.EVENTS), DockerDaemonEventKeyEnum/DockerDaemonEventEnum, DockerStatsKeyEnum, DockerLogStreamEnum, DockerFormatEnum y las opciones/claves de docker-collect. hostmetrics: HostMetricsPathEnum, ProcStatEnum, ProcMeminfoEnum, ProcNetDevEnum, NvidiaSmiEnum, HostMetricLimitEnum, HostMetricFormatEnum, HostMetricsCommandOptionEnum. connections: DirectionSortOrderEnum y ConnectionsCommandOptionEnum. infraversions: TrustedExecutableEnum.UNKNOWN_UID (-1). inspectMaxAge no se toca (cache, bloqueado 48).
+
 ## 0.6.31 — 2026-11-28
 
 refactor: funciones de paquete de hostmetrics y docker como metodos de instancia [id 19]

@@ -7,6 +7,7 @@ import (
 
     agentconfigexceptions "siem-client/src/modules/agentconfig/domain/exceptions"
 
+    "siem-client/src/modules/hostmetrics/domain/enums"
     "siem-client/src/modules/hostmetrics/application/collecthostmetrics"
 )
 
@@ -23,7 +24,7 @@ func CollectHostMetricsCommandGetInstance(input []string) *CollectHostMetricsCom
 
 func (c *CollectHostMetricsCommand) Run() {
     collectHostMetricsResultDto, err := collecthostmetrics.CollectHostMetricsServiceGetInstance().Invoke(
-        collecthostmetrics.CollectHostMetricsDtoFromPrimitives(map[string]any{"isForced": c.GetOptionValue("force")}),
+        collecthostmetrics.CollectHostMetricsDtoFromPrimitives(map[string]any{"isForced": c.GetOptionValue(enums.HostMetricsCommandOptionEnum.FORCE)}),
     )
     if err == nil {
         c.PrintResult(collectHostMetricsResultDto.ToArray())

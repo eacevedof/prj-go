@@ -21,13 +21,6 @@ func ConnectionEntitiesBuilderGetInstance() *ConnectionEntitiesBuilder {
     return &ConnectionEntitiesBuilder{}
 }
 
-// directionOrder escuchas, entrantes y salientes
-var directionOrder = map[string]int{
-    enums.DirectionEnum.LISTEN:   0,
-    enums.DirectionEnum.INBOUND:  1,
-    enums.DirectionEnum.OUTBOUND: 2,
-}
-
 // GetConnectionEntities ordenadas: escuchas, entrantes y salientes; dentro, por proceso y por extremo remoto.
 func (b *ConnectionEntitiesBuilder) GetConnectionEntities(
     socketEntities []*entities.SocketEntity,
@@ -90,7 +83,7 @@ func (b *ConnectionEntitiesBuilder) getUserName(userNameByUid map[int]string, ui
 
 func (b *ConnectionEntitiesBuilder) getComparison(first *entities.ConnectionEntity, second *entities.ConnectionEntity) int {
     return cmp.Or(
-        cmp.Compare(directionOrder[first.GetDirection()], directionOrder[second.GetDirection()]),
+        cmp.Compare(enums.DirectionSortOrderEnum[first.GetDirection()], enums.DirectionSortOrderEnum[second.GetDirection()]),
         cmp.Compare(first.GetProcessEntity().GetName(), second.GetProcessEntity().GetName()),
         first.GetSocketEntity().GetRemoteAddr().Compare(second.GetSocketEntity().GetRemoteAddr()),
         cmp.Compare(first.GetSocketEntity().GetRemotePort(), second.GetSocketEntity().GetRemotePort()),

@@ -244,10 +244,13 @@ var FileOwnershipKeyEnum = struct {
 // binario y root lo ejecutaria).
 var TrustedExecutableEnum = struct {
     ROOT_UID int
+    // dueno desconocido (owner_uid que falta): nunca es root
+    UNKNOWN_UID int
     // bits de escritura de grupo (0o020) y otros (0o002)
     GROUP_OTHERS_WRITE_BITS int
 }{
     ROOT_UID:                0,
+    UNKNOWN_UID:             -1,
     GROUP_OTHERS_WRITE_BITS: 0o022,
 }
 

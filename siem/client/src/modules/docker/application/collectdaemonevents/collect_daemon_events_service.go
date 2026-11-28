@@ -12,13 +12,6 @@ import (
     "siem-client/src/modules/docker/infrastructure/traits"
 )
 
-const (
-    // un healthcheck o un docker exec generan exec_create / exec_start / exec_die en cada ejecucion: ruido
-    ignoredActionPrefix = "exec_"
-    // una rafaga (docker compose down de 50 contenedores) no debe generar un lote gigante
-    MAX_EVENTS_PER_ROUND = 1000
-)
-
 // CollectDaemonEventsService los eventos del daemon (create, start, die, oom, kill, pull...) desde la pasada anterior,
 // tal cual, como docker_event: la auditoria de lo que pasa en Docker. Desde donde se leyo queda en
 // state/docker-events.json (marca RFC3339 con nanosegundos); la primera vez arranca en "ahora".
@@ -69,10 +62,10 @@ func (s *CollectDaemonEventsService) Invoke(collectDaemonEventsDto *CollectDaemo
     events := []map[string]any{}
     droppedEvents := 0
     for _, rawDaemonEvent := range rawDaemonEvents {
-        if strings.HasPrefix(sharedservices.GetTrimmedString(rawDaemonEvent, "Action"), ignoredActionPrefix) {
+        if strings.HasPrefix(sharedservices.GetTrimmedString(rawDaemonEvent, enums.DockerDaemonEventKeyEnum.ACTION), enums.DockerDaemonEventEnum.IGNORED_ACTION_PREFIX) {
             continue
         }
-        if len(events) >= MAX_EVENTS_PER_ROUND {
+        if len(events) >= enums.DockerLimitEnum.MAX_DAEMON_EVENTS_PER_ROUND {
             droppedEvents++
             continue
         }
