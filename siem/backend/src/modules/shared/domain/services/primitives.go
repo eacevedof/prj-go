@@ -31,6 +31,28 @@ func GetIntOrDefault(primitives map[string]any, key string, defaultValue int) in
     return ToInt(value)
 }
 
+// GetBoolOrDefault un booleano que puede llegar como bool (JSON), numero (1/0) o texto ("true"/"false", "1"/"0"):
+// nil o "" cuentan como ausente. Un texto que no es booleano da false.
+func GetBoolOrDefault(primitives map[string]any, key string, defaultValue bool) bool {
+    value, isSet := primitives[key]
+    if !isSet || value == nil {
+        return defaultValue
+    }
+    switch typedValue := value.(type) {
+    case bool:
+        return typedValue
+    case string:
+        trimmedValue := strings.TrimSpace(typedValue)
+        if trimmedValue == "" {
+            return defaultValue
+        }
+        isTrue, err := strconv.ParseBool(strings.ToLower(trimmedValue))
+        return err == nil && isTrue
+    default:
+        return ToInt(typedValue) != 0
+    }
+}
+
 // MergePrimitives [...$a, ...$b]: con claves de texto, la ultima gana.
 func MergePrimitives(primitivesList ...map[string]any) map[string]any {
     merged := map[string]any{}

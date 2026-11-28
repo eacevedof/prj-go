@@ -22,16 +22,12 @@ func UpdateAgentDtoFromPrimitives(primitives map[string]any) *UpdateAgentDto {
     if sharedservices.GetTrimmedString(primitives, "heartbeatIntervalSeconds") != "" {
         heartbeatIntervalSeconds = sharedservices.GetInt(primitives, "heartbeatIntervalSeconds")
     }
-    isEnabled := true
-    if rawIsEnabled, isSet := primitives["isEnabled"]; isSet && rawIsEnabled != nil {
-        isEnabled = sharedservices.ToInt(rawIsEnabled) == 1
-    }
     return &UpdateAgentDto{
         AbstractInputDto:         application.NewAbstractInputDto(primitives),
         agentUuid:                sharedservices.GetTrimmedString(primitives, "agentUuid"),
         agentName:                sharedservices.GetTrimmedString(primitives, "agentName"),
         heartbeatIntervalSeconds: heartbeatIntervalSeconds,
-        isEnabled:                isEnabled,
+        isEnabled:                sharedservices.GetBoolOrDefault(primitives, "isEnabled", true),
     }
 }
 

@@ -3,6 +3,12 @@
 La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/configuration/environment_reader_raw_repository.go`
 (la muestra el dashboard). Lo más nuevo arriba.
 
+## 0.20.34 — 2026-11-28
+
+fix: is_enabled del agente acepta bool, numero y texto [id 55]
+
+UpdateAgentDto leia is_enabled con ToInt: un "true" (texto) daba 0 y desactivaba el agente. GetBoolOrDefault en primitives.go acepta bool, numero y "true"/"false"/"1"/"0"; ausente o vacio sigue siendo activo. Test en tests/modules/agents/application/updateagent.
+
 ## 0.20.33 — 2026-11-28
 
 refactor: Events, Cves y Dashboard usan TimeUnitEnum y NavigationView.getEventsHash [ids 20, 36]
