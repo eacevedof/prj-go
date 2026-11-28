@@ -7,124 +7,124 @@ La versión es `APP_VERSION` en `src/modules/shared/infrastructure/repositories/
 
 refactor: filtro de texto de la pantalla Agentes con debounce de 300 ms [otros: AgentsListView]
 
-1. AgentsListView refiltraba a cada tecla; ahora espera 300 ms como AgentsTableView (enviar el formulario o limpiar
-2. filtros aplican al momento y cancelan el pendiente).
+AgentsListView refiltraba a cada tecla; ahora espera 300 ms como AgentsTableView (enviar el formulario o limpiar
+filtros aplican al momento y cancelan el pendiente).
 
 ## 0.20.16 — 2026-11-28
 
 refactor: enlaces al visor de eventos con NavigationView.getEventsHash [id 36]
 
-1. Nuevo Shared/Domain/Enums/EventsHashKeyEnum (project_uuid, agent_uuid, source_name) y NavigationView.getEventsHash
-2. ({projectUuid, agentUuid, sourceName}); AgentsTableView deja de montar a mano #/events?project_uuid=...&source_name=.
-3. Events (EventFilterFieldEnum, ProjectDetailView) puede referenciarlo al integrarse.
+Nuevo Shared/Domain/Enums/EventsHashKeyEnum (project_uuid, agent_uuid, source_name) y NavigationView.getEventsHash
+({projectUuid, agentUuid, sourceName}); AgentsTableView deja de montar a mano #/events?project_uuid=...&source_name=.
+Events (EventFilterFieldEnum, ProjectDetailView) puede referenciarlo al integrarse.
 
 ## 0.20.15 — 2026-11-28
 
 refactor: HttpRequester decide por Content-Type, sin tragarse el JSON roto [id 25]
 
-1. response.json().catch(() => null) se tragaba cualquier fallo de parseo. Ahora una respuesta sin Content-Type JSON (la
-2. pagina de error de un proxy, un 502) se normaliza como antes, y un JSON roto con Content-Type JSON propaga al
-3. controller, que es quien captura (norma de componentes).
+response.json().catch(() => null) se tragaba cualquier fallo de parseo. Ahora una respuesta sin Content-Type JSON (la
+pagina de error de un proxy, un 502) se normaliza como antes, y un JSON roto con Content-Type JSON propaga al
+controller, que es quien captura (norma de componentes).
 
 ## 0.20.14 — 2026-11-28
 
 refactor: LABELS de estados y sistemas a sus TextEnum [id 23]
 
-1. ProjectHealthEnum, AgentStatusEnum y DownloadsOsEnum quedan solo con valores; lo que ve una persona pasa a
-2. ProjectsTextEnum.HEALTH_LABELS, AgentsTextEnum.STATUS_LABELS y DownloadsTextEnum.OS_LABELS (ProjectsTableView,
-3. AgentsListView, AgentsTableView y DownloadsView los leen de ahi).
+ProjectHealthEnum, AgentStatusEnum y DownloadsOsEnum quedan solo con valores; lo que ve una persona pasa a
+ProjectsTextEnum.HEALTH_LABELS, AgentsTextEnum.STATUS_LABELS y DownloadsTextEnum.OS_LABELS (ProjectsTableView,
+AgentsListView, AgentsTableView y DownloadsView los leen de ahi).
 
 ## 0.20.13 — 2026-11-28
 
 refactor: lo que deja el instalador del cliente en Projects ClientInstallEnum [id 23]
 
-1. Nuevo Projects/Domain/Enums/ClientInstallEnum (servicio, carpetas por sistema, carpetas del instalador y rutas por
-2. defecto), sacado de ClientOsEnum (queda solo con los host_os). Lo leen ClientUninstallCommandBuilder, ProjectDeletedView
-3. y, desde Downloads, InstallInstructionsBuilder y DownloadsTextEnum, que repetian carpetas y nombre del servicio.
+Nuevo Projects/Domain/Enums/ClientInstallEnum (servicio, carpetas por sistema, carpetas del instalador y rutas por
+defecto), sacado de ClientOsEnum (queda solo con los host_os). Lo leen ClientUninstallCommandBuilder, ProjectDeletedView
+y, desde Downloads, InstallInstructionsBuilder y DownloadsTextEnum, que repetian carpetas y nombre del servicio.
 
 ## 0.20.12 — 2026-11-28
 
 refactor: UNEXPECTED_ERROR en SharedMessageEnum [id 23]
 
-1. Nuevo Shared/Domain/Enums/SharedMessageEnum; los controllers de Session, Projects, Agents y Downloads lo usan y sus
-2. MessageEnum pierden la copia (DownloadsMessageEnum queda vacio y sin uso: borrado). Dashboard, Monitors, Cves y
-3. Events quedan para quien los integre.
+Nuevo Shared/Domain/Enums/SharedMessageEnum; los controllers de Session, Projects, Agents y Downloads lo usan y sus
+MessageEnum pierden la copia (DownloadsMessageEnum queda vacio y sin uso: borrado). Dashboard, Monitors, Cves y
+Events quedan para quien los integre.
 
 ## 0.20.11 — 2026-11-28
 
 refactor: rutas de la API en Shared ApiPathEnum [id 23]
 
-1. Nuevo Shared/Domain/Enums/ApiPathEnum con todas las rutas /api/v1/...; lo usan los repos HTTP de Session, Projects,
-2. Agents y Downloads, y AgentsIngestEnum. Los de Dashboard, Monitors, Cves y Events quedan para quien los integre.
+Nuevo Shared/Domain/Enums/ApiPathEnum con todas las rutas /api/v1/...; lo usan los repos HTTP de Session, Projects,
+Agents y Downloads, y AgentsIngestEnum. Los de Dashboard, Monitors, Cves y Events quedan para quien los integre.
 
 ## 0.20.10 — 2026-11-28
 
 refactor: sin argumentos flag en vistas de Shared, Projects y Agents [id 22]
 
-1. NavigationView renderRefreshInfo(isAutoRefreshed, ...) -> renderAutoRefreshInfo / renderRefreshOffInfo;
-2. LayoutView renderSidenavCollapsed(bool) -> renderSidenavCollapsed / renderSidenavExpanded; AgentFormView y
-3. ProjectFormView renderBusy(isBusy) -> renderBusy / renderIdle (tech-debt 25). Los controllers eligen el metodo.
+NavigationView renderRefreshInfo(isAutoRefreshed, ...) -> renderAutoRefreshInfo / renderRefreshOffInfo;
+LayoutView renderSidenavCollapsed(bool) -> renderSidenavCollapsed / renderSidenavExpanded; AgentFormView y
+ProjectFormView renderBusy(isBusy) -> renderBusy / renderIdle (tech-debt 25). Los controllers eligen el metodo.
 
 ## 0.20.9 — 2026-11-28
 
 refactor: equivalencias de tiempo compartidas en TimeUnitEnum [id 20]
 
-1. Nuevo Shared/Domain/Enums/TimeUnitEnum (SECONDS_PER_DAY y el resto de equivalencias que repetian varios ficheros);
-2. lo usan DateTimer y RefreshScreenController. HistogramScaler, CvesView y TimeRangeResolver quedan para quien integra
-3. Events y Cves.
+Nuevo Shared/Domain/Enums/TimeUnitEnum (SECONDS_PER_DAY y el resto de equivalencias que repetian varios ficheros);
+lo usan DateTimer y RefreshScreenController. HistogramScaler, CvesView y TimeRangeResolver quedan para quien integra
+Events y Cves.
 
 ## 0.20.8 — 2026-11-28
 
 refactor: result DTO con trim y solo camelCase [ids 12, 18]
 
-1. Los result DTO de Session, Projects, Agents y Downloads recortan sus textos al construirse. DeleteProjectService
-2. mapea los agentes de la API con ProjectsKeyEnum (como GetProjectInstalledClientsService) y DeleteProjectResultDto
-3. solo lee camelCase.
+Los result DTO de Session, Projects, Agents y Downloads recortan sus textos al construirse. DeleteProjectService
+mapea los agentes de la API con ProjectsKeyEnum (como GetProjectInstalledClientsService) y DeleteProjectResultDto
+solo lee camelCase.
 
 ## 0.20.7 — 2026-11-28
 
 refactor: nombres semanticos en DownloadsView [id 11]
 
-1. projects/item -> agentsByProjectName, osDownload, installerFile, installerStep y macosProblem segun lo que recorren.
+projects/item -> agentsByProjectName, osDownload, installerFile, installerStep y macosProblem segun lo que recorren.
 
 ## 0.20.6 — 2026-11-28
 
 refactor: claves de la API y estados con sus constantes [id 9]
 
-1. CreateAgentService y UpdateAgentService montan el cuerpo y leen la respuesta con AgentsKeyEnum;
-2. FilterAgentsController lee el uuid del proyecto con DashboardKeyEnum.PROJECT_UUID; ProjectHealthEnum.VALUES y LABELS
-3. se construyen con las constantes (patron AgentStatusEnum).
+CreateAgentService y UpdateAgentService montan el cuerpo y leen la respuesta con AgentsKeyEnum;
+FilterAgentsController lee el uuid del proyecto con DashboardKeyEnum.PROJECT_UUID; ProjectHealthEnum.VALUES y LABELS
+se construyen con las constantes (patron AgentStatusEnum).
 
 ## 0.20.5 — 2026-11-28
 
 refactor: nombres CQS del proyecto en curso y de las opciones de estado [id 6]
 
-1. SessionStorer y MenuView getCurrentProject/saveCurrentProject -> getCurrentProjectUuid/saveCurrentProjectUuid (lo que
-2. guardan es el uuid); LoadMenuController #getStoredCurrentProjectUuid/#storeCurrentProjectUuid; AgentsTableView
-3. #loadStatusOptions -> #renderStatusOptions (pinta el select, no carga un campo).
+SessionStorer y MenuView getCurrentProject/saveCurrentProject -> getCurrentProjectUuid/saveCurrentProjectUuid (lo que
+guardan es el uuid); LoadMenuController #getStoredCurrentProjectUuid/#storeCurrentProjectUuid; AgentsTableView
+#loadStatusOptions -> #renderStatusOptions (pinta el select, no carga un campo).
 
 ## 0.20.4 — 2026-11-28
 
 fix: el filtro de proyectos compara sin tildes ni mayusculas [id 73]
 
-1. ProjectsFilterer usa SearchTextNormalizer como AgentsFilterer y MonitorsFilterer: "produccion" encuentra
-2. "Producción" en la tabla de proyectos.
+ProjectsFilterer usa SearchTextNormalizer como AgentsFilterer y MonitorsFilterer: "produccion" encuentra
+"Producción" en la tabla de proyectos.
 
 ## 0.20.3 — 2026-11-28
 
 fix: una sesion corrupta en sessionStorage cuenta como ausente [id 64]
 
-1. SessionStorer.getSession hacia JSON.parse sin proteger y el arranque se quedaba en blanco. Lo captura main.js (el
-2. punto de entrada, unico que ya captura): borra la sesion y muestra la entrada. SessionStorer sigue sin capturar
-3. (norma de componentes); tras borrarla, el resto de controllers leen una sesion valida o ninguna.
+SessionStorer.getSession hacia JSON.parse sin proteger y el arranque se quedaba en blanco. Lo captura main.js (el
+punto de entrada, unico que ya captura): borra la sesion y muestra la entrada. SessionStorer sigue sin capturar
+(norma de componentes); tras borrarla, el resto de controllers leen una sesion valida o ninguna.
 
 ## 0.20.2 — 2026-11-28
 
 fix: la pantalla Agentes emite SCREEN_RENDERED [id 63]
 
-1. ListAllAgentsController cierra cada pasada (tambien tras un error) con SCREEN_RENDERED con auto-refresco, como
-2. GetDashboardController: sin el, #/agents no se repintaba sola, el pie quedaba desfasado y el ?do= no se ejecutaba.
-3. Solo lo emite ListAll: FilterAll pinta dentro de su dispatch (sincrono) y emitirlo al filtrar reiniciaria el reloj.
+ListAllAgentsController cierra cada pasada (tambien tras un error) con SCREEN_RENDERED con auto-refresco, como
+GetDashboardController: sin el, #/agents no se repintaba sola, el pie quedaba desfasado y el ?do= no se ejecutaba.
+Solo lo emite ListAll: FilterAll pinta dentro de su dispatch (sincrono) y emitirlo al filtrar reiniciaria el reloj.
 
 ## 0.20.1 — 2026-11-27
 
